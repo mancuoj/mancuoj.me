@@ -87,7 +87,7 @@ const publishedTime = new Date(post.created.getTime() - site.timezone * 3600 * 1
           {previous && (
             <a href={previous.url} class="flex flex-col gap-0.5">
               <span class="text-[13px] text-muted">上一篇</span>
-              <span class="text-[14px] leading-6 text-fg transition-colors hover:text-muted">
+              <span class="text-[14px] leading-6 text-fg">
                 {previous.title}
               </span>
             </a>
@@ -98,7 +98,7 @@ const publishedTime = new Date(post.created.getTime() - site.timezone * 3600 * 1
               class="flex flex-col gap-0.5 sm:col-start-2 sm:items-end sm:text-right"
             >
               <span class="text-[13px] text-muted">下一篇</span>
-              <span class="text-[14px] leading-6 text-fg transition-colors hover:text-muted">
+              <span class="text-[14px] leading-6 text-fg">
                 {nextPost.title}
               </span>
             </a>
