@@ -196,6 +196,11 @@
   color: var(--faint);
 }
 
+.prose ul > li::marker {
+  font-size: 0.72em;
+  color: color-mix(in srgb, var(--faint) 75%, transparent);
+}
+
 .prose :is(ul, ol) :is(ul, ol) {
   margin: 4px 0;
 }
