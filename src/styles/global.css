@@ -3,26 +3,26 @@
 
 :root {
   --bg: #fafafa;
-  --fg: #262626;
-  --body: #404040;
-  --muted: #686868;
-  --faint: #737373;
-  --line: rgb(0 0 0 / 8%);
-  --surface: #ffffff;
-  --subtle: rgb(0 0 0 / 4%);
+  --fg: #18181b;
+  --body: #3f3f46;
+  --muted: #71717b;
+  --faint: #71717b;
+  --line: #e4e4e7;
+  --surface: #f4f4f5;
+  --subtle: #f4f4f5;
   --select: color-mix(in srgb, var(--fg) 12%, transparent);
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: #111111;
-  --fg: #f5f5f5;
-  --body: #d4d4d4;
-  --muted: #9e9e9e;
-  --faint: #818181;
-  --line: rgb(255 255 255 / 6%);
-  --surface: #1b1b1b;
-  --subtle: rgb(255 255 255 / 4%);
+  --bg: #18181b;
+  --fg: #ffffff;
+  --body: #d4d4d8;
+  --muted: #9f9fa9;
+  --faint: #9f9fa9;
+  --line: #3f3f46;
+  --surface: rgb(39 39 42 / 50%);
+  --subtle: rgb(39 39 42 / 75%);
   --select: color-mix(in srgb, var(--fg) 12%, transparent);
   color-scheme: dark;
 }
@@ -36,8 +36,9 @@
   --color-line: var(--line);
   --color-surface: var(--surface);
   --color-subtle: var(--subtle);
-  --font-serif: "Clear Han Serif", "Songti SC", "Source Han Serif SC", "Noto Serif CJK SC",
-    "SimSun", serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-serif: "Noto Serif SC", "Songti SC", "Source Han Serif SC", "Noto Serif CJK SC",
+    ui-serif, Georgia, Cambria, "Times New Roman", Times, serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-sans: var(--font-serif);
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
     monospace;
@@ -47,8 +48,8 @@
   color: var(--fg);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--fg) 50%, transparent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 4px;
   transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
@@ -97,10 +98,10 @@
   }
 }
 
-/* --- 文章正文：egoist page.css ------------------------------------------- */
+/* --- 文章正文：参考 tsuki.blog 配色，收紧字号层级与间距 ------------------- */
 .prose {
-  font-size: 17px;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.72;
   line-break: strict;
   color: var(--body);
   text-align: left;
@@ -116,11 +117,7 @@
 }
 
 .prose p {
-  margin: 0;
-}
-
-.prose p + p {
-  margin-top: 0.65em;
+  margin: 0.5em 0;
 }
 
 .prose blockquote p,
@@ -129,30 +126,34 @@
 }
 
 .prose h2 {
-  margin: 2.2em 0 0.6em;
+  margin: 1.7em 0 0.5em;
   font-size: 1.2em;
-  font-weight: 400;
-  line-height: 1.25;
-  color: var(--fg);
-}
-
-.prose h3 {
-  margin: 1.8em 0 0.5em;
-  font-size: 1.1em;
-  font-weight: 400;
-  line-height: 1.3;
-  color: var(--fg);
-}
-
-.prose h4 {
-  margin: 1.5em 0 0.4em;
-  font-size: 1em;
-  font-weight: 400;
+  font-weight: 900;
   line-height: 1.35;
   color: var(--fg);
 }
 
+.prose h3 {
+  margin: 1.45em 0 0.45em;
+  font-size: 1.0667em;
+  font-weight: 900;
+  line-height: 1.4;
+  color: var(--fg);
+}
+
+.prose h4 {
+  margin: 1.25em 0 0.4em;
+  font-size: 1em;
+  font-weight: 900;
+  line-height: 1.45;
+  color: var(--fg);
+}
+
 .prose :is(h2, h3, h4):first-child {
+  margin-top: 0;
+}
+
+.prose :is(h2, h3, h4, hr) + * {
   margin-top: 0;
 }
 
@@ -166,12 +167,17 @@
 
 .prose strong {
   color: var(--fg);
-  font-weight: 400;
+  font-weight: 600;
+}
+
+.prose :is(h2, h3, h4) strong {
+  color: inherit;
+  font-weight: inherit;
 }
 
 .prose :is(ul, ol) {
-  margin: 0.65em 0;
-  padding-left: 1.6em;
+  margin: 0.75em 0;
+  padding-left: 1.4em;
 }
 
 .prose ul {
@@ -191,18 +197,18 @@
 }
 
 .prose :is(ul, ol) :is(ul, ol) {
-  margin: 6px 0;
+  margin: 4px 0;
 }
 
 .prose blockquote {
-  margin: 1.1em 0;
-  padding-left: 1em;
-  border-left: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
+  margin: 1em 0;
+  padding-left: 0.9em;
+  border-left: 2px solid var(--line);
   color: var(--muted);
 }
 
 .prose hr {
-  margin: 48px auto;
+  margin: 32px auto;
   width: 40px;
   border: 0;
   border-top: 1px solid var(--line);
@@ -211,7 +217,7 @@
 .prose img {
   max-width: 100%;
   height: auto;
-  margin: 32px 0;
+  margin: 24px 0;
   border-radius: 8px;
   box-shadow: 0 0 0 1px oklch(0 0 0 / 0.1);
 }
@@ -237,8 +243,8 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   background-color: var(--surface) !important;
-  font-size: 13.5px;
-  line-height: 1.65;
+  font-size: 0.8667em;
+  line-height: 1.7;
 }
 
 .prose pre code {
@@ -258,7 +264,7 @@
   border-radius: 8px;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .prose th,
@@ -273,8 +279,8 @@
 
 .prose th {
   background: var(--subtle);
-  font-weight: 400;
-  color: var(--muted);
+  font-weight: 600;
+  color: var(--fg);
 }
 
 .prose tbody tr:last-child td {
@@ -340,7 +346,7 @@
 }
 
 .tag-filter-item:hover {
-  color: var(--muted);
+  color: var(--body);
 }
 
 .tag-filter-item[aria-pressed="true"] {

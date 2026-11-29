@@ -59,7 +59,7 @@ const canonical = new URL(canonicalPath(Astro.url.pathname), site.homeUrl).toStr
             stored === 'dark' || stored === 'light' ? stored : prefersDark ? 'dark' : 'light';
           document.documentElement.dataset.theme = theme;
           const meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'dark' ? '#111111' : '#fafafa');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#18181b' : '#fafafa');
         } catch {}
       })();
     </script>
@@ -67,8 +67,8 @@ const canonical = new URL(canonicalPath(Astro.url.pathname), site.homeUrl).toStr
   <body>
     <div
       class:list={[
-        'mx-auto w-[min(36rem,calc(100%-40px))] pb-16',
-        hideHeader ? 'pt-14' : 'pt-10 sm:pt-16',
+        'mx-auto w-[min(36rem,calc(100%-40px))] pb-12',
+        hideHeader ? 'pt-10 sm:pt-12' : 'pt-8 sm:pt-12',
       ]}
     >
       {!hideHeader && <Header />}

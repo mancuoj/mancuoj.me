@@ -1,26 +1,27 @@
 #!/usr/bin/env python3
-"""逐页校验字体切片：每个汉字都必须落在某个 @font-face 的 unicode-range 里，
-且该 face 指向的 woff2 的 cmap 真的包含它。
+"""逐页按字重校验字体切片：每个非等宽字符（400 / 600 / 900）都必须落在对应字重的
+@font-face unicode-range 里，且该 face 指向的 woff2 的 cmap 真的包含它。
 
     pnpm build
     pnpm verify:fonts
 
-任何一项不满足都会以非零退出码结束，并列出页 / 字 / 文件。
+任何一项不满足都会以非零退出码结束，并列出页 / 字重 / 字 / 文件。
 
 自检（改字体/切片的人请照做）：
 
     python3 scripts/fonts/verify-fonts.py --selftest
 
-`--selftest` 只验纯逻辑（CJK 判定、range 解析），不需要 dist。
+`--selftest` 只验纯逻辑（CJK 判定、range 解析、字重分类），不需要 dist 和 fonttools。
 切片管线本身要用一次真实构建来验：`pnpm build && pnpm fonts && pnpm build`。
 """
 from __future__ import annotations
 
 import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
-FAMILY = "Clear Han Serif"
+FAMILY = "Noto Serif SC"
 
 
 def is_cjk(ch: str) -> bool:
@@ -42,9 +43,80 @@ def parse_ranges(spec: str) -> set[int]:
     return out
 
 
+def classify_weights(markup: str) -> dict[int, set[str]]:
+    """与 subset-fonts.py 保持一致的零依赖字重分类器。"""
+
+    class P(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__(convert_charrefs=True)
+            self.stack: list[tuple[str, int, bool, bool, bool]] = []
+            self.out: dict[int, set[str]] = {400: set(), 600: set(), 900: set()}
+
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            prev_w, prev_prose, prev_mono, prev_article = (
+                self.stack[-1][1:] if self.stack else (400, False, False, False)
+            )
+            attr_map = dict(attrs)
+            classes = set((attr_map.get("class") or "").split())
+
+            in_prose = prev_prose or ("prose" in classes)
+            in_article = prev_article or (tag == "article")
+            in_mono = prev_mono or (tag in ("code", "pre", "kbd", "samp"))
+
+            weight = prev_w
+            if "font-black" in classes:
+                weight = 900
+            elif "font-semibold" in classes:
+                weight = 600
+            elif "font-normal" in classes:
+                weight = 400
+            elif in_prose and tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+                weight = 900
+            elif in_article and tag == "h1":
+                weight = 900
+            elif in_prose and tag in ("strong", "b", "th"):
+                if prev_w != 900:
+                    weight = 600
+
+            self.stack.append((tag, weight, in_prose, in_mono, in_article))
+
+        def handle_endtag(self, tag: str) -> None:
+            for i in range(len(self.stack) - 1, -1, -1):
+                if self.stack[i][0] == tag:
+                    del self.stack[i:]
+                    break
+
+        def handle_data(self, data: str) -> None:
+            if not self.stack:
+                weight, in_mono = 400, False
+            else:
+                _, weight, _, in_mono, _ = self.stack[-1]
+            if in_mono:
+                return
+            bucket = self.out[weight]
+            for ch in data:
+                if not ch.isspace():
+                    bucket.add(ch)
+
+    parser = P()
+    parser.feed(markup)
+    return parser.out
+
+
 def selftest() -> None:
     assert parse_ranges("U+4E00-4E03,U+3000") == {0x4E00, 0x4E01, 0x4E02, 0x4E03, 0x3000}
     assert is_cjk("十") and is_cjk("，") and not is_cjk("A") and not is_cjk("1")
+    sample = (
+        '<article><h1 class="font-black">标题</h1>'
+        '<div class="prose"><p>正文<strong>加粗</strong><code>代码</code></p>'
+        "<h2>小节<strong>粗</strong></h2></div></article>"
+        '<section><h2>2026</h2></section>'
+    )
+    w = classify_weights(sample)
+    assert {"标", "题", "小", "节", "粗"} <= w[900]
+    assert {"加", "粗"} == w[600]
+    assert {"正", "文", "2", "0", "6"} <= w[400]
+    assert "代" not in (w[400] | w[600] | w[900])
     print("✓ guard selftest")
 
 
@@ -75,11 +147,18 @@ def face_blocks(css_text: str) -> list[dict]:
         )
         if not fam or fam.group(1).strip().strip('"') != FAMILY:
             continue
+        weight = re.search(r"font-weight:\s*(\d+)", body)
         src = re.search(r'url\(\s*"?([^")]+)"?\s*\)', body)
         rng = re.search(r"unicode-range:\s*([^;}]+)", body)
-        if not (src and rng):
+        if not (weight and src and rng):
             continue
-        blocks.append({"file": src.group(1), "range": parse_ranges(rng.group(1))})
+        blocks.append(
+            {
+                "weight": int(weight.group(1)),
+                "file": src.group(1),
+                "range": parse_ranges(rng.group(1)),
+            }
+        )
     return blocks
 
 
@@ -100,16 +179,15 @@ def main() -> None:
 
     # 1) 每个 face 的 unicode-range 必须和它指向的 woff2 的 cmap 完全一致。
     problems = 0
-    cmaps: list[set[int]] = []
+    by_weight: dict[int, set[int]] = {}
     for b in blocks:
         path = DIST / b["file"].lstrip("/")
         if not path.exists():
             print(f"✗ {b['file']} 不存在（CSS 引用了没写进 dist 的文件）")
             problems += 1
-            cmaps.append(set())
             continue
         cmap = set(TTFont(path).getBestCmap())
-        cmaps.append(cmap)
+        by_weight.setdefault(b["weight"], set()).update(cmap)
         if cmap != b["range"]:
             miss = sorted(b["range"] - cmap)[:6]
             extra = sorted(cmap - b["range"])[:6]
@@ -117,23 +195,45 @@ def main() -> None:
             problems += 1
     print(f"faces: {len(blocks)} 个，range/cmap 一致 {len(blocks) - problems}/{len(blocks)}")
 
-    covered = set().union(*cmaps) if cmaps else set()
+    # 2) 同字重的切片之间不允许 unicode-range 重叠。
+    for i in range(len(blocks)):
+        for j in range(i + 1, len(blocks)):
+            if blocks[i]["weight"] != blocks[j]["weight"]:
+                continue
+            common = blocks[i]["range"] & blocks[j]["range"]
+            if common:
+                print(
+                    f"✗ weight {blocks[i]['weight']} 重叠："
+                    f"{blocks[i]['file']} ∩ {blocks[j]['file']} ({len(common)} cps)"
+                )
+                problems += 1
 
-    # 2) 逐页：这页出现的每个汉字都要有任何一份切片能覆盖。
+    # 3) 逐页按字重校验：这页每个汉字都要被对应字重的切片覆盖。
     for page in pages:
         markup = page.read_text(encoding="utf-8")
         body = re.search(r"<body.*?</body>", markup, re.S)
-        markup = body.group(0) if body else markup
-        markup = re.sub(r"<(script|style)\b.*?</\1>", "", markup, flags=re.S)
-        markup = re.sub(r"<[^>]+>", "", markup)
-        cjk = {ord(ch) for ch in markup if is_cjk(ch)}
-        missing = sorted(cjk - covered)
-        if missing:
-            sample = "".join(chr(c) for c in missing[:12])
-            print(f"✗ {page.relative_to(DIST)}: 有 {len(missing)} 个字不在任何切片里（如「{sample}」）")
-            problems += 1
-        else:
-            print(f"✓ {page.relative_to(DIST)}: {len(cjk)} 个汉字")
+        body_markup = body.group(0) if body else markup
+        body_markup = re.sub(r"<(script|style)\b.*?</\1>", "", body_markup, flags=re.S)
+        weights = classify_weights(body_markup)
+
+        page_ok = True
+        summary = []
+        for w in (400, 600, 900):
+            cjk = {ord(ch) for ch in weights[w] if is_cjk(ch)}
+            if not cjk:
+                continue
+            missing = sorted(cjk - by_weight.get(w, set()))
+            if missing:
+                sample = "".join(chr(c) for c in missing[:12])
+                print(
+                    f"✗ {page.relative_to(DIST)} [w{w}]: 有 {len(missing)} 个字不在切片里（如「{sample}」）"
+                )
+                problems += 1
+                page_ok = False
+            else:
+                summary.append(f"w{w}:{len(cjk)}")
+        if page_ok:
+            print(f"✓ {page.relative_to(DIST)}: {' '.join(summary) or '0 CJK'}")
 
     if problems:
         sys.exit(1)

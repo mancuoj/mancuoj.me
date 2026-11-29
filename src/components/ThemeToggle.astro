@@ -10,8 +10,8 @@ import SunIcon from '../assets/icons/sun.svg';
   aria-label="切换主题"
   title="切换主题"
 >
-  <SunIcon class="theme-sun size-5" aria-hidden="true" focusable="false" />
-  <MoonIcon class="theme-moon size-5" aria-hidden="true" focusable="false" />
+  <SunIcon class="theme-sun size-[17px]" aria-hidden="true" focusable="false" />
+  <MoonIcon class="theme-moon size-[17px]" aria-hidden="true" focusable="false" />
   <span class="sr-only">切换主题</span>
 </button>
 
@@ -23,7 +23,7 @@ import SunIcon from '../assets/icons/sun.svg';
 
   function apply(theme: 'light' | 'dark') {
     root.dataset.theme = theme;
-    themeColor?.setAttribute('content', theme === 'dark' ? '#111111' : '#fafafa');
+    themeColor?.setAttribute('content', theme === 'dark' ? '#18181b' : '#fafafa');
     const text = theme === 'dark' ? '切换到浅色' : '切换到深色';
     switcher?.setAttribute('aria-label', text);
     switcher?.setAttribute('title', text);
