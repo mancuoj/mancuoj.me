@@ -10,7 +10,7 @@ interface Props {
 const { post, showPinned = false } = Astro.props;
 ---
 
-<a href={post.url} class="flex items-baseline justify-between gap-6 py-[5px] leading-7">
+<a href={post.url} class="flex items-baseline justify-between gap-6 py-1.25 leading-7">
   <span class="text-[17px] text-fg">
     {post.title}
     {showPinned && post.pinned && <span class="ml-1 text-[0.72em] align-[0.12em]">✳</span>}

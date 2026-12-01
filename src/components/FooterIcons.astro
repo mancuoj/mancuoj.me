@@ -20,7 +20,7 @@ const currentYear = yearOf(localDate(new Date().toISOString(), site.timezone));
             title={item.label}
             {...(isExternal(item.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
           >
-            <Icon name={item.icon} class="size-[19px]" />
+            <Icon name={item.icon} class="size-4.75" />
           </a>
         ))
       }
