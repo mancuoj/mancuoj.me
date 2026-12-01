@@ -1,19 +1,19 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import UndoIcon from '../../assets/icons/undo.svg';
-import { getPosts } from '../../lib/posts';
-import { fullDate } from '../../lib/dates';
-import type { Post } from '../../lib/posts';
-import { site } from '../../lib/site';
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import UndoIcon from '../../assets/icons/undo.svg'
+import { getPosts } from '../../lib/posts'
+import { fullDate } from '../../lib/dates'
+import type { Post } from '../../lib/posts'
+import { site } from '../../lib/site'
 
 interface Props {
-  post: Post;
-  previous: Post | null;
-  nextPost: Post | null;
+  post: Post
+  previous: Post | null
+  nextPost: Post | null
 }
 
 export async function getStaticPaths() {
-  const posts = await getPosts();
+  const posts = await getPosts()
   return posts.map((post, index) => ({
     params: { number: String(post.number) },
     props: {
@@ -21,11 +21,11 @@ export async function getStaticPaths() {
       previous: posts[index + 1] ?? null,
       nextPost: posts[index - 1] ?? null,
     },
-  }));
+  }))
 }
 
-const { post, previous, nextPost } = Astro.props as Props;
-const publishedTime = new Date(post.created.getTime() - site.timezone * 3600 * 1000).toISOString();
+const { post, previous, nextPost } = Astro.props as Props
+const publishedTime = new Date(post.created.getTime() - site.timezone * 3600 * 1000).toISOString()
 ---
 
 <BaseLayout
@@ -38,31 +38,35 @@ const publishedTime = new Date(post.created.getTime() - site.timezone * 3600 * 1
   <article class="relative">
     <a
       href="/"
-      class="mb-8 inline-flex items-center gap-1.5 whitespace-nowrap text-[15px] text-muted transition-colors hover:text-fg lg:absolute lg:top-0 lg:right-full lg:mb-0 lg:mr-12 lg:h-9"
+      class="mb-8 inline-flex items-center gap-1.5 text-[15px] whitespace-nowrap text-muted transition-colors hover:text-fg lg:absolute lg:top-0 lg:right-full lg:mr-12 lg:mb-0 lg:h-9"
     >
       <UndoIcon class="size-4" aria-hidden="true" focusable="false" />
       返回
     </a>
 
     <header class="mb-8">
-      <h1 class="text-[27px] font-black leading-[1.3] tracking-[-0.015em] text-fg text-balance sm:text-[28px]">{post.title}</h1>
+      <h1 class="text-[27px] leading-[1.3] font-black tracking-[-0.015em] text-balance text-fg sm:text-[28px]">
+        {post.title}
+      </h1>
       <div class="mt-2.5 flex flex-wrap items-center gap-x-2 text-[15px] text-muted">
         <time datetime={post.date}>{fullDate(post.created)}</time>
-        {
-          post.tags.map((tag) => (
-            <>
-              <span aria-hidden="true" class="text-faint">·</span>
-              <a
-                href={`/tags#${tag.slug}`}
-                class="post-tag transition-colors"
-                style={`--tag: #${tag.color ?? '999999'}`}
-              >
-                {tag.name}
-              </a>
-            </>
-          ))
-        }
-        <span aria-hidden="true" class="text-faint">·</span>
+        {post.tags.map((tag) => (
+          <>
+            <span aria-hidden="true" class="text-faint">
+              ·
+            </span>
+            <a
+              href={`/tags#${tag.slug}`}
+              class="post-tag transition-colors"
+              style={`--tag: #${tag.color ?? '999999'}`}
+            >
+              {tag.name}
+            </a>
+          </>
+        ))}
+        <span aria-hidden="true" class="text-faint">
+          ·
+        </span>
         <a
           href={post.source}
           class="tabular-nums transition-colors hover:text-fg"
@@ -78,33 +82,24 @@ const publishedTime = new Date(post.created.getTime() - site.timezone * 3600 * 1
 
     <div class="prose" set:html={post.html} />
 
-    {
-      (previous || nextPost) && (
-        <nav
-          class="mt-14 grid gap-6 border-t border-line pt-7 sm:grid-cols-2"
-          aria-label="文章导航"
-        >
-          {previous && (
-            <a href={previous.url} class="flex flex-col gap-1">
-              <span class="text-[14px] text-muted">上一篇</span>
-              <span class="text-[16px] leading-7 text-fg">
-                {previous.title}
-              </span>
-            </a>
-          )}
-          {nextPost && (
-            <a
-              href={nextPost.url}
-              class="flex flex-col gap-1 sm:col-start-2 sm:items-end sm:text-right"
-            >
-              <span class="text-[14px] text-muted">下一篇</span>
-              <span class="text-[16px] leading-7 text-fg">
-                {nextPost.title}
-              </span>
-            </a>
-          )}
-        </nav>
-      )
-    }
+    {(previous || nextPost) && (
+      <nav class="mt-14 grid gap-6 border-t border-line pt-7 sm:grid-cols-2" aria-label="文章导航">
+        {previous && (
+          <a href={previous.url} class="flex flex-col gap-1">
+            <span class="text-[14px] text-muted">上一篇</span>
+            <span class="text-[16px] leading-7 text-fg">{previous.title}</span>
+          </a>
+        )}
+        {nextPost && (
+          <a
+            href={nextPost.url}
+            class="flex flex-col gap-1 sm:col-start-2 sm:items-end sm:text-right"
+          >
+            <span class="text-[14px] text-muted">下一篇</span>
+            <span class="text-[16px] leading-7 text-fg">{nextPost.title}</span>
+          </a>
+        )}
+      </nav>
+    )}
   </article>
 </BaseLayout>

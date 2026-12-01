@@ -1,6 +1,6 @@
 declare module 'remark-linkify-regex' {
-  import type { Plugin } from 'unified';
+  import type { Plugin } from 'unified'
 
-  const linkifyRegex: (regex: RegExp) => Plugin;
-  export default linkifyRegex;
+  const linkifyRegex: (regex: RegExp) => Plugin
+  export default linkifyRegex
 }

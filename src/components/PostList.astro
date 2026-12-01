@@ -1,31 +1,29 @@
 ---
-import type { YearGroup } from '../lib/posts';
-import PostRow from './PostRow.astro';
+import type { YearGroup } from '../lib/posts'
+import PostRow from './PostRow.astro'
 
 interface Props {
-  groups: YearGroup[];
+  groups: YearGroup[]
 }
 
-const { groups } = Astro.props;
+const { groups } = Astro.props
 ---
 
-{
-  groups.length > 0 && (
-    <section class="mt-9 space-y-9" aria-label="文章">
-      {groups.map((group) => (
-        <section class="grid gap-2.5 sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:gap-x-6">
-          <h2 class="text-[15px] text-muted tabular-nums sm:sticky sm:top-6 sm:self-start sm:py-1.25 sm:leading-7">
-            {group.year}
-          </h2>
-          <ol class="min-w-0">
-            {group.posts.map((post) => (
-              <li>
-                <PostRow post={post} showPinned />
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
-    </section>
-  )
-}
+{groups.length > 0 && (
+  <section class="mt-9 space-y-9" aria-label="文章">
+    {groups.map((group) => (
+      <section class="grid gap-2.5 sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:gap-x-6">
+        <h2 class="text-[15px] text-muted tabular-nums sm:sticky sm:top-6 sm:self-start sm:py-1.25 sm:leading-7">
+          {group.year}
+        </h2>
+        <ol class="min-w-0">
+          {group.posts.map((post) => (
+            <li>
+              <PostRow post={post} showPinned />
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </section>
+)}

@@ -1,4 +1,4 @@
-import type { APIRoute } from 'astro';
+import type { APIRoute } from 'astro'
 
 export const GET: APIRoute = () =>
   new Response(
@@ -11,4 +11,4 @@ export const GET: APIRoute = () =>
       '',
     ].join('\n'),
     { headers: { 'Content-Type': 'text/plain; charset=utf-8' } },
-  );
+  )

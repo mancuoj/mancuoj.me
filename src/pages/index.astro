@@ -1,16 +1,16 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import PostList from '../components/PostList.astro';
-import { getPosts, groupByYear } from '../lib/posts';
-import { site } from '../lib/site';
+import BaseLayout from '../layouts/BaseLayout.astro'
+import PostList from '../components/PostList.astro'
+import { getPosts, groupByYear } from '../lib/posts'
+import { site } from '../lib/site'
 
-const posts = await getPosts();
-const groups = groupByYear(posts);
+const posts = await getPosts()
+const groups = groupByYear(posts)
 ---
 
 <BaseLayout>
   <h1 class="sr-only">{site.title}</h1>
-  <p class="mt-10 max-w-lg text-[16px] leading-[1.65] text-muted text-pretty sm:mt-12">
+  <p class="mt-10 max-w-lg text-[16px] leading-[1.65] text-pretty text-muted sm:mt-12">
     {site.subtitle}
   </p>
   <PostList groups={groups} />

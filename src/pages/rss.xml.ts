@@ -1,10 +1,10 @@
-import rss from '@astrojs/rss';
-import type { APIContext } from 'astro';
-import { getPosts } from '../lib/posts';
-import { site } from '../lib/site';
+import rss from '@astrojs/rss'
+import type { APIContext } from 'astro'
+import { getPosts } from '../lib/posts'
+import { site } from '../lib/site'
 
 export async function GET(context: APIContext) {
-  const posts = await getPosts();
+  const posts = await getPosts()
   return rss({
     title: site.title,
     description: site.description,
@@ -18,5 +18,5 @@ export async function GET(context: APIContext) {
       pubDate: new Date(post.created.getTime() - site.timezone * 3600 * 1000),
       description: post.excerpt,
     })),
-  });
+  })
 }

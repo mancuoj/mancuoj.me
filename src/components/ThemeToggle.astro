@@ -1,6 +1,6 @@
 ---
-import MoonIcon from '../assets/icons/moon.svg';
-import SunIcon from '../assets/icons/sun.svg';
+import MoonIcon from '../assets/icons/moon.svg'
+import SunIcon from '../assets/icons/sun.svg'
 ---
 
 <button
@@ -16,36 +16,36 @@ import SunIcon from '../assets/icons/sun.svg';
 </button>
 
 <script>
-  const root = document.documentElement;
-  const switcher = document.getElementById('theme-switch');
-  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+  const root = document.documentElement
+  const switcher = document.getElementById('theme-switch')
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+  const media = window.matchMedia?.('(prefers-color-scheme: dark)')
 
   function apply(theme: 'light' | 'dark') {
-    root.dataset.theme = theme;
-    themeColor?.setAttribute('content', theme === 'dark' ? '#111110' : '#fafaf9');
-    const text = theme === 'dark' ? '切换到浅色' : '切换到深色';
-    switcher?.setAttribute('aria-label', text);
-    switcher?.setAttribute('title', text);
-    const sr = switcher?.querySelector('.sr-only');
-    if (sr) sr.textContent = text;
+    root.dataset.theme = theme
+    themeColor?.setAttribute('content', theme === 'dark' ? '#111110' : '#fafaf9')
+    const text = theme === 'dark' ? '切换到浅色' : '切换到深色'
+    switcher?.setAttribute('aria-label', text)
+    switcher?.setAttribute('title', text)
+    const sr = switcher?.querySelector('.sr-only')
+    if (sr) sr.textContent = text
   }
 
   switcher?.addEventListener('click', () => {
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
     try {
-      localStorage.setItem('theme', next);
+      localStorage.setItem('theme', next)
     } catch {}
-    apply(next);
-  });
+    apply(next)
+  })
 
   media?.addEventListener('change', (event) => {
     try {
-      const stored = localStorage.getItem('theme');
-      if (stored === 'dark' || stored === 'light') return;
+      const stored = localStorage.getItem('theme')
+      if (stored === 'dark' || stored === 'light') return
     } catch {}
-    apply(event.matches ? 'dark' : 'light');
-  });
+    apply(event.matches ? 'dark' : 'light')
+  })
 
-  apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
+  apply(root.dataset.theme === 'dark' ? 'dark' : 'light')
 </script>

@@ -1,56 +1,56 @@
-import { site } from './site';
-import { fetchIssues, fetchPinned } from './github';
-import { renderMarkdown } from './markdown';
-import { plainExcerpt, slugify } from './text';
-import { isoDate, localDate, yearOf } from './dates';
+import { site } from './site'
+import { fetchIssues, fetchPinned } from './github'
+import { renderMarkdown } from './markdown'
+import { plainExcerpt, slugify } from './text'
+import { isoDate, localDate, yearOf } from './dates'
 
 export interface Tag {
-  name: string;
-  slug: string;
-  color: string;
+  name: string
+  slug: string
+  color: string
 }
 
 export interface Post {
-  number: number;
-  title: string;
-  raw: string;
-  html: string;
-  excerpt: string;
-  created: Date;
-  updated: Date;
-  date: string;
-  year: string;
-  url: string;
-  source: string;
-  pinned: boolean;
-  tags: Tag[];
+  number: number
+  title: string
+  raw: string
+  html: string
+  excerpt: string
+  created: Date
+  updated: Date
+  date: string
+  year: string
+  url: string
+  source: string
+  pinned: boolean
+  tags: Tag[]
 }
 
 export interface YearGroup {
-  year: string;
-  posts: Post[];
+  year: string
+  posts: Post[]
 }
 
-let postsPromise: Promise<Post[]> | undefined;
+let postsPromise: Promise<Post[]> | undefined
 
 export function getPosts(): Promise<Post[]> {
-  postsPromise ??= loadPosts();
-  return postsPromise;
+  postsPromise ??= loadPosts()
+  return postsPromise
 }
 
 async function loadPosts(): Promise<Post[]> {
-  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN
   const [issues, pinned] = await Promise.all([
     fetchIssues(site.repo, token),
     fetchPinned(site.repo, token),
-  ]);
-  const excluded = new Set(site.excludeLabels);
+  ])
+  const excluded = new Set(site.excludeLabels)
 
   const posts = await Promise.all(
     issues.map(async (issue): Promise<Post> => {
-      const raw = issue.body ?? '';
-      const names = issue.labels.map((label) => label.name);
-      const created = localDate(issue.created_at, site.timezone);
+      const raw = issue.body ?? ''
+      const names = issue.labels.map((label) => label.name)
+      const created = localDate(issue.created_at, site.timezone)
       return {
         number: issue.number,
         title: issue.title,
@@ -73,39 +73,39 @@ async function loadPosts(): Promise<Post[]> {
             slug: slugify(label.name),
             color: label.color || '999999',
           })),
-      };
+      }
     }),
-  );
+  )
 
   posts.sort(
     (a, b) => Number(b.pinned) - Number(a.pinned) || b.created.getTime() - a.created.getTime(),
-  );
-  return posts;
+  )
+  return posts
 }
 
 export function groupByYear(posts: Post[]): YearGroup[] {
-  const groups: YearGroup[] = [];
+  const groups: YearGroup[] = []
   for (const post of posts) {
-    const last = groups.at(-1);
+    const last = groups.at(-1)
     if (!last || last.year !== post.year) {
-      groups.push({ year: post.year, posts: [post] });
+      groups.push({ year: post.year, posts: [post] })
     } else {
-      last.posts.push(post);
+      last.posts.push(post)
     }
   }
-  return groups;
+  return groups
 }
 
 export function tagsIndex(posts: Post[]): Tag[] {
-  const counts = new Map<string, { tag: Tag; count: number }>();
+  const counts = new Map<string, { tag: Tag; count: number }>()
   for (const post of posts) {
     for (const tag of post.tags) {
-      const hit = counts.get(tag.slug);
-      if (hit) hit.count += 1;
-      else counts.set(tag.slug, { tag, count: 1 });
+      const hit = counts.get(tag.slug)
+      if (hit) hit.count += 1
+      else counts.set(tag.slug, { tag, count: 1 })
     }
   }
   return [...counts.values()]
     .sort((a, b) => b.count - a.count || a.tag.name.localeCompare(b.tag.name))
-    .map((entry) => entry.tag);
+    .map((entry) => entry.tag)
 }

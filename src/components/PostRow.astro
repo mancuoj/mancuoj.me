@@ -1,21 +1,21 @@
 ---
-import type { Post } from '../lib/posts';
-import { listDate } from '../lib/dates';
+import type { Post } from '../lib/posts'
+import { listDate } from '../lib/dates'
 
 interface Props {
-  post: Post;
-  showPinned?: boolean;
+  post: Post
+  showPinned?: boolean
 }
 
-const { post, showPinned = false } = Astro.props;
+const { post, showPinned = false } = Astro.props
 ---
 
 <a href={post.url} class="flex items-baseline justify-between gap-6 py-1.25 leading-7">
   <span class="text-[17px] text-fg">
     {post.title}
-    {showPinned && post.pinned && <span class="ml-1 text-[0.72em] align-[0.12em]">✳</span>}
+    {showPinned && post.pinned && <span class="ml-1 align-[0.12em] text-[0.72em]">✳</span>}
   </span>
-  <time datetime={post.date} class="shrink-0 whitespace-nowrap text-[15px] text-faint tabular-nums">
+  <time datetime={post.date} class="shrink-0 text-[15px] whitespace-nowrap text-faint tabular-nums">
     {listDate(post.created)}
   </time>
 </a>

@@ -1,20 +1,20 @@
 ---
-import '../styles/global.css';
-import Header from '../components/Header.astro';
-import FooterIcons from '../components/FooterIcons.astro';
-import { canonicalPath, site } from '../lib/site';
-import { preloadCjkFont, preloadFont } from '../lib/font-preload';
+import '../styles/global.css'
+import Header from '../components/Header.astro'
+import FooterIcons from '../components/FooterIcons.astro'
+import { canonicalPath, site } from '../lib/site'
+import { preloadCjkFont, preloadFont } from '../lib/font-preload'
 
 interface Props {
-  title?: string;
-  description?: string;
-  image?: string;
-  article?: { publishedTime: string };
-  hideHeader?: boolean;
-  hideFooter?: boolean;
+  title?: string
+  description?: string
+  image?: string
+  article?: { publishedTime: string }
+  hideHeader?: boolean
+  hideFooter?: boolean
 }
 
-const defaultImage = new URL('/avatar.png', site.homeUrl).toString();
+const defaultImage = new URL('/avatar.png', site.homeUrl).toString()
 
 const {
   title,
@@ -23,10 +23,10 @@ const {
   article,
   hideHeader = false,
   hideFooter = false,
-} = Astro.props;
+} = Astro.props
 
-const pageTitle = title ? `${title} · ${site.title}` : site.title;
-const canonical = new URL(canonicalPath(Astro.url.pathname), site.homeUrl).toString();
+const pageTitle = title ? `${title} · ${site.title}` : site.title
+const canonical = new URL(canonicalPath(Astro.url.pathname), site.homeUrl).toString()
 ---
 
 <!doctype html>
@@ -51,17 +51,17 @@ const canonical = new URL(canonicalPath(Astro.url.pathname), site.homeUrl).toStr
     <meta name="twitter:card" content="summary" />
     {article && <meta property="article:published_time" content={article.publishedTime} />}
     <script is:inline>
-      (() => {
+      ;(() => {
         try {
-          const stored = localStorage.getItem('theme');
-          const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+          const stored = localStorage.getItem('theme')
+          const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches
           const theme =
-            stored === 'dark' || stored === 'light' ? stored : prefersDark ? 'dark' : 'light';
-          document.documentElement.dataset.theme = theme;
-          const meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'dark' ? '#111110' : '#fafaf9');
+            stored === 'dark' || stored === 'light' ? stored : prefersDark ? 'dark' : 'light'
+          document.documentElement.dataset.theme = theme
+          const meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#111110' : '#fafaf9')
         } catch {}
-      })();
+      })()
     </script>
   </head>
   <body>

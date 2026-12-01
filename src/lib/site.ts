@@ -1,8 +1,8 @@
-import { z } from 'zod';
-import raw from '../../config.json';
+import { z } from 'zod'
+import raw from '../../config.json'
 
-export const ICON_NAMES = ['github', 'x', 'mail', 'bilibili'] as const;
-export type IconName = (typeof ICON_NAMES)[number];
+export const ICON_NAMES = ['github', 'x', 'mail', 'bilibili'] as const
+export type IconName = (typeof ICON_NAMES)[number]
 
 const schema = z.object({
   title: z.string(),
@@ -25,12 +25,12 @@ const schema = z.object({
       icon: z.enum(ICON_NAMES),
     }),
   ),
-});
+})
 
-export const site = schema.parse(raw);
+export const site = schema.parse(raw)
 
 export function canonicalPath(pathname: string): string {
-  const cleaned = pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
-  if (cleaned.length > 1 && cleaned.endsWith('/')) return cleaned.slice(0, -1);
-  return cleaned || '/';
+  const cleaned = pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
+  if (cleaned.length > 1 && cleaned.endsWith('/')) return cleaned.slice(0, -1)
+  return cleaned || '/'
 }

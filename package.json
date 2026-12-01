@@ -1,14 +1,15 @@
 {
   "name": "mancuoj-me",
-  "type": "module",
   "private": true,
-  "packageManager": "pnpm@12.23.0",
+  "type": "module",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "node scripts/preview.mjs",
     "check": "astro check",
     "test": "vitest run",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "backup": "node scripts/backup.mjs",
     "fonts": "python3 scripts/fonts/subset-fonts.py",
     "verify:fonts": "python3 scripts/fonts/verify-fonts.py",
@@ -26,10 +27,13 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@astrojs/compiler-rs": "^0.5.3",
     "@tailwindcss/vite": "4.3.5",
+    "oxfmt": "^0.81.0",
     "tailwindcss": "4.3.5",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
     "wrangler": "4.168.0"
-  }
+  },
+  "packageManager": "pnpm@12.23.0"
 }
