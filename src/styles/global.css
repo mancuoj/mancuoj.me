@@ -36,7 +36,7 @@
   --color-line: var(--line);
   --color-surface: var(--surface);
   --color-subtle: var(--subtle);
-  --font-serif: "Noto Serif SC", "Songti SC", "Source Han Serif SC", "Noto Serif CJK SC",
+  --font-serif: "Newsreader", "Noto Serif SC", "Songti SC", "Source Han Serif SC", "Noto Serif CJK SC",
     ui-serif, Georgia, Cambria, "Times New Roman", Times, serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-sans: var(--font-serif);
@@ -47,7 +47,7 @@
 .prose a:any-link {
   color: var(--fg);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--fg) 50%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--fg) 40%, transparent);
   text-decoration-thickness: from-font;
   text-underline-offset: 4px;
   transition: color 0.15s ease, text-decoration-color 0.15s ease;
@@ -98,10 +98,10 @@
   }
 }
 
-/* --- 文章正文：参考 tsuki.blog 配色，收紧字号层级与间距 ------------------- */
+/* --- 文章正文：Newsreader + Noto Serif SC 混排与舒展阅读节奏 -------------- */
 .prose {
-  font-size: 15px;
-  line-height: 1.72;
+  font-size: 17px;
+  line-height: 1.78;
   line-break: strict;
   color: var(--body);
   text-align: left;
@@ -117,7 +117,7 @@
 }
 
 .prose p {
-  margin: 0.5em 0;
+  margin: 0.75em 0;
 }
 
 .prose blockquote p,
@@ -126,23 +126,24 @@
 }
 
 .prose h2 {
-  margin: 1.7em 0 0.5em;
-  font-size: 1.2em;
+  margin: 1.85em 0 0.6em;
+  font-size: 1.24em;
   font-weight: 900;
   line-height: 1.35;
+  letter-spacing: -0.01em;
   color: var(--fg);
 }
 
 .prose h3 {
-  margin: 1.45em 0 0.45em;
-  font-size: 1.0667em;
+  margin: 1.55em 0 0.5em;
+  font-size: 1.12em;
   font-weight: 900;
   line-height: 1.4;
   color: var(--fg);
 }
 
 .prose h4 {
-  margin: 1.25em 0 0.4em;
+  margin: 1.35em 0 0.45em;
   font-size: 1em;
   font-weight: 900;
   line-height: 1.45;
@@ -176,8 +177,8 @@
 }
 
 .prose :is(ul, ol) {
-  margin: 0.75em 0;
-  padding-left: 1.4em;
+  margin: 0.85em 0;
+  padding-left: 1.45em;
 }
 
 .prose ul {
@@ -189,7 +190,7 @@
 }
 
 .prose li {
-  margin: 0.25em 0;
+  margin: 0.35em 0;
 }
 
 .prose li::marker {
@@ -202,18 +203,18 @@
 }
 
 .prose :is(ul, ol) :is(ul, ol) {
-  margin: 4px 0;
+  margin: 6px 0;
 }
 
 .prose blockquote {
-  margin: 1em 0;
-  padding-left: 0.9em;
+  margin: 1.25em 0;
+  padding-left: 1.05em;
   border-left: 2px solid var(--line);
   color: var(--muted);
 }
 
 .prose hr {
-  margin: 32px auto;
+  margin: 40px auto;
   width: 40px;
   border: 0;
   border-top: 1px solid var(--line);
@@ -222,7 +223,7 @@
 .prose img {
   max-width: 100%;
   height: auto;
-  margin: 24px 0;
+  margin: 28px 0;
   border-radius: 8px;
   box-shadow: 0 0 0 1px oklch(0 0 0 / 0.1);
 }
@@ -237,19 +238,19 @@
   background: var(--subtle);
   color: var(--fg);
   font-family: var(--font-mono);
-  font-size: 0.875em;
+  font-size: 0.86em;
   font-weight: 400;
 }
 
 .prose pre {
-  margin: 24px 0;
-  padding: 20px;
+  margin: 28px 0;
+  padding: 20px 22px;
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: 8px;
   background-color: var(--surface) !important;
-  font-size: 0.8667em;
-  line-height: 1.7;
+  font-size: 0.85em;
+  line-height: 1.72;
 }
 
 .prose pre code {
@@ -263,18 +264,18 @@
   display: block;
   width: fit-content;
   max-width: 100%;
-  margin: 24px 0;
+  margin: 28px 0;
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: 8px;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 13.5px;
+  font-size: 15px;
 }
 
 .prose th,
 .prose td {
-  padding: 8px 14px;
+  padding: 10px 14px;
   border: 0;
   border-bottom: 1px solid var(--line);
   text-align: left;
@@ -313,10 +314,10 @@
 .tag-filter-item {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   cursor: pointer;
   color: var(--faint);
-  font-size: 13px;
+  font-size: 15px;
   letter-spacing: 0.02em;
   line-height: 1.5;
   transition: color 0.15s ease;
@@ -324,8 +325,8 @@
 
 .tag-filter-item::before {
   content: "";
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 9999px;
   background: var(--tag, var(--muted));
   opacity: 0.5;
