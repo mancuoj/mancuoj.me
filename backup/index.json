@@ -1,5 +1,15 @@
 [
   {
+    "number": 18,
+    "title": "十二月记",
+    "date": "2026-12-01",
+    "updated": "2026-12-01",
+    "tags": [
+      "日志"
+    ],
+    "source": "https://github.com/mancuoj/mancuoj.me/issues/18"
+  },
+  {
     "number": 10,
     "title": "十一月记",
     "date": "2026-11-01",
