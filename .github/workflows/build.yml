@@ -69,6 +69,7 @@ jobs:
 
       - name: Check and test
         run: |
+          pnpm format:check
           pnpm check
           pnpm test
           # 零依赖的守卫自检：不需要 dist，也不需要 fonttools
