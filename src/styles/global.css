@@ -1,28 +1,28 @@
-@import "./fonts.css";
-@import "tailwindcss";
+@import './fonts.css';
+@import 'tailwindcss';
 
 :root {
-  --bg: #fafafa;
-  --fg: #18181b;
-  --body: #3f3f46;
-  --muted: #71717b;
-  --faint: #71717b;
-  --line: #e4e4e7;
-  --surface: #f4f4f5;
-  --subtle: #f4f4f5;
+  --bg: #fafaf9;
+  --fg: #1c1c1a;
+  --body: #44403c;
+  --muted: #80807a;
+  --faint: #80807a;
+  --line: #e9e9e6;
+  --surface: #f3f3f1;
+  --subtle: #f3f3f1;
   --select: color-mix(in srgb, var(--fg) 12%, transparent);
   color-scheme: light;
 }
 
-[data-theme="dark"] {
-  --bg: #18181b;
-  --fg: #ffffff;
-  --body: #d4d4d8;
-  --muted: #9f9fa9;
-  --faint: #9f9fa9;
-  --line: #3f3f46;
-  --surface: rgb(39 39 42 / 50%);
-  --subtle: rgb(39 39 42 / 75%);
+[data-theme='dark'] {
+  --bg: #111110;
+  --fg: #ececea;
+  --body: #d4d4d2;
+  --muted: #8c8c86;
+  --faint: #8c8c86;
+  --line: #262624;
+  --surface: #171716;
+  --subtle: #1c1c1b;
   --select: color-mix(in srgb, var(--fg) 12%, transparent);
   color-scheme: dark;
 }
@@ -36,12 +36,13 @@
   --color-line: var(--line);
   --color-surface: var(--surface);
   --color-subtle: var(--subtle);
-  --font-serif: "Newsreader", "Noto Serif SC", "Songti SC", "Source Han Serif SC", "Noto Serif CJK SC",
-    ui-serif, Georgia, Cambria, "Times New Roman", Times, serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-serif:
+    'Newsreader', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'Noto Serif CJK SC',
+    ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   --font-sans: var(--font-serif);
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
-    monospace;
+  --font-mono:
+    ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 }
 
 .prose a:any-link {
@@ -50,7 +51,9 @@
   text-decoration-color: color-mix(in srgb, var(--fg) 40%, transparent);
   text-decoration-thickness: from-font;
   text-underline-offset: 4px;
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
 }
 
 .prose a:any-link:hover {
@@ -228,7 +231,7 @@
   box-shadow: 0 0 0 1px oklch(0 0 0 / 0.1);
 }
 
-[data-theme="dark"] .prose img {
+[data-theme='dark'] .prose img {
   box-shadow: 0 0 0 1px oklch(1 0 0 / 0.1);
 }
 
@@ -303,8 +306,8 @@
 }
 
 /* Shiki: follow the site's data-theme, keeping neutral surface background. */
-[data-theme="dark"] .astro-code,
-[data-theme="dark"] .astro-code span {
+[data-theme='dark'] .astro-code,
+[data-theme='dark'] .astro-code span {
   color: var(--shiki-dark) !important;
   font-style: var(--shiki-dark-font-style) !important;
   font-weight: var(--shiki-dark-font-weight) !important;
@@ -324,7 +327,7 @@
 }
 
 .tag-filter-item::before {
-  content: "";
+  content: '';
   width: 6px;
   height: 6px;
   border-radius: 9999px;
@@ -355,7 +358,7 @@
   color: var(--body);
 }
 
-.tag-filter-item[aria-pressed="true"] {
+.tag-filter-item[aria-pressed='true'] {
   color: var(--fg);
 }
 
@@ -363,21 +366,21 @@
   opacity: 0.75;
 }
 
-.tag-filter-item[aria-pressed="true"]::before {
+.tag-filter-item[aria-pressed='true']::before {
   opacity: 1;
 }
 
 /* 深色底上 0.5 透明度会把标签色压成泥色（靛蓝几乎消失），
    提到 0.8 才和浅色下的淡彩分量相当；hover / 选中仍逐级变亮。 */
-[data-theme="dark"] .tag-filter-item::before {
+[data-theme='dark'] .tag-filter-item::before {
   opacity: 0.8;
 }
 
-[data-theme="dark"] .tag-filter-item:hover::before {
+[data-theme='dark'] .tag-filter-item:hover::before {
   opacity: 0.9;
 }
 
-[data-theme="dark"] .tag-filter-item[aria-pressed="true"]::before {
+[data-theme='dark'] .tag-filter-item[aria-pressed='true']::before {
   opacity: 1;
 }
 
@@ -389,11 +392,11 @@
   display: block;
 }
 
-[data-theme="dark"] .theme-sun {
+[data-theme='dark'] .theme-sun {
   display: block;
 }
 
-[data-theme="dark"] .theme-moon {
+[data-theme='dark'] .theme-moon {
   display: none;
 }
 

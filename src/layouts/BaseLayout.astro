@@ -42,7 +42,7 @@ const canonical = new URL(canonicalPath(Astro.url.pathname), site.homeUrl).toStr
     <link rel="preload" href={preloadFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={preloadCjkFont} as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
-    <meta name="theme-color" content="#fafafa" />
+    <meta name="theme-color" content="#fafaf9" />
     <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:title" content={title ?? site.title} />
     <meta property="og:description" content={description} />
@@ -59,7 +59,7 @@ const canonical = new URL(canonicalPath(Astro.url.pathname), site.homeUrl).toStr
             stored === 'dark' || stored === 'light' ? stored : prefersDark ? 'dark' : 'light';
           document.documentElement.dataset.theme = theme;
           const meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'dark' ? '#18181b' : '#fafafa');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#111110' : '#fafaf9');
         } catch {}
       })();
     </script>
