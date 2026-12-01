@@ -333,6 +333,8 @@
   border-radius: 9999px;
   background: var(--tag, var(--muted));
   opacity: 0.5;
+  /* CJK 字形重心在行框里偏上，纯几何居中的圆点会显得靠下，往上提回光学中心 */
+  transform: translateY(-0.16em);
   transition: opacity 0.15s ease;
 }
 
