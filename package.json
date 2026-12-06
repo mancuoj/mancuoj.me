@@ -18,9 +18,9 @@
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.6",
-    "astro": "7.4.13",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "7.4.14",
     "remark-linkify-regex": "^1.2.1",
     "unist-util-visit": "^5.2.0",
     "zod": "^4.1.12"
@@ -33,7 +33,7 @@
     "tailwindcss": "4.3.5",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
-    "wrangler": "4.168.0"
+    "wrangler": "4.171.0"
   },
   "packageManager": "pnpm@12.23.0"
 }
