@@ -3,8 +3,5 @@
   "semi": false,
   "singleQuote": true,
   "astro": true,
-  "sortTailwindcss": {
-    "stylesheet": "src/styles/global.css"
-  },
-  "ignorePatterns": ["pnpm-lock.yaml", "backup/", "src/styles/fonts.css", "src/lib/font-preload.ts"]
+  "ignorePatterns": ["pnpm-lock.yaml", "backup/", "src/generated/"]
 }

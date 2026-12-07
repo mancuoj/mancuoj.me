@@ -3,10 +3,19 @@
     "number": 18,
     "title": "十二月记",
     "date": "2026-12-01",
-    "updated": "2026-12-01",
+    "updated": "2026-12-07",
+    "created_at": "2026-12-01T13:22:35Z",
+    "updated_at": "2026-12-07T08:01:31Z",
     "tags": [
       "日志"
     ],
+    "labels": [
+      {
+        "name": "日志",
+        "color": "C27A45"
+      }
+    ],
+    "pinned": false,
     "source": "https://github.com/mancuoj/mancuoj.me/issues/18"
   },
   {
@@ -14,9 +23,18 @@
     "title": "十一月记",
     "date": "2026-11-01",
     "updated": "2026-12-01",
+    "created_at": "2026-11-01T10:33:32Z",
+    "updated_at": "2026-12-01T13:24:20Z",
     "tags": [
       "日志"
     ],
+    "labels": [
+      {
+        "name": "日志",
+        "color": "C27A45"
+      }
+    ],
+    "pinned": false,
     "source": "https://github.com/mancuoj/mancuoj.me/issues/10"
   },
   {
@@ -24,9 +42,18 @@
     "title": "十月记",
     "date": "2026-10-05",
     "updated": "2026-11-04",
+    "created_at": "2026-10-04T18:44:07Z",
+    "updated_at": "2026-11-03T16:14:05Z",
     "tags": [
       "日志"
     ],
+    "labels": [
+      {
+        "name": "日志",
+        "color": "C27A45"
+      }
+    ],
+    "pinned": false,
     "source": "https://github.com/mancuoj/mancuoj.me/issues/7"
   },
   {
@@ -34,9 +61,18 @@
     "title": "九月记",
     "date": "2026-09-02",
     "updated": "2026-11-04",
+    "created_at": "2026-09-02T14:05:21Z",
+    "updated_at": "2026-11-03T16:14:03Z",
     "tags": [
       "日志"
     ],
+    "labels": [
+      {
+        "name": "日志",
+        "color": "C27A45"
+      }
+    ],
+    "pinned": false,
     "source": "https://github.com/mancuoj/mancuoj.me/issues/6"
   },
   {
@@ -44,9 +80,18 @@
     "title": "八月记",
     "date": "2026-08-02",
     "updated": "2026-11-04",
+    "created_at": "2026-08-02T07:42:50Z",
+    "updated_at": "2026-11-03T16:14:01Z",
     "tags": [
       "日志"
     ],
+    "labels": [
+      {
+        "name": "日志",
+        "color": "C27A45"
+      }
+    ],
+    "pinned": false,
     "source": "https://github.com/mancuoj/mancuoj.me/issues/5"
   },
   {
@@ -54,9 +99,18 @@
     "title": "七月记",
     "date": "2026-07-01",
     "updated": "2026-11-04",
+    "created_at": "2026-07-01T08:09:31Z",
+    "updated_at": "2026-11-03T16:14:00Z",
     "tags": [
       "日志"
     ],
+    "labels": [
+      {
+        "name": "日志",
+        "color": "C27A45"
+      }
+    ],
+    "pinned": false,
     "source": "https://github.com/mancuoj/mancuoj.me/issues/4"
   },
   {
@@ -64,9 +118,18 @@
     "title": "六月记",
     "date": "2026-06-10",
     "updated": "2026-11-04",
+    "created_at": "2026-06-10T15:13:07Z",
+    "updated_at": "2026-11-03T16:13:58Z",
     "tags": [
       "日志"
     ],
+    "labels": [
+      {
+        "name": "日志",
+        "color": "C27A45"
+      }
+    ],
+    "pinned": false,
     "source": "https://github.com/mancuoj/mancuoj.me/issues/3"
   },
   {
@@ -74,9 +137,18 @@
     "title": "CS61A 通关感想",
     "date": "2026-06-10",
     "updated": "2026-11-25",
+    "created_at": "2026-06-10T03:32:40Z",
+    "updated_at": "2026-11-25T15:51:17Z",
     "tags": [
       "学习"
     ],
+    "labels": [
+      {
+        "name": "学习",
+        "color": "5E6AD2"
+      }
+    ],
+    "pinned": false,
     "source": "https://github.com/mancuoj/mancuoj.me/issues/2"
   }
 ]

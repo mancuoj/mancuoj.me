@@ -1,12 +1,7 @@
 import { defineConfig } from 'astro/config'
-import sitemap from '@astrojs/sitemap'
-import tailwindcss from '@tailwindcss/vite'
+import siteConfig from './config.json' with { type: 'json' }
 
 export default defineConfig({
-  site: 'https://mancuoj.me',
-  build: { format: 'file' },
-  integrations: [sitemap()],
-  vite: {
-    plugins: [tailwindcss()],
-  },
+  site: siteConfig.homeUrl,
+  build: { format: 'file', inlineStylesheets: 'always' },
 })

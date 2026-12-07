@@ -73,7 +73,7 @@ jobs:
           pnpm check
           pnpm test
           # 零依赖的守卫自检：不需要 dist，也不需要 fonttools
-          python3 scripts/fonts/verify-fonts.py --selftest
+          python3 scripts/fonts/fonts.py selftest
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -85,7 +85,7 @@ jobs:
       - name: Refresh font subsets
         run: |
           pnpm fonts
-          git add public/fonts src/styles/fonts.css src/lib/font-preload.ts
+          git add public/fonts src/generated/fonts.json
           if git diff --cached --quiet; then
             echo "fonts up to date"
             exit 0
@@ -103,7 +103,7 @@ jobs:
               git reset --hard origin/main
               pnpm build
               pnpm fonts
-              git add public/fonts src/styles/fonts.css src/lib/font-preload.ts
+              git add public/fonts src/generated/fonts.json
               if ! git diff --cached --quiet; then
                 pnpm build
                 pnpm verify:fonts

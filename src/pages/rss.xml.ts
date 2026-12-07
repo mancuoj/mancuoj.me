@@ -15,7 +15,7 @@ export async function GET(context: APIContext) {
       title: post.title,
       link: post.url,
       guid: post.url,
-      pubDate: new Date(post.created.getTime() - site.timezone * 3600 * 1000),
+      pubDate: post.publishedAt,
       description: post.excerpt,
     })),
   })

@@ -1,35 +1,23 @@
 ---
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { canonicalPath, site } from '../lib/site'
 
 const path = canonicalPath(Astro.url.pathname)
 const onHome = path === '/'
 const onTags = path === '/tags'
+const avatarSrc = `data:image/webp;base64,${readFileSync(resolve('src/assets/avatar-48.webp')).toString('base64')}`
 ---
 
-<header class="flex items-center justify-between">
-  <a href="/" class="flex items-center gap-2.5" aria-current={onHome ? 'page' : undefined}>
-    <img
-      src="/avatar-48.webp"
-      alt=""
-      width="24"
-      height="24"
-      decoding="async"
-      class="size-6 rounded-full"
-    />
-    <span class="text-[17px] tracking-[-0.01em]">{site.title}</span>
+<header class="site-header">
+  <a href="/" class="brand" aria-current={onHome ? 'page' : undefined}>
+    <img src={avatarSrc} alt="" width="24" height="24" decoding="async" class="avatar" />
+    <span class="brand-title">{site.title}</span>
   </a>
-  <nav class="flex items-center gap-5 text-[15px] text-muted" aria-label="主导航">
-    <a
-      href="/tags"
-      class:list={['transition-colors hover:text-fg', onTags && 'text-fg']}
-      aria-current={onTags ? 'page' : undefined}
-    >
+  <nav class="site-nav" aria-label="主导航">
+    <a href="/tags" class:list={[onTags && 'is-active']} aria-current={onTags ? 'page' : undefined}>
       标签
     </a>
-    {site.showRss && (
-      <a href="/rss.xml" class="transition-colors hover:text-fg">
-        RSS
-      </a>
-    )}
+    {site.showRss && <a href="/rss.xml">RSS</a>}
   </nav>
 </header>

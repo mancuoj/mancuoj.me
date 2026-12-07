@@ -1,9 +1,24 @@
 ---
-import '../styles/global.css'
+import '../styles/base.css'
 import Header from '../components/Header.astro'
 import FooterIcons from '../components/FooterIcons.astro'
 import { canonicalPath, site } from '../lib/site'
-import { preloadCjkFont, preloadFont } from '../lib/font-preload'
+import fontManifest from '../generated/fonts.json'
+
+interface FontFaceMeta {
+  family: string
+  style: string
+  weight: number
+  file: string
+  unicodeRange: string
+  sizeAdjust?: string
+}
+
+interface FontManifest {
+  faces: Record<string, FontFaceMeta>
+  defaultFaces: string[]
+  pages: Record<string, string[]>
+}
 
 interface Props {
   title?: string
@@ -25,12 +40,39 @@ const {
   hideFooter = false,
 } = Astro.props
 
+const path = canonicalPath(Astro.url.pathname)
 const pageTitle = title ? `${title} · ${site.title}` : site.title
-const canonical = new URL(canonicalPath(Astro.url.pathname), site.homeUrl).toString()
+const canonical = new URL(path, site.homeUrl).toString()
+
+const manifest = fontManifest as FontManifest
+const faceIds = manifest.pages[path] ?? manifest.defaultFaces
+const activeFaces = faceIds
+  .map((id) => manifest.faces[id])
+  .filter((face): face is FontFaceMeta => Boolean(face))
+
+const fontCss = activeFaces
+  .map((f) =>
+    [
+      '@font-face{',
+      `font-family:"${f.family}";`,
+      `font-style:${f.style};`,
+      'font-display:swap;',
+      `font-weight:${f.weight};`,
+      `src:url("${f.file}") format("woff2");`,
+      `unicode-range:${f.unicodeRange};`,
+      f.sizeAdjust ? `size-adjust:${f.sizeAdjust};` : '',
+      '}',
+    ].join(''),
+  )
+  .join('')
+
+const speculationRules = JSON.stringify({
+  prerender: [{ where: { href_matches: '/*' }, eagerness: 'conservative' }],
+})
 ---
 
 <!doctype html>
-<html lang={site.lang} data-theme="light">
+<html lang={site.lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -39,10 +81,13 @@ const canonical = new URL(canonicalPath(Astro.url.pathname), site.homeUrl).toStr
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon-32.png" />
-    <link rel="preload" href={preloadFont} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={preloadCjkFont} as="font" type="font/woff2" crossorigin />
+    {activeFaces.map((f) => (
+      <link rel="preload" href={f.file} as="font" type="font/woff2" crossorigin />
+    ))}
+    {fontCss && <style is:inline set:html={fontCss} />}
     <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
-    <meta name="theme-color" content="#fafaf9" />
+    <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:title" content={title ?? site.title} />
     <meta property="og:description" content={description} />
@@ -53,24 +98,22 @@ const canonical = new URL(canonicalPath(Astro.url.pathname), site.homeUrl).toStr
     <script is:inline>
       ;(() => {
         try {
-          const stored = localStorage.getItem('theme')
-          const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches
-          const theme =
-            stored === 'dark' || stored === 'light' ? stored : prefersDark ? 'dark' : 'light'
-          document.documentElement.dataset.theme = theme
-          const meta = document.querySelector('meta[name="theme-color"]')
-          if (meta) meta.setAttribute('content', theme === 'dark' ? '#111110' : '#fafaf9')
+          const t = localStorage.getItem('theme')
+          if (t !== 'dark' && t !== 'light') return
+          document.documentElement.dataset.theme = t
+          const metas = document.querySelectorAll('meta[name="theme-color"]')
+          if (metas[0]) {
+            metas[0].removeAttribute('media')
+            metas[0].setAttribute('content', t === 'dark' ? '#111110' : '#fafaf9')
+            for (let i = 1; i < metas.length; i++) metas[i].remove()
+          }
         } catch {}
       })()
     </script>
+    <script type="speculationrules" is:inline set:html={speculationRules} />
   </head>
   <body>
-    <div
-      class:list={[
-        'mx-auto w-[min(39rem,calc(100%-44px))] pb-16',
-        hideHeader ? 'pt-12 sm:pt-16' : 'pt-10 sm:pt-14',
-      ]}
-    >
+    <div class:list={['shell', hideHeader && 'shell--post']}>
       {!hideHeader && <Header />}
       <main>
         <slot />

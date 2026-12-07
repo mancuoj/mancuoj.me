@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
-import PostList from '../components/PostList.astro'
+import PostRow from '../components/PostRow.astro'
 import { getPosts, groupByYear } from '../lib/posts'
 import { site } from '../lib/site'
 
@@ -10,8 +10,21 @@ const groups = groupByYear(posts)
 
 <BaseLayout>
   <h1 class="sr-only">{site.title}</h1>
-  <p class="mt-10 max-w-lg text-[16px] leading-[1.65] text-pretty text-muted sm:mt-12">
-    {site.subtitle}
-  </p>
-  <PostList groups={groups} />
+  <p class="subtitle">{site.subtitle}</p>
+  {groups.length > 0 && (
+    <section class="post-groups" aria-label="文章">
+      {groups.map((group) => (
+        <section class="year-group">
+          <h2 class="year-heading">{group.year}</h2>
+          <ol class="post-list">
+            {group.posts.map((post) => (
+              <li>
+                <PostRow post={post} showPinned />
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </section>
+  )}
 </BaseLayout>

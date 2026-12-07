@@ -10,12 +10,12 @@ interface Props {
 const { post, showPinned = false } = Astro.props
 ---
 
-<a href={post.url} class="flex items-baseline justify-between gap-6 py-1.25 leading-7">
-  <span class="text-[17px] text-fg">
+<a href={post.url} class="post-row">
+  <span class="post-title">
     {post.title}
-    {showPinned && post.pinned && <span class="ml-1 align-[0.12em] text-[0.72em]">✳</span>}
+    {showPinned && post.pinned && <span class="post-pin">✳</span>}
   </span>
-  <time datetime={post.date} class="shrink-0 text-[15px] whitespace-nowrap text-faint tabular-nums">
+  <time datetime={post.date} class="post-date">
     {listDate(post.created)}
   </time>
 </a>

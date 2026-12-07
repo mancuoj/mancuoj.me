@@ -1,6 +1,6 @@
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { extname, join, normalize, resolve } from 'node:path'
+import { extname, join, normalize, resolve, sep } from 'node:path'
 
 const root = resolve(import.meta.dirname, '../dist')
 const port = Number(process.env.PORT || process.argv[2] || 4321)
@@ -8,18 +8,27 @@ const port = Number(process.env.PORT || process.argv[2] || 4321)
 const types = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
+  '.ico': 'image/x-icon',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8',
+  '.webp': 'image/webp',
   '.woff2': 'font/woff2',
   '.xml': 'application/xml; charset=utf-8',
 }
 
 function fileFor(pathname) {
-  const clean = normalize(decodeURIComponent(pathname)).replace(/^(\.\.[/\\])+/, '')
+  let decoded
+  try {
+    decoded = decodeURIComponent(pathname)
+  } catch {
+    return null
+  }
+  const clean = normalize(decoded).replace(/^(\.\.[/\\])+/, '')
   const base = resolve(root, '.' + clean)
-  if (!base.startsWith(root)) return null
+  if (base !== root && !base.startsWith(root + sep)) return null
   if (pathname === '/') return join(root, 'index.html')
   if (existsSync(base) && statSync(base).isFile()) return base
   if (existsSync(`${base}.html`)) return `${base}.html`

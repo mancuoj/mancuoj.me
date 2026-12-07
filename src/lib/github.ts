@@ -21,11 +21,28 @@ function headers(token?: string): HeadersInit {
   return h
 }
 
+async function fetchWithRetry(url: string, init: RequestInit, retries = 2): Promise<Response> {
+  let lastError: unknown
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    try {
+      const res = await fetch(url, { ...init, signal: AbortSignal.timeout(10_000) })
+      if (res.ok || (res.status < 500 && res.status !== 429)) return res
+      lastError = new Error(`HTTP ${res.status}: ${await res.text()}`)
+    } catch (err) {
+      lastError = err
+    }
+    if (attempt < retries) {
+      await new Promise((r) => setTimeout(r, 300 * (attempt + 1)))
+    }
+  }
+  throw lastError
+}
+
 export async function fetchIssues(repo: string, token?: string): Promise<Issue[]> {
   const issues: Issue[] = []
   for (let page = 1; ; page += 1) {
     const url = `${API}/repos/${repo}/issues?state=open&sort=created&direction=desc&per_page=100&page=${page}`
-    const res = await fetch(url, { headers: headers(token) })
+    const res = await fetchWithRetry(url, { headers: headers(token) })
     if (!res.ok) {
       throw new Error(`GitHub issues ${res.status}: ${await res.text()}`)
     }
@@ -42,7 +59,7 @@ export async function fetchPinned(repo: string, token?: string): Promise<Set<num
   const [owner, name] = repo.split('/')
   const query = `query($owner:String!,$name:String!){repository(owner:$owner,name:$name){pinnedIssues(first:100){nodes{issue{number}}}}}`
   try {
-    const res = await fetch(`${API}/graphql`, {
+    const res = await fetchWithRetry(`${API}/graphql`, {
       method: 'POST',
       headers: { ...headers(token), 'Content-Type': 'application/json' },
       body: JSON.stringify({ query, variables: { owner, name } }),

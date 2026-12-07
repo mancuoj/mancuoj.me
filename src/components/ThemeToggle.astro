@@ -1,29 +1,24 @@
 ---
-import MoonIcon from '../assets/icons/moon.svg'
-import SunIcon from '../assets/icons/sun.svg'
+import Icon from './Icon.astro'
 ---
 
-<button
-  type="button"
-  id="theme-switch"
-  class="inline-flex cursor-pointer items-center text-muted transition-colors hover:text-fg"
-  aria-label="切换主题"
-  title="切换主题"
->
-  <SunIcon class="theme-sun size-4.75" aria-hidden="true" focusable="false" />
-  <MoonIcon class="theme-moon size-4.75" aria-hidden="true" focusable="false" />
+<button type="button" id="theme-switch" class="icon-link" aria-label="切换主题" title="切换主题">
+  <Icon name="sun" class="theme-sun icon" />
+  <Icon name="moon" class="theme-moon icon" />
   <span class="sr-only">切换主题</span>
 </button>
 
 <script>
   const root = document.documentElement
   const switcher = document.getElementById('theme-switch')
-  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
   const media = window.matchMedia?.('(prefers-color-scheme: dark)')
 
-  function apply(theme: 'light' | 'dark') {
-    root.dataset.theme = theme
-    themeColor?.setAttribute('content', theme === 'dark' ? '#111110' : '#fafaf9')
+  function currentTheme(): 'light' | 'dark' {
+    if (root.dataset.theme === 'dark' || root.dataset.theme === 'light') return root.dataset.theme
+    return media?.matches ? 'dark' : 'light'
+  }
+
+  function syncLabels(theme: 'light' | 'dark') {
     const text = theme === 'dark' ? '切换到浅色' : '切换到深色'
     switcher?.setAttribute('aria-label', text)
     switcher?.setAttribute('title', text)
@@ -31,12 +26,23 @@ import SunIcon from '../assets/icons/sun.svg'
     if (sr) sr.textContent = text
   }
 
+  function applyOverride(theme: 'light' | 'dark') {
+    root.dataset.theme = theme
+    const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+    if (metas[0]) {
+      metas[0].removeAttribute('media')
+      metas[0].setAttribute('content', theme === 'dark' ? '#111110' : '#fafaf9')
+      for (let i = 1; i < metas.length; i++) metas[i].remove()
+    }
+    syncLabels(theme)
+  }
+
   switcher?.addEventListener('click', () => {
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
+    const next = currentTheme() === 'dark' ? 'light' : 'dark'
     try {
       localStorage.setItem('theme', next)
     } catch {}
-    apply(next)
+    applyOverride(next)
   })
 
   media?.addEventListener('change', (event) => {
@@ -44,8 +50,8 @@ import SunIcon from '../assets/icons/sun.svg'
       const stored = localStorage.getItem('theme')
       if (stored === 'dark' || stored === 'light') return
     } catch {}
-    apply(event.matches ? 'dark' : 'light')
+    syncLabels(event.matches ? 'dark' : 'light')
   })
 
-  apply(root.dataset.theme === 'dark' ? 'dark' : 'light')
+  syncLabels(currentTheme())
 </script>

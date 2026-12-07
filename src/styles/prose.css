@@ -1,0 +1,352 @@
+.post-article {
+  position: relative;
+}
+
+.back-link {
+  margin-bottom: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  white-space: nowrap;
+  color: var(--muted);
+  transition: color 0.15s ease;
+}
+
+.back-link:hover {
+  color: var(--fg);
+}
+
+@media (min-width: 1024px) {
+  .back-link {
+    position: absolute;
+    top: 0;
+    right: 100%;
+    margin-right: 48px;
+    margin-bottom: 0;
+    height: 36px;
+  }
+}
+
+.post-header {
+  margin-bottom: 32px;
+}
+
+.post-h1 {
+  font-size: 27px;
+  line-height: 1.3;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--fg);
+}
+
+@media (min-width: 640px) {
+  .post-h1 {
+    font-size: 28px;
+  }
+}
+
+.post-meta {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.post-meta-num {
+  font-variant-numeric: tabular-nums;
+  transition: color 0.15s ease;
+}
+
+.post-meta-num:hover {
+  color: var(--fg);
+}
+
+.post-tag {
+  transition: color 0.15s ease;
+}
+
+.post-tag:hover {
+  color: var(--hover, var(--muted));
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .post-tag:hover {
+    --hover: color-mix(in oklab, var(--tag, var(--muted)) 40%, var(--fg));
+  }
+}
+
+.post-nav {
+  margin-top: 56px;
+  display: grid;
+  gap: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 28px;
+}
+
+.post-nav-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.post-nav-label {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.post-nav-title {
+  font-size: 16px;
+  line-height: 28px;
+  color: var(--fg);
+}
+
+@media (min-width: 640px) {
+  .post-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .post-nav-next {
+    grid-column-start: 2;
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+
+/* --- 文章正文：Newsreader + Noto Serif SC 混排与舒展阅读节奏 -------------- */
+.prose {
+  font-size: 17px;
+  line-height: 1.78;
+  line-break: strict;
+  color: var(--body);
+  text-align: left;
+  overflow-wrap: break-word;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+.prose p {
+  margin: 0.75em 0;
+}
+
+.prose blockquote p,
+.prose li p {
+  margin: 0;
+}
+
+.prose h2 {
+  margin: 1.85em 0 0.6em;
+  font-size: 1.24em;
+  font-weight: 900;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.prose h3 {
+  margin: 1.55em 0 0.5em;
+  font-size: 1.12em;
+  font-weight: 900;
+  line-height: 1.4;
+  color: var(--fg);
+}
+
+.prose h4 {
+  margin: 1.35em 0 0.45em;
+  font-size: 1em;
+  font-weight: 900;
+  line-height: 1.45;
+  color: var(--fg);
+}
+
+.prose :is(h2, h3, h4):first-child {
+  margin-top: 0;
+}
+
+.prose :is(h2, h3, h4, hr) + * {
+  margin-top: 0;
+}
+
+.prose :is(h2, h3, h4) {
+  text-wrap: balance;
+}
+
+.prose :is(p, li) {
+  text-wrap: pretty;
+}
+
+.prose a:any-link {
+  color: var(--fg);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--fg) 40%, transparent);
+  text-decoration-thickness: from-font;
+  text-underline-offset: 4px;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+
+.prose a:any-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.prose strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.prose :is(h2, h3, h4) strong {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.prose :is(ul, ol) {
+  margin: 0.85em 0;
+  padding-left: 1.45em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li {
+  margin: 0.35em 0;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+.prose ul > li::marker {
+  font-size: 0.72em;
+  color: color-mix(in srgb, var(--muted) 75%, transparent);
+}
+
+.prose :is(ul, ol) :is(ul, ol) {
+  margin: 6px 0;
+}
+
+.prose blockquote {
+  margin: 1.25em 0;
+  padding-left: 1.05em;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+}
+
+.prose hr {
+  margin: 40px auto;
+  width: 40px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  margin: 28px 0;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--img-ring);
+}
+
+.prose code {
+  padding: 0.15em 0.3em;
+  border-radius: 4px;
+  background: var(--subtle);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  font-weight: 400;
+}
+
+.prose pre {
+  margin: 28px 0;
+  padding: 20px 22px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: var(--surface) !important;
+  font-size: 0.85em;
+  line-height: 1.72;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.prose table {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 28px 0;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 15px;
+}
+
+.prose th,
+.prose td {
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.prose th {
+  background: var(--subtle);
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.prose tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose .task-list-item {
+  list-style: none;
+}
+
+.prose .task-list-item input {
+  margin: 0 0.5em 0.15em -1.4em;
+  vertical-align: middle;
+}
+
+[data-theme='dark'] .astro-code,
+[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .astro-code,
+  :root:not([data-theme='light']) .astro-code span {
+    color: var(--shiki-dark) !important;
+    font-style: var(--shiki-dark-font-style) !important;
+    font-weight: var(--shiki-dark-font-weight) !important;
+    text-decoration: var(--shiki-dark-text-decoration) !important;
+  }
+}

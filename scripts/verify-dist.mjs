@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+import { execSync, spawnSync } from 'node:child_process'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+
+const root = resolve(import.meta.dirname, '..')
+const dist = join(root, 'dist')
+const config = JSON.parse(readFileSync(join(root, 'config.json'), 'utf8'))
+
+function fail(msg) {
+  console.error(`✗ verify-dist: ${msg}`)
+  process.exit(1)
+}
+
+function walkHtml(dir) {
+  const out = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) out.push(...walkHtml(full))
+    else if (entry.name.endsWith('.html')) out.push(full)
+  }
+  return out.sort()
+}
+
+if (!existsSync(dist)) fail('dist/ missing')
+
+for (const req of ['index.html', 'tags.html', '404.html', 'robots.txt', 'rss.xml', 'sitemap.xml']) {
+  if (!existsSync(join(dist, req))) fail(`missing required output: ${req}`)
+}
+
+// 1. Check no dead SVG files in dist/_astro
+const astroDir = join(dist, '_astro')
+if (existsSync(astroDir)) {
+  const svgs = readdirSync(astroDir).filter((f) => f.endsWith('.svg'))
+  if (svgs.length > 0) fail(`unexpected dead SVG assets in dist/_astro: ${svgs.join(', ')}`)
+}
+
+// 2. Check HTML invariants on every built page
+const htmlFiles = walkHtml(dist)
+if (htmlFiles.length < 4) fail(`expected at least 4 HTML files, got ${htmlFiles.length}`)
+
+for (const file of htmlFiles) {
+  const rel = file.slice(dist.length + 1)
+  const html = readFileSync(file, 'utf8')
+
+  if (/<html[^>]*data-theme=["']?light/i.test(html)) {
+    fail(`${rel}: <html> must not hardcode data-theme="light" (breaks no-JS dark mode)`)
+  }
+  if (!html.includes('prefers-color-scheme:dark') && !html.includes('prefers-color-scheme: dark')) {
+    fail(`${rel}: missing prefers-color-scheme dark CSS`)
+  }
+  if (/<link[^>]+rel=["']?stylesheet["']?/i.test(html)) {
+    fail(`${rel}: external render-blocking stylesheet detected`)
+  }
+
+  for (const m of html.matchAll(/<link[^>]+rel=["']?preload["']?[^>]+href=["']?([^"'\s>]+)/gi)) {
+    const asset = m[1]
+    if (asset.startsWith('/') && !existsSync(join(dist, asset.slice(1)))) {
+      fail(`${rel}: preload points to missing file ${asset}`)
+    }
+  }
+
+  for (const m of html.matchAll(/(?:href|src)=["'](\/[^"'#\s>]+)["']/gi)) {
+    const ref = m[1].split('#')[0]
+    if (ref === '/' || ref === '/tags' || ref.startsWith('/post/')) continue
+    const target = join(dist, ref.slice(1))
+    if (!existsSync(target) && !existsSync(`${target}.html`)) {
+      fail(`${rel}: local asset reference not found in dist/: ${ref}`)
+    }
+  }
+}
+
+// 3. Check sitemap.xml & robots.txt
+const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8')
+const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+if (!locs.includes(new URL('/', config.homeUrl).toString())) fail('sitemap.xml missing home URL')
+if (!locs.includes(new URL('/tags', config.homeUrl).toString())) fail('sitemap.xml missing /tags')
+if (locs.some((u) => u.endsWith('/404'))) fail('sitemap.xml must not include /404')
+for (const loc of locs) {
+  const pathname = new URL(loc).pathname
+  if (pathname === '/') continue
+  const target = join(dist, `${pathname.slice(1)}.html`)
+  if (!existsSync(target)) fail(`sitemap.xml URL missing in dist/: ${pathname}`)
+}
+
+const robots = readFileSync(join(dist, 'robots.txt'), 'utf8')
+const expectedSitemap = `Sitemap: ${new URL('/sitemap.xml', config.homeUrl).toString()}`
+if (!robots.includes(expectedSitemap)) {
+  fail(`robots.txt must contain "${expectedSitemap}"`)
+}
+
+// 4. Check rss.xml
+const rss = readFileSync(join(dist, 'rss.xml'), 'utf8')
+const items = [...rss.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1])
+const postCount = existsSync(join(dist, 'post'))
+  ? readdirSync(join(dist, 'post')).filter((f) => f.endsWith('.html')).length
+  : 0
+if (items.length !== postCount) {
+  fail(`rss.xml item count (${items.length}) != built post count (${postCount})`)
+}
+for (const item of items) {
+  const link = item.match(/<link>([^<]+)<\/link>/)?.[1] ?? ''
+  const desc = item.match(/<description>([\s\S]*?)<\/description>/)?.[1]?.trim() ?? ''
+  const pubDate = item.match(/<pubDate>([^<]+)<\/pubDate>/)?.[1] ?? ''
+  if (!link.startsWith(config.homeUrl)) fail(`rss.xml invalid link: ${link}`)
+  if (!desc) fail(`rss.xml empty description for ${link}`)
+  if (Number.isNaN(Date.parse(pubDate))) fail(`rss.xml invalid pubDate "${pubDate}" for ${link}`)
+}
+
+// 5. Run font selftest + verify
+const run = (cmd, args) => {
+  const r = spawnSync(cmd, args, { cwd: root, stdio: 'inherit' })
+  if (r.status !== 0) process.exit(r.status ?? 1)
+}
+run('python3', ['scripts/fonts/fonts.py', 'selftest'])
+
+function hasCmd(cmd) {
+  try {
+    execSync(`command -v ${cmd}`, { stdio: 'ignore' })
+    return true
+  } catch {
+    return false
+  }
+}
+
+let hasPyFontTools = false
+try {
+  execSync('python3 -c "import fontTools"', { stdio: 'ignore' })
+  hasPyFontTools = true
+} catch {}
+
+if (hasPyFontTools) {
+  run('python3', ['scripts/fonts/fonts.py', 'verify'])
+} else if (hasCmd('uv')) {
+  run('uv', [
+    'run',
+    '--with',
+    'fonttools==4.68.0',
+    '--with',
+    'brotli==1.2.1',
+    'python',
+    'scripts/fonts/fonts.py',
+    'verify',
+  ])
+} else {
+  run('python3', ['scripts/fonts/fonts.py', 'verify', '--allow-no-fonttools'])
+}
+
+console.log(
+  `✓ verify-dist: ${htmlFiles.length} pages, ${items.length} RSS items, ${locs.length} sitemap URLs verified`,
+)

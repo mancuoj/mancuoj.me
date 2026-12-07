@@ -10,12 +10,7 @@ const tags = tagsIndex(posts)
 <BaseLayout title="标签">
   <h1 class="sr-only">标签</h1>
 
-  <div
-    class="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 sm:mt-12"
-    id="tag-filter"
-    role="group"
-    aria-label="按标签筛选"
-  >
+  <div class="tag-filter" id="tag-filter" role="group" aria-label="按标签筛选">
     <button
       class="tag-filter-item tag-filter-item--all"
       type="button"
@@ -37,7 +32,7 @@ const tags = tagsIndex(posts)
     ))}
   </div>
 
-  <ol class="mt-7" id="tagged-posts">
+  <ol class="tagged-posts" id="tagged-posts">
     {posts.map((post) => (
       <li class="post-item" data-tags={post.tags.map((tag) => tag.slug).join(' ')}>
         <PostRow post={post} />
@@ -45,6 +40,70 @@ const tags = tagsIndex(posts)
     ))}
   </ol>
 </BaseLayout>
+
+<style>
+  .tag-filter {
+    margin-top: 40px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+  }
+
+  @media (min-width: 640px) {
+    .tag-filter {
+      margin-top: 48px;
+    }
+  }
+
+  .tagged-posts {
+    margin-top: 28px;
+  }
+
+  .tag-filter-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    transition: color 0.15s ease;
+  }
+
+  .tag-filter-item::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--tag, var(--muted));
+    opacity: var(--dot-opacity);
+    /* CJK 字形重心在行框里偏上，纯几何居中的圆点会显得靠下，往上提回光学中心 */
+    transform: translateY(-0.16em);
+    transition: opacity 0.15s ease;
+  }
+
+  .tag-filter-item--all::before {
+    display: none;
+  }
+
+  .tag-filter-item:hover {
+    color: var(--body);
+  }
+
+  .tag-filter-item[aria-pressed='true'] {
+    color: var(--fg);
+  }
+
+  .tag-filter-item:hover::before {
+    opacity: var(--dot-hover);
+  }
+
+  .tag-filter-item[aria-pressed='true']::before {
+    opacity: 1;
+  }
+</style>
 
 <script>
   const root = document.getElementById('tag-filter')
@@ -55,7 +114,13 @@ const tags = tagsIndex(posts)
     const items = [...list.querySelectorAll<HTMLElement>('.post-item')]
     let active = '*'
 
-    const hashTag = () => decodeURIComponent(location.hash.slice(1))
+    const hashTag = () => {
+      try {
+        return decodeURIComponent(location.hash.slice(1))
+      } catch {
+        return ''
+      }
+    }
 
     const apply = () => {
       for (const item of items) {
