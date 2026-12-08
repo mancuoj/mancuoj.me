@@ -95,21 +95,6 @@ const speculationRules = JSON.stringify({
     <meta property="og:image" content={image} />
     <meta name="twitter:card" content="summary" />
     {article && <meta property="article:published_time" content={article.publishedTime} />}
-    <script is:inline>
-      ;(() => {
-        try {
-          const t = localStorage.getItem('theme')
-          if (t !== 'dark' && t !== 'light') return
-          document.documentElement.dataset.theme = t
-          const metas = document.querySelectorAll('meta[name="theme-color"]')
-          if (metas[0]) {
-            metas[0].removeAttribute('media')
-            metas[0].setAttribute('content', t === 'dark' ? '#111110' : '#fafaf9')
-            for (let i = 1; i < metas.length; i++) metas[i].remove()
-          }
-        } catch {}
-      })()
-    </script>
     <script type="speculationrules" is:inline set:html={speculationRules} />
   </head>
   <body>

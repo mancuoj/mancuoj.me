@@ -89,7 +89,7 @@ def classify_styles(markup: str) -> dict[tuple[str, int], set[str]]:
                 ("normal", 400): set(),
                 ("italic", 400): set(),
                 ("normal", 600): set(),
-                ("normal", 900): set(),
+                ("normal", 700): set(),
             }
 
         def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -105,17 +105,17 @@ def classify_styles(markup: str) -> dict[tuple[str, int], set[str]]:
             weight = prev_w
             if tag in ("em", "i") and in_prose:
                 style = "italic"
-            if "font-black" in classes:
-                weight = 900
+            if "font-bold" in classes or "font-black" in classes:
+                weight = 700
             elif "font-semibold" in classes:
                 weight = 600
             elif "font-normal" in classes:
                 weight = 400
             elif in_prose and tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
-                weight = 900
+                weight = 700
             elif in_article and tag == "h1":
-                weight = 900
-            elif in_prose and tag in ("strong", "b", "th") and prev_w != 900:
+                weight = 700
+            elif in_prose and tag in ("strong", "b", "th") and prev_w != 700:
                 weight = 600
 
             self.stack.append((tag, style, weight, in_prose, in_mono, in_article))
@@ -323,7 +323,7 @@ def cmd_build(args: argparse.Namespace) -> None:
     all_400: set[str] = set()
     all_italic_400: set[str] = set()
     all_600: set[str] = set()
-    all_900: set[str] = set()
+    all_700: set[str] = set()
 
     for page in pages:
         route = canonical_route(args.dist, page)
@@ -336,7 +336,7 @@ def cmd_build(args: argparse.Namespace) -> None:
         all_400 |= buckets[("normal", 400)]
         all_italic_400 |= buckets[("italic", 400)]
         all_600 |= buckets[("normal", 600)]
-        all_900 |= buckets[("normal", 900)]
+        all_700 |= buckets[("normal", 700)]
 
         if route.startswith("/post/"):
             p_markup = prose_text(body_markup)
@@ -352,7 +352,7 @@ def cmd_build(args: argparse.Namespace) -> None:
     ) & nr_roman_cmap
     nr_italic_400 = {ord(ch) for ch in all_italic_400 if not is_cjk(ch)} & nr_italic_cmap
     nr_roman_600 = {ord(ch) for ch in all_600 if not is_cjk(ch)} & nr_roman_cmap
-    nr_roman_900 = {ord(ch) for ch in all_900 if not is_cjk(ch)} & nr_roman_cmap
+    nr_roman_700 = {ord(ch) for ch in all_700 if not is_cjk(ch)} & nr_roman_cmap
 
     def is_noto(cp: int) -> bool:
         return cp in noto_cmap and cp not in nr_roman_400
@@ -362,7 +362,7 @@ def cmd_build(args: argparse.Namespace) -> None:
         | {ord(ch) for ch in CJK_COMMON_PUNCT if is_noto(ord(ch))}
     )
     noto_600 = {ord(ch) for ch in all_600 if cp_in(ch, noto_cmap, nr_roman_600)}
-    noto_900 = {ord(ch) for ch in all_900 if cp_in(ch, noto_cmap, nr_roman_900)}
+    noto_700 = {ord(ch) for ch in all_700 if cp_in(ch, noto_cmap, nr_roman_700)}
 
     post_noto_400: dict[str, set[int]] = {}
     for route, chars in post_prose_chars.items():
@@ -374,10 +374,10 @@ def cmd_build(args: argparse.Namespace) -> None:
         ("newsreader-400", NEWSREADER_FAMILY, "normal", 400, str(nr_roman_src), sorted(nr_roman_400), {"wght": 400, "opsz": 18}, NEWSREADER_FEATURES, NEWSREADER_SIZE_ADJUST),
         ("newsreader-italic-400", NEWSREADER_FAMILY, "italic", 400, str(nr_italic_src), sorted(nr_italic_400), {"wght": 400, "opsz": 18}, NEWSREADER_FEATURES, NEWSREADER_SIZE_ADJUST),
         ("newsreader-600", NEWSREADER_FAMILY, "normal", 600, str(nr_roman_src), sorted(nr_roman_600), {"wght": 600, "opsz": 18}, NEWSREADER_FEATURES, NEWSREADER_SIZE_ADJUST),
-        ("newsreader-900", NEWSREADER_FAMILY, "normal", 900, str(nr_roman_src), sorted(nr_roman_900), {"wght": 800, "opsz": 24}, NEWSREADER_FEATURES, NEWSREADER_SIZE_ADJUST),
+        ("newsreader-700", NEWSREADER_FAMILY, "normal", 700, str(nr_roman_src), sorted(nr_roman_700), {"wght": 700, "opsz": 24}, NEWSREADER_FEATURES, NEWSREADER_SIZE_ADJUST),
         ("noto-core-400", NOTO_FAMILY, "normal", 400, str(noto_src), sorted(noto_core_400), {"wght": 400}, NOTO_FEATURES, None),
         ("noto-600", NOTO_FAMILY, "normal", 600, str(noto_src), sorted(noto_600), {"wght": 600}, NOTO_FEATURES, None),
-        ("noto-900", NOTO_FAMILY, "normal", 900, str(noto_src), sorted(noto_900), {"wght": 900}, NOTO_FEATURES, None),
+        ("noto-700", NOTO_FAMILY, "normal", 700, str(noto_src), sorted(noto_700), {"wght": 700}, NOTO_FEATURES, None),
     ]
     for route, cps in sorted(post_noto_400.items()):
         num = route.rsplit("/", 1)[-1]
@@ -432,18 +432,18 @@ def cmd_build(args: argparse.Namespace) -> None:
         cps_400 = {ord(c) for c in buckets[("normal", 400)]}
         cps_i400 = {ord(c) for c in buckets[("italic", 400)]}
         cps_600 = {ord(c) for c in buckets[("normal", 600)]}
-        cps_900 = {ord(c) for c in buckets[("normal", 900)]}
+        cps_700 = {ord(c) for c in buckets[("normal", 700)]}
 
         # Always include core faces on every page; add extra faces only if codepoints hit.
         for candidate, target_cps in [
             ("newsreader-400", cps_400),
             ("newsreader-italic-400", cps_i400),
             ("newsreader-600", cps_600),
-            ("newsreader-900", cps_900),
+            ("newsreader-700", cps_700),
             ("noto-core-400", cps_400),
             (f"noto-post-{route.rsplit('/', 1)[-1]}-400", cps_400),
             ("noto-600", cps_600),
-            ("noto-900", cps_900),
+            ("noto-700", cps_700),
         ]:
             if candidate not in faces_meta:
                 continue
@@ -466,9 +466,9 @@ def cmd_build(args: argparse.Namespace) -> None:
         sz = (args.out / fname).stat().st_size
         print(f"  {fname}: {sz:,} B, {len(face_cps[face_id])} cps")
 
-    covered_all = nr_roman_400 | nr_italic_400 | nr_roman_600 | nr_roman_900 | noto_cmap
+    covered_all = nr_roman_400 | nr_italic_400 | nr_roman_600 | nr_roman_700 | noto_cmap
     fallback = sorted(
-        {ord(ch) for ch in (all_400 | all_italic_400 | all_600 | all_900) if ord(ch) > 0x7F} - covered_all
+        {ord(ch) for ch in (all_400 | all_italic_400 | all_600 | all_700) if ord(ch) > 0x7F} - covered_all
     )
     if fallback:
         blocks = Counter(unicodedata.name(chr(cp), f"U+{cp:04X}") for cp in fallback)
@@ -552,7 +552,7 @@ def cmd_verify(args: argparse.Namespace) -> None:
         body_markup, _ = extract_body(markup)
         buckets = classify_styles(body_markup)
         summary = []
-        for style, w in (("normal", 400), ("italic", 400), ("normal", 600), ("normal", 900)):
+        for style, w in (("normal", 400), ("italic", 400), ("normal", 600), ("normal", 700)):
             chars = buckets[(style, w)]
             cjk = {ord(ch) for ch in chars if is_cjk(ch)}
             latin = {ord(ch) for ch in chars if is_latin(ch)}
@@ -591,7 +591,7 @@ def cmd_selftest(_: argparse.Namespace) -> None:
         '<section><h2>2026</h2></section>'
     )
     w = classify_styles(sample)
-    assert {"标", "题", "小", "节", "粗", "T", "i", "t", "l", "e"} <= w[("normal", 900)]
+    assert {"标", "题", "小", "节", "粗", "T", "i", "t", "l", "e"} <= w[("normal", 700)]
     assert {"加", "粗", "B", "o", "l", "d"} == w[("normal", 600)]
     assert {"斜", "体", "E", "m"} == w[("italic", 400)]
     assert {"正", "文", "H", "e", "l", "o", "2", "0", "6"} <= w[("normal", 400)]

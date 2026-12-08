@@ -1,5 +1,5 @@
 ---
-export type AllIconName = 'github' | 'x' | 'bilibili' | 'mail' | 'sun' | 'moon' | 'undo'
+export type AllIconName = 'github' | 'x' | 'bilibili' | 'mail' | 'undo'
 
 interface Props {
   name: AllIconName
@@ -15,8 +15,6 @@ const shapes: Record<AllIconName, string> = {
   bilibili:
     '<g stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><rect x="3" y="6.25" width="18" height="14.5" rx="3.75"/><path d="M8.25 3.25l2.25 3M15.75 3.25l-2.25 3M9 12v2.5M15 12v2.5"/></g>',
   mail: '<g stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="m6.75 8.75 5.25 3.75 5.25-3.75"/><rect x="2.5" y="4.5" width="19" height="15" rx="2"/></g>',
-  sun: '<path transform="translate(12 12) scale(0.85) translate(-12 -12)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.765" d="M12 18a6 6 0 1 0 0-12a6 6 0 0 0 0 12m10-6h1M12 2V1m0 22v-1m8-2l-1-1m1-15l-1 1M4 20l1-1M4 4l1 1m-4 7h1"/>',
-  moon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 11.507a9.493 9.493 0 0 0 18 4.219c-8.507 0-12.726-4.22-12.726-12.726A9.49 9.49 0 0 0 3 11.507"/>',
   undo: '<g stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M8.5 13.5 4 9l4.5-4.5"/><path d="M4 9h10.5a5 5 0 0 1 0 10H12"/></g>',
 }
 ---

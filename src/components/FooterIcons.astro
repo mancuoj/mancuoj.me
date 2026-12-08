@@ -2,29 +2,25 @@
 import { site } from '../lib/site'
 import { localDate, yearOf } from '../lib/dates'
 import Icon from './Icon.astro'
-import ThemeToggle from './ThemeToggle.astro'
 
 const isExternal = (url: string) => url.startsWith('http')
 const currentYear = yearOf(localDate(new Date().toISOString(), site.timezone))
 ---
 
 <footer class="site-footer">
-  <div class="footer-left">
-    <nav class="social-nav" aria-label="链接">
-      {site.social.map((item) => (
-        <a
-          href={item.url}
-          class="icon-link"
-          aria-label={item.label}
-          title={item.label}
-          {...(isExternal(item.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-        >
-          <Icon name={item.icon} class="icon" />
-        </a>
-      ))}
-    </nav>
-    <ThemeToggle />
-  </div>
+  <nav class="social-nav" aria-label="链接">
+    {site.social.map((item) => (
+      <a
+        href={item.url}
+        class="icon-link"
+        aria-label={item.label}
+        title={item.label}
+        {...(isExternal(item.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        <Icon name={item.icon} class="icon" />
+      </a>
+    ))}
+  </nav>
   <span class="copyright">
     © {currentYear} {site.title}
   </span>

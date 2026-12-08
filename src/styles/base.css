@@ -1,60 +1,71 @@
 :root {
-  --bg: #fafaf9;
-  --fg: #1c1c1a;
-  --body: #44403c;
-  --muted: #80807a;
-  --line: #e9e9e6;
-  --surface: #f3f3f1;
-  --subtle: #f3f3f1;
+  color-scheme: light dark;
+  --bg: light-dark(#fafaf9, #111110);
+  --fg: light-dark(#1c1c1a, #ececea);
+  --body: light-dark(#44403c, #d4d4d2);
+  --muted: light-dark(#6e6e68, #8c8c86);
+  --line: light-dark(#e9e9e6, #262624);
+  --quote-line: color-mix(in srgb, var(--fg) 18%, transparent);
+  --surface: light-dark(#f3f3f1, #171716);
+  --subtle: light-dark(#f3f3f1, #1c1c1b);
   --select: color-mix(in srgb, var(--fg) 12%, transparent);
-  --img-ring: oklch(0 0 0 / 0.1);
-  --dot-opacity: 0.5;
-  --dot-hover: 0.75;
+  --link-line: light-dark(
+    color-mix(in srgb, var(--fg) 48%, transparent),
+    color-mix(in srgb, var(--fg) 40%, transparent)
+  );
+  --img-ring: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.1));
+
   --font-serif:
-    'Newsreader', 'Newsreader Fallback', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC',
-    'Noto Serif CJK SC', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif,
-    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    'Newsreader', 'Newsreader Fallback', 'Noto Serif SC', 'Noto Serif SC Fallback', 'Songti SC',
+    'Source Han Serif SC', 'Noto Serif CJK SC', ui-serif, Georgia, Cambria, 'Times New Roman',
+    Times, serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   --font-mono:
     ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
-  color-scheme: light;
-}
 
-[data-theme='dark'] {
-  --bg: #111110;
-  --fg: #ececea;
-  --body: #d4d4d2;
-  --muted: #8c8c86;
-  --line: #262624;
-  --surface: #171716;
-  --subtle: #1c1c1b;
-  --img-ring: oklch(1 0 0 / 0.1);
-  --dot-opacity: 0.8;
-  --dot-hover: 0.9;
-  color-scheme: dark;
-}
+  --text-xs: 0.875rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1rem;
+  --text-prose: 1.0625rem;
+  --leading-ui: 1.5;
+  --leading-row: 1.75rem;
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #111110;
-    --fg: #ececea;
-    --body: #d4d4d2;
-    --muted: #8c8c86;
-    --line: #262624;
-    --surface: #171716;
-    --subtle: #1c1c1b;
-    --img-ring: oklch(1 0 0 / 0.1);
-    --dot-opacity: 0.8;
-    --dot-hover: 0.9;
-    color-scheme: dark;
-  }
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-9: 2.25rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-14: 3.5rem;
+  --space-16: 4rem;
+  --measure: 39rem;
+  --gutter: 1.375rem;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-full: 9999px;
+  --ease: 0.15s ease;
 }
 
 @font-face {
   font-family: 'Newsreader Fallback';
   src: local('Georgia'), local('Times New Roman');
-  size-adjust: 97%;
-  ascent-override: 76%;
-  descent-override: 27%;
+  size-adjust: 98%;
+  ascent-override: 79.5%;
+  descent-override: 28.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Noto Serif SC Fallback';
+  src: local('Songti SC'), local('STSong'), local('SimSun'), local('Source Han Serif SC');
+  ascent-override: 115.1%;
+  descent-override: 28.6%;
   line-gap-override: 0%;
 }
 
@@ -80,6 +91,7 @@ body {
   color: var(--fg);
   font-family: var(--font-serif);
   font-weight: 400;
+  line-height: var(--leading-ui);
   text-spacing-trim: space-first;
   text-autospace: normal;
   font-synthesis: none;
@@ -128,7 +140,7 @@ svg {
 :focus-visible {
   outline: 2px solid var(--fg);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
 }
 
 .sr-only {
@@ -144,22 +156,22 @@ svg {
 }
 
 .shell {
-  width: min(39rem, calc(100% - 44px));
+  width: min(var(--measure), calc(100% - var(--gutter) * 2));
   margin: 0 auto;
-  padding: 40px 0 64px;
+  padding: var(--space-10) 0 var(--space-16);
 }
 
 .shell--post {
-  padding-top: 48px;
+  padding-top: var(--space-12);
 }
 
 @media (min-width: 640px) {
   .shell {
-    padding-top: 56px;
+    padding-top: var(--space-14);
   }
 
   .shell--post {
-    padding-top: 64px;
+    padding-top: var(--space-16);
   }
 }
 
@@ -172,30 +184,39 @@ svg {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.625rem;
+  transition: opacity var(--ease);
+}
+
+.brand:not([aria-current='page']):hover {
+  opacity: 0.72;
 }
 
 .avatar {
-  width: 24px;
-  height: 24px;
-  border-radius: 9999px;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-full);
 }
 
 .brand-title {
-  font-size: 17px;
+  font-size: var(--text-prose);
   letter-spacing: -0.01em;
 }
 
 .site-nav {
   display: flex;
-  align-items: center;
-  gap: 20px;
-  font-size: 15px;
+  align-items: baseline;
+  gap: var(--space-5);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
   color: var(--muted);
 }
 
 .site-nav a {
-  transition: color 0.15s ease;
+  padding: var(--space-2);
+  margin: calc(var(--space-2) * -1);
+  border-radius: var(--radius-sm);
+  transition: color var(--ease);
 }
 
 .site-nav a:hover,
@@ -204,9 +225,9 @@ svg {
 }
 
 .subtitle {
-  margin-top: 40px;
+  margin-top: var(--space-10);
   max-width: 32rem;
-  font-size: 16px;
+  font-size: var(--text-base);
   line-height: 1.65;
   text-wrap: pretty;
   color: var(--muted);
@@ -214,24 +235,24 @@ svg {
 
 @media (min-width: 640px) {
   .subtitle {
-    margin-top: 48px;
+    margin-top: var(--space-12);
   }
 }
 
 .post-groups {
-  margin-top: 36px;
+  margin-top: var(--space-9);
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: var(--space-9);
 }
 
 .year-group {
   display: grid;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .year-heading {
-  font-size: 15px;
+  font-size: var(--text-sm);
   font-weight: 400;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -240,15 +261,15 @@ svg {
 @media (min-width: 640px) {
   .year-group {
     grid-template-columns: 3.5rem minmax(0, 1fr);
-    column-gap: 24px;
+    column-gap: var(--space-6);
   }
 
   .year-heading {
     position: sticky;
-    top: 24px;
+    top: var(--space-6);
     align-self: start;
-    padding: 4px 0 6px;
-    line-height: 28px;
+    padding: 5px 0;
+    line-height: var(--leading-row);
   }
 }
 
@@ -260,55 +281,66 @@ svg {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 24px;
-  padding: 5px 0;
-  line-height: 28px;
+  gap: var(--space-6);
+  margin-inline: calc(var(--space-2) * -1);
+  padding: 5px var(--space-2);
+  border-radius: var(--radius-sm);
+  line-height: var(--leading-row);
 }
 
 .post-title {
-  font-size: 17px;
+  font-size: var(--text-prose);
   color: var(--fg);
 }
 
 .post-pin {
-  margin-left: 4px;
+  margin-left: var(--space-1);
   vertical-align: 0.12em;
   font-size: 0.72em;
 }
 
 .post-date {
   flex-shrink: 0;
-  font-size: 15px;
+  min-width: 2.6em;
+  font-size: var(--text-sm);
+  text-align: right;
   white-space: nowrap;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+  transition: color var(--ease);
+}
+
+.post-row:hover .post-date {
+  color: var(--fg);
 }
 
 .site-footer {
-  margin-top: 48px;
+  margin-top: var(--space-12);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   border-top: 1px solid var(--line);
-  padding-top: 20px;
+  padding-top: var(--space-5);
 }
 
-.footer-left,
 .social-nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
+  gap: var(--space-3) 0.875rem;
 }
 
 .icon-link {
   display: inline-flex;
   align-items: center;
+  padding: 0.375rem;
+  margin: -0.375rem;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   color: var(--muted);
-  transition: color 0.15s ease;
+  transition: color var(--ease);
 }
 
 .icon-link:hover {
@@ -328,46 +360,20 @@ svg {
 .copyright {
   margin-left: auto;
   flex-shrink: 0;
-  font-size: 15px;
+  font-size: var(--text-sm);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-}
-
-.theme-sun {
-  display: none;
-}
-
-.theme-moon {
-  display: block;
-}
-
-[data-theme='dark'] .theme-sun {
-  display: block;
-}
-
-[data-theme='dark'] .theme-moon {
-  display: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .theme-sun {
-    display: block;
-  }
-
-  :root:not([data-theme='light']) .theme-moon {
-    display: none;
-  }
 }
 
 .not-found {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 64px 0;
+  padding: var(--space-16) 0;
 }
 
 .not-found-code {
-  font-size: clamp(88px, 20vw, 152px);
+  font-size: clamp(5.5rem, 20vw, 9.5rem);
   line-height: 1;
   letter-spacing: -0.06em;
   color: var(--fg);
@@ -375,7 +381,7 @@ svg {
 
 @media (min-width: 640px) {
   .not-found {
-    padding: 96px 0;
+    padding: 6rem 0;
   }
 }
 

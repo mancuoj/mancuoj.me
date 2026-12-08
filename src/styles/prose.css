@@ -1,16 +1,19 @@
 .post-article {
   position: relative;
+  --text-h1: clamp(1.6875rem, 1.625rem + 0.25vw, 1.75rem);
+  --leading-h1: 1.3;
 }
 
 .back-link {
-  margin-bottom: 32px;
+  margin-bottom: var(--space-6);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 15px;
+  gap: 0.375rem;
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
   white-space: nowrap;
   color: var(--muted);
-  transition: color 0.15s ease;
+  transition: color var(--ease);
 }
 
 .back-link:hover {
@@ -22,44 +25,38 @@
     position: absolute;
     top: 0;
     right: 100%;
-    margin-right: 48px;
+    margin-right: var(--space-12);
     margin-bottom: 0;
-    height: 36px;
+    height: calc(var(--text-h1) * var(--leading-h1));
   }
 }
 
 .post-header {
-  margin-bottom: 32px;
+  margin-bottom: var(--space-8);
 }
 
 .post-h1 {
-  font-size: 27px;
-  line-height: 1.3;
-  font-weight: 900;
+  font-size: var(--text-h1);
+  line-height: var(--leading-h1);
+  font-weight: 700;
   letter-spacing: -0.015em;
   text-wrap: balance;
   color: var(--fg);
 }
 
-@media (min-width: 640px) {
-  .post-h1 {
-    font-size: 28px;
-  }
-}
-
 .post-meta {
-  margin-top: 10px;
+  margin-top: 0.625rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 8px;
-  font-size: 15px;
+  column-gap: var(--space-2);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 
 .post-meta-num {
   font-variant-numeric: tabular-nums;
-  transition: color 0.15s ease;
+  transition: color var(--ease);
 }
 
 .post-meta-num:hover {
@@ -67,41 +64,43 @@
 }
 
 .post-tag {
-  transition: color 0.15s ease;
+  transition: color var(--ease);
 }
 
 .post-tag:hover {
-  color: var(--hover, var(--muted));
-}
-
-@supports (color: color-mix(in lab, red, red)) {
-  .post-tag:hover {
-    --hover: color-mix(in oklab, var(--tag, var(--muted)) 40%, var(--fg));
-  }
+  color: color-mix(in oklab, var(--tag, var(--muted)) 40%, var(--fg));
 }
 
 .post-nav {
-  margin-top: 56px;
+  margin-top: var(--space-14);
   display: grid;
-  gap: 24px;
+  gap: var(--space-6);
   border-top: 1px solid var(--line);
-  padding-top: 28px;
+  padding-top: var(--space-7);
 }
 
 .post-nav-link {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
+  margin-inline: calc(var(--space-2) * -1);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-sm);
 }
 
 .post-nav-label {
-  font-size: 14px;
+  font-size: var(--text-xs);
   color: var(--muted);
+  transition: color var(--ease);
+}
+
+.post-nav-link:hover .post-nav-label {
+  color: var(--fg);
 }
 
 .post-nav-title {
-  font-size: 16px;
-  line-height: 28px;
+  font-size: var(--text-base);
+  line-height: var(--leading-row);
   color: var(--fg);
 }
 
@@ -119,20 +118,16 @@
 
 /* --- 文章正文：Newsreader + Noto Serif SC 混排与舒展阅读节奏 -------------- */
 .prose {
-  font-size: 17px;
-  line-height: 1.78;
+  --text-h2: 1.25em;
+  --text-h3: 1.125em;
+  --text-code: 0.875em;
+  --leading-prose: 1.78;
+  font-size: var(--text-prose);
+  line-height: var(--leading-prose);
   line-break: strict;
   color: var(--body);
   text-align: left;
   overflow-wrap: break-word;
-}
-
-.prose > :first-child {
-  margin-top: 0;
-}
-
-.prose > :last-child {
-  margin-bottom: 0;
 }
 
 .prose p {
@@ -146,8 +141,8 @@
 
 .prose h2 {
   margin: 1.85em 0 0.6em;
-  font-size: 1.24em;
-  font-weight: 900;
+  font-size: var(--text-h2);
+  font-weight: 700;
   line-height: 1.35;
   letter-spacing: -0.01em;
   color: var(--fg);
@@ -155,8 +150,8 @@
 
 .prose h3 {
   margin: 1.55em 0 0.5em;
-  font-size: 1.12em;
-  font-weight: 900;
+  font-size: var(--text-h3);
+  font-weight: 700;
   line-height: 1.4;
   color: var(--fg);
 }
@@ -164,17 +159,9 @@
 .prose h4 {
   margin: 1.35em 0 0.45em;
   font-size: 1em;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.45;
   color: var(--fg);
-}
-
-.prose :is(h2, h3, h4):first-child {
-  margin-top: 0;
-}
-
-.prose :is(h2, h3, h4, hr) + * {
-  margin-top: 0;
 }
 
 .prose :is(h2, h3, h4) {
@@ -189,12 +176,10 @@
   color: var(--fg);
   overflow-wrap: anywhere;
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--fg) 40%, transparent);
+  text-decoration-color: var(--link-line);
   text-decoration-thickness: from-font;
   text-underline-offset: 4px;
-  transition:
-    color 0.15s ease,
-    text-decoration-color 0.15s ease;
+  transition: text-decoration-color var(--ease);
 }
 
 .prose a:any-link:hover {
@@ -213,11 +198,31 @@
 
 .prose :is(ul, ol) {
   margin: 0.85em 0;
-  padding-left: 1.45em;
+  padding-left: 1.35em;
 }
 
 .prose ul {
-  list-style: disc;
+  list-style: none;
+}
+
+.prose ul > li {
+  position: relative;
+}
+
+.prose ul > li::before {
+  content: '';
+  position: absolute;
+  left: -0.95em;
+  top: calc(var(--leading-prose) * 0.5em);
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--muted) 82%, transparent);
+  transform: translateY(-50%);
+}
+
+.prose ul > li.task-list-item::before {
+  display: none;
 }
 
 .prose ol {
@@ -228,29 +233,24 @@
   margin: 0.35em 0;
 }
 
-.prose li::marker {
+.prose ol > li::marker {
   color: var(--muted);
 }
 
-.prose ul > li::marker {
-  font-size: 0.72em;
-  color: color-mix(in srgb, var(--muted) 75%, transparent);
-}
-
 .prose :is(ul, ol) :is(ul, ol) {
-  margin: 6px 0;
+  margin: 0.375rem 0;
 }
 
 .prose blockquote {
   margin: 1.25em 0;
   padding-left: 1.05em;
-  border-left: 2px solid var(--line);
+  border-left: 2px solid var(--quote-line);
   color: var(--muted);
 }
 
 .prose hr {
-  margin: 40px auto;
-  width: 40px;
+  margin: var(--space-10) auto;
+  width: var(--space-10);
   border: 0;
   border-top: 1px solid var(--line);
 }
@@ -258,29 +258,29 @@
 .prose img {
   max-width: 100%;
   height: auto;
-  margin: 28px 0;
-  border-radius: 8px;
+  margin: var(--space-7) 0;
+  border-radius: var(--radius-md);
   box-shadow: 0 0 0 1px var(--img-ring);
 }
 
 .prose code {
   padding: 0.15em 0.3em;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--subtle);
   color: var(--fg);
   font-family: var(--font-mono);
-  font-size: 0.86em;
+  font-size: var(--text-code);
   font-weight: 400;
 }
 
 .prose pre {
-  margin: 28px 0;
-  padding: 20px 22px;
+  margin: var(--space-7) 0;
+  padding: var(--space-5) var(--gutter);
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background-color: var(--surface) !important;
-  font-size: 0.85em;
+  font-size: var(--text-code);
   line-height: 1.72;
 }
 
@@ -295,18 +295,18 @@
   display: block;
   width: fit-content;
   max-width: 100%;
-  margin: 28px 0;
+  margin: var(--space-7) 0;
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 15px;
+  font-size: var(--text-sm);
 }
 
 .prose th,
 .prose td {
-  padding: 10px 14px;
+  padding: 0.625rem 0.875rem;
   border: 0;
   border-bottom: 1px solid var(--line);
   text-align: left;
@@ -329,21 +329,26 @@
 }
 
 .prose .task-list-item input {
-  margin: 0 0.5em 0.15em -1.4em;
+  margin: 0 0.5em 0.15em -1.35em;
   vertical-align: middle;
 }
 
-[data-theme='dark'] .astro-code,
-[data-theme='dark'] .astro-code span {
-  color: var(--shiki-dark) !important;
-  font-style: var(--shiki-dark-font-style) !important;
-  font-weight: var(--shiki-dark-font-weight) !important;
-  text-decoration: var(--shiki-dark-text-decoration) !important;
+/* 保持在所有块级元素规则之后，确保相邻间距与首尾清零不被覆盖 */
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+.prose :is(h2, h3, h4, hr) + * {
+  margin-top: 0;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .astro-code,
-  :root:not([data-theme='light']) .astro-code span {
+  .astro-code,
+  .astro-code span {
     color: var(--shiki-dark) !important;
     font-style: var(--shiki-dark-font-style) !important;
     font-weight: var(--shiki-dark-font-weight) !important;

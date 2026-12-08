@@ -43,11 +43,23 @@ for (const file of htmlFiles) {
   const rel = file.slice(dist.length + 1)
   const html = readFileSync(file, 'utf8')
 
-  if (/<html[^>]*data-theme=["']?light/i.test(html)) {
-    fail(`${rel}: <html> must not hardcode data-theme="light" (breaks no-JS dark mode)`)
+  if (/theme-switch|ThemeToggle/i.test(html)) {
+    fail(`${rel}: theme toggle markup or script must not exist`)
   }
-  if (!html.includes('prefers-color-scheme:dark') && !html.includes('prefers-color-scheme: dark')) {
-    fail(`${rel}: missing prefers-color-scheme dark CSS`)
+  if (/localStorage\.getItem\(['"]theme['"]\)/i.test(html)) {
+    fail(`${rel}: inline localStorage theme script must not exist`)
+  }
+  if (/data-theme/i.test(html)) {
+    fail(`${rel}: data-theme attribute/selector must not exist`)
+  }
+  if (!/color-scheme:\s*light dark/i.test(html)) {
+    fail(`${rel}: missing color-scheme: light dark`)
+  }
+  if (!html.includes('light-dark(')) {
+    fail(`${rel}: missing light-dark() theme tokens`)
+  }
+  if (!/<meta\b[^>]*name=["']?theme-color["']?[^>]*prefers-color-scheme:\s*dark/i.test(html)) {
+    fail(`${rel}: missing prefers-color-scheme: dark theme-color meta`)
   }
   if (/<link[^>]+rel=["']?stylesheet["']?/i.test(html)) {
     fail(`${rel}: external render-blocking stylesheet detected`)
