@@ -86,7 +86,8 @@ const speculationRules = JSON.stringify({
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="128x128" href="/favicon-128.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     {activeFaces.map((f) => (
       <link rel="preload" href={f.file} as="font" type="font/woff2" crossorigin />
     ))}
