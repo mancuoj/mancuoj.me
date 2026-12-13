@@ -16,8 +16,9 @@ interface FontFaceMeta {
 
 interface FontManifest {
   faces: Record<string, FontFaceMeta>
-  defaultFaces: string[]
-  pages: Record<string, string[]>
+  coreFaces: string[]
+  postFaces: string[]
+  prefetchFaces: string[]
 }
 
 interface Props {
@@ -45,10 +46,15 @@ const pageTitle = title ? `${title} · ${site.title}` : site.title
 const canonical = new URL(path, site.homeUrl).toString()
 
 const manifest = fontManifest as FontManifest
-const faceIds = manifest.pages[path] ?? manifest.defaultFaces
-const activeFaces = faceIds
-  .map((id) => manifest.faces[id])
-  .filter((face): face is FontFaceMeta => Boolean(face))
+const isPost = Boolean(article)
+const faceIds = isPost ? manifest.postFaces : manifest.coreFaces
+const prefetchIds = !isPost && path !== '/404' ? manifest.prefetchFaces : []
+
+const resolveFaces = (ids: string[]) =>
+  ids.map((id) => manifest.faces[id]).filter((face): face is FontFaceMeta => Boolean(face))
+
+const activeFaces = resolveFaces(faceIds)
+const prefetchFaces = resolveFaces(prefetchIds)
 
 const fontCss = activeFaces
   .map((f) =>
@@ -83,6 +89,9 @@ const speculationRules = JSON.stringify({
     <link rel="icon" href="/favicon-32.png" />
     {activeFaces.map((f) => (
       <link rel="preload" href={f.file} as="font" type="font/woff2" crossorigin />
+    ))}
+    {prefetchFaces.map((f) => (
+      <link rel="prefetch" href={f.file} as="font" type="font/woff2" crossorigin />
     ))}
     {fontCss && <style is:inline set:html={fontCss} />}
     <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />

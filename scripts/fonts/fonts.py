@@ -361,14 +361,11 @@ def cmd_build(args: argparse.Namespace) -> None:
         {ord(ch) for ch in (non_post_400 | post_chrome_400) if is_noto(ord(ch))}
         | {ord(ch) for ch in CJK_COMMON_PUNCT if is_noto(ord(ch))}
     )
+    noto_body_400 = {
+        ord(ch) for chars in post_prose_chars.values() for ch in chars if is_noto(ord(ch))
+    } - noto_core_400
     noto_600 = {ord(ch) for ch in all_600 if cp_in(ch, noto_cmap, nr_roman_600)}
     noto_700 = {ord(ch) for ch in all_700 if cp_in(ch, noto_cmap, nr_roman_700)}
-
-    post_noto_400: dict[str, set[int]] = {}
-    for route, chars in post_prose_chars.items():
-        diff = {ord(ch) for ch in chars if is_noto(ord(ch))} - noto_core_400
-        if diff:
-            post_noto_400[route] = diff
 
     jobs = [
         ("newsreader-400", NEWSREADER_FAMILY, "normal", 400, str(nr_roman_src), sorted(nr_roman_400), {"wght": 400, "opsz": 18}, NEWSREADER_FEATURES, NEWSREADER_SIZE_ADJUST),
@@ -376,22 +373,10 @@ def cmd_build(args: argparse.Namespace) -> None:
         ("newsreader-600", NEWSREADER_FAMILY, "normal", 600, str(nr_roman_src), sorted(nr_roman_600), {"wght": 600, "opsz": 18}, NEWSREADER_FEATURES, NEWSREADER_SIZE_ADJUST),
         ("newsreader-700", NEWSREADER_FAMILY, "normal", 700, str(nr_roman_src), sorted(nr_roman_700), {"wght": 700, "opsz": 24}, NEWSREADER_FEATURES, NEWSREADER_SIZE_ADJUST),
         ("noto-core-400", NOTO_FAMILY, "normal", 400, str(noto_src), sorted(noto_core_400), {"wght": 400}, NOTO_FEATURES, None),
+        ("noto-body-400", NOTO_FAMILY, "normal", 400, str(noto_src), sorted(noto_body_400), {"wght": 400}, NOTO_FEATURES, None),
         ("noto-600", NOTO_FAMILY, "normal", 600, str(noto_src), sorted(noto_600), {"wght": 600}, NOTO_FEATURES, None),
         ("noto-700", NOTO_FAMILY, "normal", 700, str(noto_src), sorted(noto_700), {"wght": 700}, NOTO_FEATURES, None),
     ]
-    for route, cps in sorted(post_noto_400.items()):
-        num = route.rsplit("/", 1)[-1]
-        jobs.append((
-            f"noto-post-{num}-400",
-            NOTO_FAMILY,
-            "normal",
-            400,
-            str(noto_src),
-            sorted(cps),
-            {"wght": 400},
-            NOTO_FEATURES,
-            None,
-        ))
     jobs = [j for j in jobs if j[5]]
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -426,35 +411,15 @@ def cmd_build(args: argparse.Namespace) -> None:
             if old.name not in written_files:
                 old.unlink()
 
-    page_manifest: dict[str, list[str]] = {}
-    for route, buckets in sorted(page_buckets.items()):
-        used_ids: list[str] = []
-        cps_400 = {ord(c) for c in buckets[("normal", 400)]}
-        cps_i400 = {ord(c) for c in buckets[("italic", 400)]}
-        cps_600 = {ord(c) for c in buckets[("normal", 600)]}
-        cps_700 = {ord(c) for c in buckets[("normal", 700)]}
-
-        # Always include core faces on every page; add extra faces only if codepoints hit.
-        for candidate, target_cps in [
-            ("newsreader-400", cps_400),
-            ("newsreader-italic-400", cps_i400),
-            ("newsreader-600", cps_600),
-            ("newsreader-700", cps_700),
-            ("noto-core-400", cps_400),
-            (f"noto-post-{route.rsplit('/', 1)[-1]}-400", cps_400),
-            ("noto-600", cps_600),
-            ("noto-700", cps_700),
-        ]:
-            if candidate not in faces_meta:
-                continue
-            if candidate in ("newsreader-400", "noto-core-400") or (face_cps[candidate] & target_cps):
-                used_ids.append(candidate)
-        page_manifest[route] = used_ids
+    core_faces = [fid for fid in ("newsreader-400", "noto-core-400") if fid in faces_meta]
+    post_faces = list(faces_meta.keys())
+    prefetch_faces = [fid for fid in post_faces if fid not in core_faces]
 
     manifest = {
         "faces": faces_meta,
-        "defaultFaces": [fid for fid in ("newsreader-400", "noto-core-400") if fid in faces_meta],
-        "pages": page_manifest,
+        "coreFaces": core_faces,
+        "postFaces": post_faces,
+        "prefetchFaces": prefetch_faces,
     }
     args.manifest.parent.mkdir(parents=True, exist_ok=True)
     args.manifest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -514,6 +479,9 @@ def cmd_verify(args: argparse.Namespace) -> None:
         preloads = set(
             re.findall(r'<link\b[^>]*rel=["\']?preload["\']?[^>]*as=["\']?font["\']?[^>]*href=["\']?([^"\'\s>]+)', markup)
         )
+        prefetches = set(
+            re.findall(r'<link\b[^>]*rel=["\']?prefetch["\']?[^>]*as=["\']?font["\']?[^>]*href=["\']?([^"\'\s>]+)', markup)
+        )
         face_files = {b["file"] for b in page_blocks}
         for pl in sorted(preloads):
             if not (args.dist / pl.lstrip("/")).exists():
@@ -521,6 +489,10 @@ def cmd_verify(args: argparse.Namespace) -> None:
                 problems += 1
             elif pl not in face_files:
                 print(f"✗ {page.relative_to(args.dist)}: preload 了未在页面使用的字体 {pl}")
+                problems += 1
+        for pf in sorted(prefetches):
+            if not (args.dist / pf.lstrip("/")).exists():
+                print(f"✗ {page.relative_to(args.dist)}: prefetch 指向不存在文件 {pf}")
                 problems += 1
 
         by_key: dict[tuple[str, str, int], set[int]] = {}

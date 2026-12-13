@@ -28,11 +28,18 @@ for (const req of ['index.html', 'tags.html', '404.html', 'robots.txt', 'rss.xml
   if (!existsSync(join(dist, req))) fail(`missing required output: ${req}`)
 }
 
-// 1. Check no dead SVG files in dist/_astro
+// 1. Check no dead SVG files in dist/_astro and no legacy per-post fonts in dist/fonts
 const astroDir = join(dist, '_astro')
 if (existsSync(astroDir)) {
   const svgs = readdirSync(astroDir).filter((f) => f.endsWith('.svg'))
   if (svgs.length > 0) fail(`unexpected dead SVG assets in dist/_astro: ${svgs.join(', ')}`)
+}
+const fontsDir = join(dist, 'fonts')
+if (existsSync(fontsDir)) {
+  const legacyPosts = readdirSync(fontsDir).filter((f) => /^noto-serif-sc-post-/.test(f))
+  if (legacyPosts.length > 0) {
+    fail(`unexpected legacy per-post font subsets in dist/fonts: ${legacyPosts.join(', ')}`)
+  }
 }
 
 // 2. Check HTML invariants on every built page
