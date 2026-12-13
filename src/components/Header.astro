@@ -6,14 +6,22 @@ import { canonicalPath, site } from '../lib/site'
 const path = canonicalPath(Astro.url.pathname)
 const onHome = path === '/'
 const onTags = path === '/tags'
-const avatarSrc = `data:image/webp;base64,${readFileSync(resolve('src/assets/avatar-48.webp')).toString('base64')}`
+const avatarPosterSrc = `data:image/webp;base64,${readFileSync(resolve('src/assets/bot-avatar-flat.webp')).toString('base64')}`
 ---
 
 <header class="site-header">
-  <a href="/" class="brand" aria-current={onHome ? 'page' : undefined}>
-    <img src={avatarSrc} alt="" width="24" height="24" decoding="async" class="avatar" />
-    <span class="brand-title">{site.title}</span>
-  </a>
+  <div class="site-brand">
+    <bot-avatar
+      class="header-avatar"
+      pack="/avatar-pack.json"
+      track="page"
+      aria-hidden="true"
+      style={`--avatar-poster: url("${avatarPosterSrc}")`}
+    ></bot-avatar>
+    <a href="/" class="brand" aria-current={onHome ? 'page' : undefined}>
+      <span class="brand-title">{site.title}</span>
+    </a>
+  </div>
   <nav class="site-nav" aria-label="主导航">
     <a href="/tags" class:list={[onTags && 'is-active']} aria-current={onTags ? 'page' : undefined}>
       标签
@@ -21,3 +29,11 @@ const avatarSrc = `data:image/webp;base64,${readFileSync(resolve('src/assets/ava
     {site.showRss && <a href="/rss.xml">RSS</a>}
   </nav>
 </header>
+
+<script>
+  import '@bot-avatar/core'
+
+  document.querySelectorAll<HTMLElement>('bot-avatar.header-avatar').forEach((el) => {
+    el.addEventListener('load', () => el.classList.add('is-ready'), { once: true })
+  })
+</script>

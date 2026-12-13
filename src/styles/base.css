@@ -181,21 +181,41 @@ svg {
   justify-content: space-between;
 }
 
-.brand {
+.site-brand {
   display: flex;
   align-items: center;
   gap: 0.625rem;
+}
+
+bot-avatar.header-avatar {
+  display: inline-block;
+  position: relative;
+  width: var(--space-9);
+  height: var(--space-9);
+  margin-left: -0.3125rem;
+  transform: translateY(-2.5px);
+  aspect-ratio: 1;
+  flex: none;
+}
+
+bot-avatar.header-avatar:not(.is-ready) {
+  background: center / 83% no-repeat var(--avatar-poster);
+}
+
+@media (prefers-color-scheme: dark) {
+  bot-avatar.header-avatar {
+    filter: drop-shadow(0 0 0.75px rgb(255 255 255 / 0.28));
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
   transition: opacity var(--ease);
 }
 
 .brand:not([aria-current='page']):hover {
   opacity: 0.72;
-}
-
-.avatar {
-  width: var(--space-6);
-  height: var(--space-6);
-  border-radius: var(--radius-full);
 }
 
 .brand-title {
@@ -322,7 +342,7 @@ svg {
   justify-content: space-between;
   gap: var(--space-4);
   border-top: 1px solid var(--line);
-  padding-top: var(--space-5);
+  padding-top: 1.125rem;
 }
 
 .social-nav {

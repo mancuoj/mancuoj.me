@@ -191,6 +191,9 @@ importers:
       '@astrojs/rss':
         specifier: ^4.0.20
         version: 4.0.20
+      '@bot-avatar/core':
+        specifier: ^0.1.1
+        version: 0.1.1
       astro:
         specifier: 7.4.14
         version: 7.4.14(@astrojs/markdown-remark@7.3.10(supports-color@10.2.2))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -362,6 +365,9 @@ packages:
   '@babel/types@7.29.11':
     resolution: {integrity: sha512-WCsemW40Cpc6gouC1SrY6PBaZ+oLRlEVY9XBvZBI7il/HyUrb2nJ505wE1MHEFyDZNnrWDEuy4jL50WVHfTTSQ==}
     engines: {node: '>=6.9.0'}
+
+  '@bot-avatar/core@0.1.1':
+    resolution: {integrity: sha512-52Eat+ttUQoNFjgX6Eu5p+R1SNK9Ot09yWYpesmsHKMCT8Vldhj5zSBGADDcgHb6AjROSf8SYoiZi8sU3Qq4jw==}
 
   '@bruits/satteri-android-arm64@0.11.7':
     resolution: {integrity: sha512-ej+1rIKs+yb6/OtcIe1SO22OXjJV0qqUopl5VNZF8Sqc/Pj4m1DXoqBQsPxW5OUYYiDUymIy6hnnn8M78VYk2w==}
@@ -3124,6 +3130,8 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 7.29.11
       '@babel/helper-validator-identifier': 7.29.7
+
+  '@bot-avatar/core@0.1.1': {}
 
   '@bruits/satteri-android-arm64@0.11.7':
     optional: true

@@ -12,6 +12,9 @@
 /avatar.png
   Cache-Control: public, max-age=86400
 
+/avatar-pack.json
+  Cache-Control: public, max-age=86400
+
 /rss.xml
   Cache-Control: public, max-age=3600
 

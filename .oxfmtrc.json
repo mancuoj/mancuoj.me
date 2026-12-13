@@ -3,5 +3,5 @@
   "semi": false,
   "singleQuote": true,
   "astro": true,
-  "ignorePatterns": ["pnpm-lock.yaml", "backup/", "src/generated/"]
+  "ignorePatterns": ["pnpm-lock.yaml", "backup/", "src/generated/", "public/avatar-pack.json"]
 }

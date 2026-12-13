@@ -12,7 +12,6 @@
     "format:check": "oxfmt --check",
     "backup": "node scripts/backup.mjs",
     "fonts": "python3 scripts/fonts/fonts.py build",
-    "avatar": "python3 scripts/avatar/avatar.py build",
     "verify:fonts": "python3 scripts/fonts/fonts.py verify",
     "verify": "pnpm check && pnpm test",
     "verify:all": "pnpm format:check && pnpm check && pnpm test && node scripts/verify-all.mjs"
@@ -20,6 +19,7 @@
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",
     "@astrojs/rss": "^4.0.20",
+    "@bot-avatar/core": "^0.1.1",
     "astro": "7.4.14",
     "unist-util-visit": "^5.2.0"
   },
