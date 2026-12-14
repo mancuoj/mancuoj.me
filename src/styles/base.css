@@ -187,15 +187,20 @@ svg {
   gap: 0.625rem;
 }
 
+.avatar-button {
+  display: flex;
+  flex: none;
+  margin-left: -0.3125rem;
+  transform: translateY(-2.5px);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
 bot-avatar.header-avatar {
-  display: inline-block;
+  display: block;
   position: relative;
   width: var(--space-9);
   height: var(--space-9);
-  margin-left: -0.3125rem;
-  transform: translateY(-2.5px);
-  aspect-ratio: 1;
-  flex: none;
 }
 
 bot-avatar.header-avatar:not(.is-ready) {

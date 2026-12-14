@@ -11,13 +11,15 @@ const avatarPosterSrc = `data:image/webp;base64,${readFileSync(resolve('src/asse
 
 <header class="site-header">
   <div class="site-brand">
-    <bot-avatar
-      class="header-avatar"
-      pack="/avatar-pack.json"
-      track="page"
-      aria-hidden="true"
-      style={`--avatar-poster: url("${avatarPosterSrc}")`}
-    ></bot-avatar>
+    <button type="button" class="avatar-button" aria-label="让头像随机做个动作">
+      <bot-avatar
+        class="header-avatar"
+        pack="/avatar-pack.json?v=2"
+        track="page"
+        aria-hidden="true"
+        style={`--avatar-poster: url("${avatarPosterSrc}")`}
+      ></bot-avatar>
+    </button>
     <a href="/" class="brand" aria-current={onHome ? 'page' : undefined}>
       <span class="brand-title">{site.title}</span>
     </a>
@@ -33,7 +35,17 @@ const avatarPosterSrc = `data:image/webp;base64,${readFileSync(resolve('src/asse
 <script>
   import '@bot-avatar/core'
 
-  document.querySelectorAll<HTMLElement>('bot-avatar.header-avatar').forEach((el) => {
-    el.addEventListener('load', () => el.classList.add('is-ready'), { once: true })
-  })
+  const avatar = document.querySelector('bot-avatar')
+  const button = avatar?.closest('.avatar-button')
+  const actions = ['nod', 'shake', 'happy', 'angry'] as const
+
+  if (avatar && button) {
+    avatar.addEventListener('load', () => avatar.classList.add('is-ready'), { once: true })
+    document.addEventListener('click', (event) => {
+      const action = event.composedPath().includes(button)
+        ? actions[Math.floor(Math.random() * actions.length)]
+        : 'blink'
+      void avatar.play(action)
+    })
+  }
 </script>
