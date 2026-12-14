@@ -1,0 +1,55 @@
+# Auto-merge non-major Dependabot PRs once Generate site passes.
+# Wait explicitly instead of `gh pr merge --auto` so main stays free of branch
+# protection rules that would block build.yml's direct font/backup commits.
+name: Dependabot auto-merge
+
+on: pull_request
+
+permissions:
+  checks: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dependabot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    steps:
+      - name: Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+        with:
+          github-token: '${{ secrets.GITHUB_TOKEN }}'
+
+      - name: Wait for Generate site and squash-merge
+        if: >-
+          steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-patch'
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 60); do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/check-runs" \
+              --jq '([.check_runs[] | select(.name == "Generate site")] | sort_by(.id) | last) as $r | "\($r.status // "") \($r.conclusion // "")"')
+            status=${result%% *}
+            conclusion=${result#* }
+            if [ "$status" = "completed" ]; then
+              if [ "$conclusion" = "success" ]; then
+                gh pr merge --squash --match-head-commit "$HEAD_SHA" "$PR_URL"
+                exit 0
+              fi
+              echo "Generate site finished with conclusion: $conclusion"
+              exit 1
+            fi
+            sleep 15
+          done
+          echo "Timed out waiting for Generate site check"
+          exit 1

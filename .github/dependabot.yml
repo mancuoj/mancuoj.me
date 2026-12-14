@@ -12,10 +12,14 @@ updates:
     groups:
       npm-deps:
         patterns: ['*']
+        update-types: ['minor', 'patch']
     ignore:
       # astro check 目前仅支持到 TypeScript 6.x；待支持 TS 7.1+ / @astrojs/ts-content-mapper 后移除
       - dependency-name: 'typescript'
         versions: ['>= 7.0.0']
+      # oxfmt 当前 peerDependency 仅支持 ^0.5.0；待 oxfmt 支持 0.6.x 后移除
+      - dependency-name: '@astrojs/compiler-rs'
+        versions: ['>= 0.6.0']
 
   # GitHub Actions 版本
   - package-ecosystem: 'github-actions'
@@ -28,3 +32,4 @@ updates:
     groups:
       github-actions:
         patterns: ['*']
+        update-types: ['minor', 'patch']
