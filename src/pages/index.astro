@@ -12,274 +12,336 @@ const organizations = [
 ---
 
 <BaseLayout hideHeader hideFooter fullBleed>
-  <div class="split-gallery">
-    <section class="monuments reveal" aria-label="组织">
-      {organizations.map((org) => (
-        <a
-          href={`https://github.com/${org.id}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          class:list={['monument', `monument--${org.id}`]}
-        >
-          <svg
-            class="monument-art"
-            viewBox="0 0 600 420"
-            preserveAspectRatio="xMaxYMid slice"
-            fill="none"
-            aria-hidden="true"
+  <div class="orbital-page">
+    <!-- Living Linear-inspired orbital geometry backdrop -->
+    <div class="orbit-backdrop" aria-hidden="true">
+      <svg
+        class="orbit-svg"
+        viewBox="0 0 1200 900"
+        preserveAspectRatio="xMidYMin slice"
+        fill="none"
+      >
+        <defs>
+          <radialGradient id="orbit-aura" cx="50%" cy="28%" r="55%">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.065" />
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+          </radialGradient>
+          <clipPath id="clip-left">
+            <circle cx="430" cy="440" r="330" />
+          </clipPath>
+          <pattern
+            id="hatch"
+            width="12"
+            height="12"
+            patternTransform="rotate(-42)"
+            patternUnits="userSpaceOnUse"
           >
-            {org.id === 'csfive' ? (
-              <g class="art-csfive" stroke="currentColor" fill="currentColor">
-                <rect
-                  x="240"
-                  y="-40"
-                  width="420"
-                  height="420"
-                  rx="64"
-                  fill-opacity="0.035"
-                  stroke-opacity="0.11"
-                  stroke-width="1"
-                />
-                <rect
-                  x="288"
-                  y="4"
-                  width="340"
-                  height="340"
-                  rx="52"
-                  fill-opacity="0.045"
-                  stroke-opacity="0.15"
-                  stroke-width="1"
-                />
-                <rect
-                  x="336"
-                  y="48"
-                  width="260"
-                  height="260"
-                  rx="40"
-                  fill-opacity="0.06"
-                  stroke-opacity="0.21"
-                  stroke-width="1"
-                />
-                <rect
-                  x="384"
-                  y="92"
-                  width="180"
-                  height="180"
-                  rx="28"
-                  fill-opacity="0.08"
-                  stroke-opacity="0.3"
-                  stroke-width="1.1"
-                />
-                <rect
-                  x="432"
-                  y="136"
-                  width="100"
-                  height="100"
-                  rx="16"
-                  fill-opacity="0.14"
-                  stroke-opacity="0.45"
-                  stroke-width="1.25"
-                />
-              </g>
-            ) : (
-              <g class="art-wheelshed" transform="translate(460 190)" stroke="currentColor">
-                <circle r="245" stroke-width="1" stroke-opacity="0.11" />
-                <circle r="185" stroke-width="1" stroke-opacity="0.18" stroke-dasharray="6 12" />
-                <circle r="122" stroke-width="1.2" stroke-opacity="0.28" />
-                <circle r="56" stroke-width="1.2" stroke-opacity="0.38" />
-                <circle r="16" stroke-width="1.4" stroke-opacity="0.55" />
-                {Array.from({ length: 12 }, (_, i) => (
-                  <line
-                    x1="0"
-                    y1="-245"
-                    x2="0"
-                    y2="-24"
-                    stroke-width="0.9"
-                    stroke-opacity="0.14"
-                    transform={`rotate(${i * 30})`}
-                  />
-                ))}
-              </g>
-            )}
-          </svg>
+            <line
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="12"
+              stroke="currentColor"
+              stroke-opacity="0.09"
+              stroke-width="1"
+            />
+          </pattern>
+          <linearGradient id="comet-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0" />
+            <stop offset="65%" stop-color="currentColor" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0.95" />
+          </linearGradient>
+        </defs>
 
-          <div class="monument-copy">
-            <h2 class="monument-name">{org.name}</h2>
-            <p class="monument-desc">{org.description}</p>
-          </div>
-        </a>
-      ))}
-    </section>
+        <rect width="1200" height="900" fill="url(#orbit-aura)" />
 
-    {posts.length > 0 && (
-      <section class="archive reveal reveal-1" aria-label="博客">
-        <h1 class="signature">{site.title}</h1>
-        <ol class="post-list">
-          {posts.map((post) => (
-            <li>
-              <PostRow post={post} showPinned />
-            </li>
-          ))}
-        </ol>
+        <!-- Hatched Venn intersection -->
+        <circle cx="770" cy="440" r="330" fill="url(#hatch)" clip-path="url(#clip-left)" />
+
+        <!-- Twin dashed orbital rings -->
+        <circle
+          cx="430"
+          cy="440"
+          r="330"
+          stroke="currentColor"
+          stroke-opacity="0.14"
+          stroke-width="1"
+          stroke-dasharray="3 5"
+        />
+        <circle
+          cx="770"
+          cy="440"
+          r="330"
+          stroke="currentColor"
+          stroke-opacity="0.14"
+          stroke-width="1"
+          stroke-dasharray="3 5"
+        />
+
+        <!-- Inner subtle harmonic arc -->
+        <circle
+          cx="600"
+          cy="440"
+          r="510"
+          stroke="currentColor"
+          stroke-opacity="0.06"
+          stroke-width="1"
+        />
+
+        <!-- Gliding luminous comet on right orbit -->
+        <g class="orbit-comet">
+          <circle
+            cx="770"
+            cy="440"
+            r="330"
+            stroke="url(#comet-grad)"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-dasharray="150 1930"
+          />
+        </g>
+
+        <!-- Gliding subtle counter-comet on left orbit -->
+        <g class="orbit-comet-slow">
+          <circle
+            cx="430"
+            cy="440"
+            r="330"
+            stroke="url(#comet-grad)"
+            stroke-width="1.3"
+            stroke-linecap="round"
+            stroke-dasharray="110 1970"
+          />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Centered cathedral column -->
+    <div class="orbital-stage">
+      <header class="orbital-hero reveal">
+        <h1 class="orbital-title">{site.title}</h1>
+      </header>
+
+      <section class="plaques reveal reveal-1" aria-label="组织">
+        {organizations.map((org) => (
+          <a
+            href={`https://github.com/${org.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="plaque"
+          >
+            <span class="plaque-top">
+              <span class="plaque-name">{org.name}</span>
+              <span class="plaque-arrow" aria-hidden="true">
+                ↗
+              </span>
+            </span>
+            <span class="plaque-desc">{org.description}</span>
+          </a>
+        ))}
       </section>
-    )}
+
+      {posts.length > 0 && (
+        <section class="essays reveal reveal-2" aria-label="博客">
+          <ol class="post-list" id="sliding-list">
+            <li class="hover-indicator" id="hover-indicator" aria-hidden="true"></li>
+            {posts.map((post) => (
+              <li>
+                <PostRow post={post} showPinned />
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </div>
   </div>
 </BaseLayout>
 
 <style>
-  .split-gallery {
-    display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-    min-height: 100svh;
-  }
-
-  /* Left half: Full-height twin sculptural monuments */
-  .monuments {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    display: grid;
-    grid-template-rows: 1fr 1fr;
-    gap: 12px;
-    padding: 12px;
-  }
-
-  .monument {
+  .orbital-page {
     position: relative;
+    min-height: 100svh;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    padding: clamp(1.75rem, 3.8vw, 3rem);
-    border-radius: 22px;
-    overflow: hidden;
-    transition:
-      opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    justify-content: center;
   }
 
-  .monument--csfive {
-    background: light-dark(#eff3fa, #0e131e);
-    color: light-dark(#1a56db, #689aff);
-  }
-
-  .monument--wheelshed {
-    background: light-dark(#f7f2ec, #17120f);
-    color: light-dark(#c9401a, #ff7a52);
-  }
-
-  .monument-art {
-    position: absolute;
+  .orbit-backdrop {
+    position: fixed;
     inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    color: var(--fg);
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 42%, #000 35%, transparent 100%);
+  }
+
+  .orbit-svg {
     width: 100%;
     height: 100%;
-    pointer-events: none;
   }
 
-  .art-csfive,
-  .art-wheelshed {
-    transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  @keyframes spin-orbit {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
   }
 
-  .art-csfive {
-    transform-origin: 480px 186px;
+  .orbit-comet {
+    transform-origin: 770px 440px;
+    animation: spin-orbit 26s linear infinite;
   }
 
-  .art-wheelshed {
-    transform-origin: 460px 190px;
+  .orbit-comet-slow {
+    transform-origin: 430px 440px;
+    animation: spin-orbit 38s linear infinite reverse;
   }
 
-  .monument-copy {
+  .orbital-stage {
     position: relative;
     z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
+    width: min(37rem, calc(100% - var(--gutter) * 2));
+    margin-inline: auto;
+    padding-block: clamp(4rem, 11vh, 7.5rem) clamp(4rem, 10vh, 6.5rem);
   }
 
-  .monument-name {
+  .orbital-hero {
+    text-align: center;
+    margin-bottom: clamp(2.5rem, 6vw, 3.75rem);
+  }
+
+  .orbital-title {
     font-family: var(--font-serif);
-    font-size: clamp(2rem, 3.6vw, 3rem);
+    font-size: clamp(3.25rem, 7.5vw, 4.75rem);
     font-weight: 400;
-    line-height: 1.05;
-    letter-spacing: -0.035em;
+    line-height: 1;
+    letter-spacing: -0.045em;
     color: var(--fg);
   }
 
-  .monument-desc {
-    font-size: clamp(0.875rem, 1.2vw, 0.9375rem);
+  /* Twin frosted hairline plaques */
+  .plaques {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .plaque {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1.15rem 1.25rem 1.2rem;
+    border-radius: 14px;
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 90%), rgb(255 255 255 / 8%));
+    transition:
+      background-color var(--ease),
+      border-color var(--ease),
+      transform var(--ease);
+  }
+
+  .plaque-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .plaque-name {
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    color: var(--fg);
+  }
+
+  .plaque-arrow {
+    font-size: 0.875rem;
+    color: var(--faint);
+    transition:
+      color var(--ease),
+      transform var(--ease);
+  }
+
+  .plaque-desc {
+    font-size: 0.84375rem;
     color: var(--muted);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .monuments:has(.monument:hover) .monument:not(:hover) {
-      opacity: 0.42;
+    .plaque:hover {
+      background: var(--glass-hover);
+      border-color: var(--line-bright);
     }
 
-    .monument:hover .art-csfive {
-      transform: scale(1.05) translate(-8px, 6px);
-    }
-
-    .monument:hover .art-wheelshed {
-      transform: translate(460px, 190px) rotate(24deg);
+    .plaque:hover .plaque-arrow {
+      color: var(--fg);
+      transform: translate(2px, -2px);
     }
   }
 
-  .monument:active {
-    transform: scale(0.992);
+  .plaque:active {
+    transform: scale(0.985);
   }
 
-  /* Right half: Serene vertically-centered writing wall */
-  .archive {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 6vw, 5.5rem);
+  /* Essays with gliding hover indicator */
+  .essays {
+    margin-top: clamp(3rem, 7vw, 4.5rem);
   }
 
-  .signature {
-    margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
-    font-family: var(--font-serif);
-    font-size: clamp(1.375rem, 2vw, 1.625rem);
-    font-weight: 400;
-    letter-spacing: -0.03em;
-    color: var(--fg);
+  .hover-indicator {
+    position: absolute;
+    left: -1rem;
+    right: -1rem;
+    top: 0;
+    height: 0;
+    border-radius: 10px;
+    background: var(--pill-bg);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms ease-out;
   }
 
-  .archive :global(.post-row) {
-    padding-block: 1.2rem;
+  @media (hover: hover) and (pointer: fine) {
+    .essays :global(.post-list:has(.post-row:hover) .post-row:not(:hover)) {
+      opacity: 0.45;
+    }
   }
 
-  .archive :global(.post-title) {
-    font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
-    font-weight: 450;
-    letter-spacing: -0.02em;
-  }
-
-  .archive :global(.post-date) {
-    font-size: 0.8125rem;
-  }
-
-  /* Mobile & tablet stack */
-  @media (max-width: 56rem) {
-    .split-gallery {
+  @media (max-width: 34rem) {
+    .plaques {
       grid-template-columns: 1fr;
-      min-height: auto;
-    }
-
-    .monuments {
-      position: static;
-      height: auto;
-      grid-template-rows: auto auto;
-      padding: 12px 12px 0;
-    }
-
-    .monument {
-      aspect-ratio: 16 / 10;
-    }
-
-    .archive {
-      justify-content: flex-start;
-      padding: 2.5rem 1.35rem 4rem;
     }
   }
 </style>
+
+<script>
+  const list = document.getElementById('sliding-list')
+  const indicator = document.getElementById('hover-indicator')
+
+  if (list && indicator && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const rows = [...list.querySelectorAll<HTMLAnchorElement>('.post-row')]
+    for (const row of rows) {
+      row.addEventListener('pointerenter', () => {
+        const listRect = list.getBoundingClientRect()
+        const rowRect = row.getBoundingClientRect()
+        indicator.style.transform = `translateY(${rowRect.top - listRect.top}px)`
+        indicator.style.height = `${rowRect.height}px`
+        indicator.style.opacity = '1'
+      })
+    }
+    list.addEventListener('pointerleave', () => {
+      indicator.style.opacity = '0'
+    })
+  }
+</script>

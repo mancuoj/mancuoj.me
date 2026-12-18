@@ -1,16 +1,19 @@
 :root {
   color-scheme: light dark;
 
-  --bg: light-dark(#ffffff, #0a0a0a);
-  --fg: light-dark(#111111, #f5f5f5);
-  --body: light-dark(#333333, #d4d4d4);
-  --muted: light-dark(#888888, #737373);
-  --faint: light-dark(#b8b8b8, #454545);
-  --line: light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 9%));
-  --surface: light-dark(#f5f5f5, #141414);
-  --subtle: light-dark(#fafafa, #111111);
-  --accent: light-dark(#111111, #ffffff);
-  --select: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 16%));
+  --bg: light-dark(#fbfbfc, #08090a);
+  --fg: light-dark(#101114, #f4f5f6);
+  --body: light-dark(#2c2e33, #c8ccd0);
+  --muted: light-dark(#71757e, #7b8089);
+  --faint: light-dark(#a4a8b0, #464a52);
+  --line: light-dark(rgb(16 17 20 / 9%), rgb(255 255 255 / 9%));
+  --line-bright: light-dark(rgb(16 17 20 / 18%), rgb(255 255 255 / 20%));
+  --glass: light-dark(rgb(255 255 255 / 72%), rgb(18 20 24 / 68%));
+  --glass-hover: light-dark(rgb(255 255 255 / 92%), rgb(26 29 35 / 82%));
+  --pill-bg: light-dark(rgb(16 17 20 / 4.5%), rgb(255 255 255 / 5.5%));
+  --surface: light-dark(#f2f3f5, #121418);
+  --subtle: light-dark(#f6f7f9, #0e1013);
+  --select: light-dark(rgb(16 17 20 / 10%), rgb(255 255 255 / 16%));
 
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'PingFang SC', 'Hiragino Sans GB',
@@ -21,10 +24,9 @@
   --font-mono:
     ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
-  --measure: 55rem;
-  --gutter: clamp(1.25rem, 5vw, 3rem);
+  --measure: 40rem;
+  --gutter: clamp(1.25rem, 5vw, 2.5rem);
   --ease: 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-slow: 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @font-face {
@@ -117,7 +119,7 @@ svg {
 :focus-visible {
   outline: 1.5px solid var(--fg);
   outline-offset: 4px;
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 button,
@@ -140,20 +142,20 @@ a {
 .shell {
   width: min(var(--measure), calc(100% - var(--gutter) * 2));
   margin-inline: auto;
-  padding-block: clamp(2rem, 6vw, 4rem) clamp(3.5rem, 8vw, 5.5rem);
+  padding-block: clamp(2.25rem, 6vw, 4.5rem) clamp(4rem, 9vw, 6.5rem);
 }
 
 .shell--post {
   --measure: 40rem;
 }
 
-/* Whisper Header */
+/* Inner-page minimal header */
 .site-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: clamp(3rem, 8vw, 5.25rem);
+  margin-bottom: clamp(3rem, 8vw, 5rem);
 }
 
 .site-brand {
@@ -171,7 +173,7 @@ a {
 bot-avatar.header-avatar {
   position: relative;
   display: block;
-  width: 2.25rem;
+  width: 2rem;
   aspect-ratio: 1;
 }
 
@@ -185,7 +187,6 @@ bot-avatar.header-avatar:not(.is-ready) {
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--fg);
 }
 
 .site-nav {
@@ -197,50 +198,43 @@ bot-avatar.header-avatar:not(.is-ready) {
 }
 
 .site-nav a {
-  padding-block: 0.25rem;
   transition: color var(--ease);
 }
 
-.site-nav a.is-active {
+.site-nav a.is-active,
+.site-nav a:hover {
   color: var(--fg);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .site-nav a:hover {
-    color: var(--fg);
-  }
-}
-
-/* Minimal Focus-Dimming Post List */
+/* Shared Post List */
 .post-list {
+  position: relative;
   display: flex;
   flex-direction: column;
 }
 
 .post-row {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 1.5rem;
-  padding-block: 1rem;
-  border-bottom: 1px solid var(--line);
+  padding: 0.85rem 1rem;
+  margin-inline: -1rem;
+  border-radius: 10px;
   transition:
     opacity var(--ease),
-    transform var(--ease);
-}
-
-li:first-child > .post-row {
-  border-top: 1px solid var(--line);
+    color var(--ease);
 }
 
 .post-title {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: clamp(1rem, 2vw, 1.0625rem);
+  font-size: 1rem;
   font-weight: 450;
   letter-spacing: -0.015em;
   color: var(--fg);
-  transition: transform var(--ease);
 }
 
 .post-pin {
@@ -258,19 +252,9 @@ li:first-child > .post-row {
   white-space: nowrap;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .post-list:has(.post-row:hover) .post-row:not(:hover) {
-    opacity: 0.28;
-  }
-
-  .post-row:hover .post-title {
-    transform: translateX(6px);
-  }
-}
-
-/* Whisper Footer */
+/* Minimal inner-page footer */
 .site-footer {
-  margin-top: clamp(4rem, 10vw, 6.5rem);
+  margin-top: clamp(4rem, 10vw, 6rem);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -283,7 +267,6 @@ li:first-child > .post-row {
 .social-nav {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 1.25rem;
 }
 
@@ -291,20 +274,17 @@ li:first-child > .post-row {
   transition: color var(--ease);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .social-nav a:hover {
-    color: var(--fg);
-  }
+.social-nav a:hover {
+  color: var(--fg);
 }
 
 .copyright {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--faint);
-  font-variant-numeric: tabular-nums;
 }
 
-@keyframes fade-up {
+@keyframes settle {
   from {
     opacity: 0;
     transform: translateY(10px);
@@ -316,11 +296,15 @@ li:first-child > .post-row {
 }
 
 .reveal {
-  animation: fade-up 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: settle 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .reveal-1 {
-  animation-delay: 70ms;
+  animation-delay: 75ms;
+}
+
+.reveal-2 {
+  animation-delay: 150ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
