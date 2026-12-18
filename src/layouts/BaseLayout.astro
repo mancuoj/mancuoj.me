@@ -28,6 +28,7 @@ interface Props {
   article?: { publishedTime: string }
   hideHeader?: boolean
   hideFooter?: boolean
+  fullBleed?: boolean
 }
 
 const defaultImage = new URL('/avatar.png', site.homeUrl).toString()
@@ -39,6 +40,7 @@ const {
   article,
   hideHeader = false,
   hideFooter = false,
+  fullBleed = false,
 } = Astro.props
 
 const path = canonicalPath(Astro.url.pathname)
@@ -109,12 +111,18 @@ const speculationRules = JSON.stringify({
     <script type="speculationrules" is:inline set:html={speculationRules} />
   </head>
   <body>
-    <div class:list={['shell', hideHeader && 'shell--post']}>
-      {!hideHeader && <Header />}
-      <main>
+    {fullBleed ? (
+      <main class="stage">
         <slot />
       </main>
-      {!hideFooter && <FooterIcons />}
-    </div>
+    ) : (
+      <div class:list={['shell', hideHeader && 'shell--post']}>
+        {!hideHeader && <Header />}
+        <main>
+          <slot />
+        </main>
+        {!hideFooter && <FooterIcons />}
+      </div>
+    )}
   </body>
 </html>
