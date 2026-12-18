@@ -2,8 +2,35 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 ---
 
-<BaseLayout title="404">
-  <div class="not-found">
-    <p class="not-found-code">404</p>
+<BaseLayout title="404" hideFooter>
+  <div class="not-found reveal">
+    <h1>404</h1>
+    <a href="/">← 首页</a>
   </div>
 </BaseLayout>
+
+<style>
+  .not-found {
+    margin-top: clamp(4rem, 14vh, 8rem);
+  }
+
+  h1 {
+    font-size: clamp(5rem, 24vw, 11rem);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.06em;
+    font-variant-numeric: lining-nums;
+  }
+
+  a {
+    display: inline-block;
+    margin-top: 1.5rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
+    transition: color var(--ease);
+  }
+
+  a:hover {
+    color: var(--fg);
+  }
+</style>

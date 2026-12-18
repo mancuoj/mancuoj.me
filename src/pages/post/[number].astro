@@ -1,7 +1,6 @@
 ---
 import '../../styles/prose.css'
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import Icon from '../../components/Icon.astro'
 import { getPosts } from '../../lib/posts'
 import { fullDate } from '../../lib/dates'
 import type { Post } from '../../lib/posts'
@@ -35,40 +34,27 @@ const publishedTime = post.publishedAt.toISOString()
   hideHeader
   hideFooter
 >
-  <article class="post-article">
-    <a href="/" class="back-link">
-      <Icon name="undo" class="icon-sm" />
-      返回
-    </a>
-
+  <article class="post-article reveal">
     <header class="post-header">
-      <h1 class="post-h1">{post.title}</h1>
-      <div class="post-meta">
-        <time datetime={post.date}>{fullDate(post.created)}</time>
-        {post.tags.map((tag) => (
-          <>
-            <span aria-hidden="true">·</span>
-            <a
-              href={`/tags#${tag.slug}`}
-              class="post-tag"
-              style={`--tag: #${tag.color ?? '999999'}`}
-            >
-              {tag.name}
-            </a>
-          </>
-        ))}
-        <span aria-hidden="true">·</span>
+      <div class="post-top">
+        <a href="/" class="post-back">
+          ← 首页
+        </a>
         <a
           href={post.source}
-          class="post-meta-num"
-          aria-label="在 GitHub 上查看 issue"
-          title="在 GitHub 上查看 issue"
+          class="post-issue"
+          aria-label={`在 GitHub 上查看 issue #${post.number}`}
           target="_blank"
           rel="noopener"
         >
           #{post.number}
         </a>
       </div>
+
+      <h1 class="post-h1">{post.title}</h1>
+      <time datetime={post.date} class="post-meta">
+        {fullDate(post.created)}
+      </time>
     </header>
 
     <div class="prose" set:html={post.html} />
@@ -77,14 +63,14 @@ const publishedTime = post.publishedAt.toISOString()
       <nav class="post-nav" aria-label="文章导航">
         {previous && (
           <a href={previous.url} class="post-nav-link">
-            <span class="post-nav-label">上一篇</span>
-            <span class="post-nav-title">{previous.title}</span>
+            <span class="post-nav-label">←</span>
+            <span>{previous.title}</span>
           </a>
         )}
         {nextPost && (
           <a href={nextPost.url} class="post-nav-link post-nav-next">
-            <span class="post-nav-label">下一篇</span>
-            <span class="post-nav-title">{nextPost.title}</span>
+            <span>{nextPost.title}</span>
+            <span class="post-nav-label">→</span>
           </a>
         )}
       </nav>

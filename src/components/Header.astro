@@ -20,10 +20,19 @@ const avatarPosterSrc = `data:image/webp;base64,${readFileSync(resolve('src/asse
         style={`--avatar-poster: url("${avatarPosterSrc}")`}
       ></bot-avatar>
     </button>
-    <a href="/" class="brand" aria-current={onHome ? 'page' : undefined}>
-      <span class="brand-title">{site.title}</span>
-    </a>
+    {onHome ? (
+      <h1 class="brand">
+        <a href="/" aria-current="page">
+          {site.title}
+        </a>
+      </h1>
+    ) : (
+      <a href="/" class="brand">
+        {site.title}
+      </a>
+    )}
   </div>
+
   <nav class="site-nav" aria-label="主导航">
     <a href="/tags" class:list={[onTags && 'is-active']} aria-current={onTags ? 'page' : undefined}>
       标签
@@ -35,7 +44,9 @@ const avatarPosterSrc = `data:image/webp;base64,${readFileSync(resolve('src/asse
 <script>
   import '@bot-avatar/core'
 
-  const avatar = document.querySelector('bot-avatar')
+  const avatar = document.querySelector<HTMLElement & { play: (action: string) => void }>(
+    'bot-avatar',
+  )
   const button = avatar?.closest('.avatar-button')
   const actions = ['nod', 'shake', 'happy', 'angry'] as const
 

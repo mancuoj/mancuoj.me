@@ -1,23 +1,19 @@
 ---
 import { site } from '../lib/site'
 import { localDate, yearOf } from '../lib/dates'
-import Icon from './Icon.astro'
 
 const isExternal = (url: string) => url.startsWith('http')
 const currentYear = yearOf(localDate(new Date().toISOString(), site.timezone))
 ---
 
 <footer class="site-footer">
-  <nav class="social-nav" aria-label="链接">
+  <nav class="social-nav" aria-label="社交链接">
     {site.social.map((item) => (
       <a
         href={item.url}
-        class="icon-link"
-        aria-label={item.label}
-        title={item.label}
         {...(isExternal(item.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       >
-        <Icon name={item.icon} class="icon" />
+        {item.label}
       </a>
     ))}
   </nav>
