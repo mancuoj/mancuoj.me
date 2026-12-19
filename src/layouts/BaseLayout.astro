@@ -99,8 +99,8 @@ const speculationRules = JSON.stringify({
     ))}
     {fontCss && <style is:inline set:html={fontCss} />}
     <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
-    <meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:title" content={title ?? site.title} />
     <meta property="og:description" content={description} />
@@ -112,9 +112,7 @@ const speculationRules = JSON.stringify({
   </head>
   <body>
     {fullBleed ? (
-      <main class="stage">
-        <slot />
-      </main>
+      <slot />
     ) : (
       <div class:list={['shell', hideHeader && 'shell--post']}>
         {!hideHeader && <Header />}

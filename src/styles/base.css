@@ -1,19 +1,15 @@
 :root {
   color-scheme: light dark;
 
-  --bg: light-dark(#fbfbfc, #08090a);
-  --fg: light-dark(#101114, #f4f5f6);
-  --body: light-dark(#2c2e33, #c8ccd0);
-  --muted: light-dark(#71757e, #7b8089);
-  --faint: light-dark(#a4a8b0, #464a52);
-  --line: light-dark(rgb(16 17 20 / 9%), rgb(255 255 255 / 9%));
-  --line-bright: light-dark(rgb(16 17 20 / 18%), rgb(255 255 255 / 20%));
-  --glass: light-dark(rgb(255 255 255 / 72%), rgb(18 20 24 / 68%));
-  --glass-hover: light-dark(rgb(255 255 255 / 92%), rgb(26 29 35 / 82%));
-  --pill-bg: light-dark(rgb(16 17 20 / 4.5%), rgb(255 255 255 / 5.5%));
-  --surface: light-dark(#f2f3f5, #121418);
-  --subtle: light-dark(#f6f7f9, #0e1013);
-  --select: light-dark(rgb(16 17 20 / 10%), rgb(255 255 255 / 16%));
+  --bg: light-dark(#f3f1ec, #0d0d0c);
+  --fg: light-dark(#171614, #f2f0ea);
+  --body: light-dark(#32302c, #cfcdc6);
+  --muted: light-dark(#76726a, #848078);
+  --faint: light-dark(#aba69c, #4b4842);
+  --line: light-dark(rgb(23 22 20 / 10%), rgb(242 240 234 / 10%));
+  --surface: light-dark(#e9e6de, #171615);
+  --subtle: light-dark(#eeebe4, #131211);
+  --select: light-dark(rgb(23 22 20 / 12%), rgb(242 240 234 / 18%));
 
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'PingFang SC', 'Hiragino Sans GB',
@@ -24,9 +20,10 @@
   --font-mono:
     ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
-  --measure: 40rem;
-  --gutter: clamp(1.25rem, 5vw, 2.5rem);
-  --ease: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  --measure: 64rem;
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+  --ease: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-book: 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @font-face {
@@ -119,7 +116,7 @@ svg {
 :focus-visible {
   outline: 1.5px solid var(--fg);
   outline-offset: 4px;
-  border-radius: 4px;
+  border-radius: 3px;
 }
 
 button,
@@ -206,26 +203,20 @@ bot-avatar.header-avatar:not(.is-ready) {
   color: var(--fg);
 }
 
-/* Shared Post List */
+/* Inner-page Post List (/tags) */
 .post-list {
-  position: relative;
   display: flex;
   flex-direction: column;
 }
 
 .post-row {
-  position: relative;
-  z-index: 1;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 1.5rem;
-  padding: 0.85rem 1rem;
-  margin-inline: -1rem;
-  border-radius: 10px;
-  transition:
-    opacity var(--ease),
-    color var(--ease);
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--line);
+  transition: opacity var(--ease);
 }
 
 .post-title {
@@ -284,10 +275,10 @@ bot-avatar.header-avatar:not(.is-ready) {
   color: var(--faint);
 }
 
-@keyframes settle {
+@keyframes book-enter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -296,15 +287,15 @@ bot-avatar.header-avatar:not(.is-ready) {
 }
 
 .reveal {
-  animation: settle 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: book-enter 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .reveal-1 {
-  animation-delay: 75ms;
+  animation-delay: 80ms;
 }
 
 .reveal-2 {
-  animation-delay: 150ms;
+  animation-delay: 160ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
