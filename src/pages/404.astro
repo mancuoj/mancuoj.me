@@ -4,33 +4,49 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 
 <BaseLayout title="404" hideFooter>
   <div class="not-found reveal">
-    <h1>404</h1>
-    <a href="/">← 首页</a>
+    <h1>CDIV</h1>
+    <p>此页散佚</p>
+    <a href="/">← 回到目录</a>
   </div>
 </BaseLayout>
 
 <style>
   .not-found {
     margin-top: clamp(4rem, 14vh, 8rem);
+    text-align: center;
   }
 
   h1 {
-    font-size: clamp(5rem, 24vw, 11rem);
-    font-weight: 500;
-    line-height: 0.95;
-    letter-spacing: -0.06em;
-    font-variant-numeric: lining-nums;
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 18vw, 8.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    color: var(--crimson);
+    text-shadow: 0 0 32px var(--crimson-glow);
+  }
+
+  p {
+    margin-top: 1rem;
+    font-family: var(--font-cjk);
+    font-size: 1.125rem;
+    letter-spacing: 0.16em;
+    color: var(--crimson-soft);
   }
 
   a {
     display: inline-block;
-    margin-top: 1.5rem;
+    margin-top: 2rem;
+    font-family: var(--font-cjk);
     font-size: 0.9375rem;
-    color: var(--muted);
-    transition: color var(--ease);
+    letter-spacing: 0.1em;
+    color: var(--crimson);
+    border-bottom: 1px solid var(--crimson-line);
+    padding-bottom: 0.2rem;
   }
 
   a:hover {
-    color: var(--fg);
+    color: var(--crimson-bright);
+    border-color: var(--crimson-bright);
   }
 </style>

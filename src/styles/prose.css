@@ -1,59 +1,64 @@
 .post-article {
-  color: var(--fg);
+  color: var(--prose-fg);
   overflow-wrap: anywhere;
 }
 
 .post-article .post-header {
   margin-bottom: clamp(2.5rem, 6vw, 3.5rem);
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--crimson-line);
 }
 
 .post-article .post-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: clamp(2.5rem, 7vw, 4rem);
-  font-size: 0.875rem;
-  color: var(--muted);
+  margin-bottom: clamp(2.25rem, 6vw, 3.5rem);
+  font-family: var(--font-title);
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  color: var(--crimson-soft);
 }
 
 .post-article .post-back,
 .post-article .post-issue {
-  transition: color var(--ease);
-}
-
-.post-article .post-issue {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  transition:
+    color var(--ease),
+    text-shadow var(--ease);
 }
 
 .post-article .post-back:hover,
 .post-article .post-issue:hover {
-  color: var(--fg);
+  color: var(--crimson-bright);
+  text-shadow: 0 0 14px var(--crimson-glow);
 }
 
 .post-article .post-h1 {
-  margin: 0 0 0.6rem;
-  font-family: var(--font-serif);
-  font-size: clamp(1.75rem, 4.5vw, 2.35rem);
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  margin: 0 0 0.7rem;
+  font-family: var(--font-cjk);
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--crimson);
+  text-shadow: 0 0 28px var(--crimson-glow);
   text-wrap: balance;
 }
 
 .post-article .post-meta {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-prose);
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  color: var(--prose-muted);
 }
 
 .post-article .prose {
-  font-size: 1.03125rem;
-  line-height: 1.9;
+  font-family: var(--font-prose);
+  font-size: 1.0625rem;
+  line-height: 1.95;
   line-break: strict;
-  color: var(--body);
+  color: var(--prose-fg);
 }
 
 .post-article .post-nav {
@@ -62,20 +67,22 @@
   gap: 1.5rem;
   margin-top: clamp(3.5rem, 8vw, 5rem);
   padding-top: 1.5rem;
-  border-top: 1px solid var(--line);
-  font-size: 0.9375rem;
+  border-top: 1px solid var(--crimson-line);
+  font-family: var(--font-cjk);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
 }
 
 .post-article .post-nav-link {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  color: var(--muted);
-  transition: color var(--ease);
+  color: var(--crimson-soft);
+  transition:
+    color var(--ease),
+    text-shadow var(--ease);
 }
 
 .post-article .post-nav-link:hover {
-  color: var(--fg);
+  color: var(--crimson-bright);
+  text-shadow: 0 0 14px var(--crimson-glow);
 }
 
 .post-article .post-nav-next {
@@ -85,7 +92,7 @@
 /* Markdown */
 .post-article .prose {
   & p {
-    margin: 1.15em 0;
+    margin: 1.2em 0;
   }
 
   & :is(p, li) {
@@ -93,43 +100,42 @@
   }
 
   & :is(h1, h2, h3, h4, h5, h6) {
-    margin: 2.2em 0 0.7em;
-    font-size: 1em;
-    font-weight: 600;
+    margin: 2.2em 0 0.75em;
+    font-family: var(--font-cjk);
+    font-size: 1.15em;
+    font-weight: 400;
     line-height: 1.4;
-    letter-spacing: -0.02em;
-    color: var(--fg);
+    letter-spacing: 0.06em;
+    color: var(--crimson);
     text-wrap: balance;
   }
 
   & :is(h1, h2) {
-    font-size: 1.25em;
-  }
-
-  & h3 {
-    font-size: 1.1em;
+    font-size: 1.35em;
   }
 
   & strong {
-    font-weight: 600;
-    color: var(--fg);
+    font-weight: 700;
+    color: var(--crimson-bright);
   }
 
   & a:any-link {
-    color: var(--fg);
+    color: var(--crimson);
     text-decoration: underline;
-    text-decoration-color: var(--faint);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.24em;
-    transition: text-decoration-color var(--ease);
+    text-decoration-color: var(--crimson-dim);
+    text-underline-offset: 0.25em;
+    transition:
+      color var(--ease),
+      text-decoration-color var(--ease);
   }
 
   & a:any-link:hover {
-    text-decoration-color: var(--fg);
+    color: var(--crimson-bright);
+    text-decoration-color: var(--crimson-bright);
   }
 
   & :is(ul, ol) {
-    margin: 1.1em 0;
+    margin: 1.15em 0;
     padding-inline-start: 1.4em;
   }
 
@@ -142,50 +148,36 @@
   }
 
   & li {
-    margin: 0.35em 0;
+    margin: 0.4em 0;
   }
 
   & li::marker {
-    color: var(--faint);
-  }
-
-  & li :is(ul, ol, p) {
-    margin-block: 0.4em;
-  }
-
-  & .task-list-item {
-    list-style: none;
-  }
-
-  & .task-list-item input {
-    margin: 0 0.5em 0.15em -1.4em;
-    vertical-align: middle;
+    color: var(--crimson-soft);
   }
 
   & blockquote {
-    margin: 1.6em 0;
-    padding-inline-start: 1.1rem;
-    border-inline-start: 2px solid var(--line);
-    color: var(--muted);
+    margin: 1.65em 0;
+    padding-inline-start: 1.15rem;
+    border-inline-start: 2px solid var(--crimson-line);
+    color: var(--prose-muted);
   }
 
   & hr {
     margin: 2.5rem 0;
     border: 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--crimson-line);
   }
 
   & img {
     max-width: 100%;
     height: auto;
-    border-radius: 8px;
+    border: 1px solid var(--crimson-line);
   }
 
   & code {
     padding: 0.12em 0.35em;
-    border-radius: 4px;
     background: var(--surface);
-    color: var(--fg);
+    color: var(--crimson-bright);
     font-family: var(--font-mono);
     font-size: 0.85em;
   }
@@ -194,8 +186,7 @@
     max-width: 100%;
     margin: 1.75rem 0;
     overflow-x: auto;
-    border: 1px solid var(--line);
-    border-radius: 10px;
+    border: 1px solid var(--crimson-line);
   }
 
   & pre {
@@ -217,26 +208,20 @@
   & table {
     display: block;
     width: fit-content;
-    border-collapse: separate;
-    border-spacing: 0;
+    border-collapse: collapse;
     font-size: 0.9375rem;
   }
 
   & :is(th, td) {
-    padding: 0.625rem 0.875rem;
-    border: 0;
-    border-bottom: 1px solid var(--line);
+    padding: 0.6rem 0.85rem;
+    border-bottom: 1px solid var(--crimson-line);
     vertical-align: top;
     white-space: nowrap;
   }
 
   & th {
-    background: var(--subtle);
-    font-weight: 550;
-  }
-
-  & tbody tr:last-child td {
-    border-bottom: 0;
+    color: var(--crimson);
+    font-weight: 600;
   }
 
   & > :first-child {

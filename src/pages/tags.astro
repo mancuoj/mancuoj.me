@@ -25,9 +25,9 @@ const filters = [{ slug: '*', name: '全部' }, ...tags.map(({ slug, name }) => 
     </div>
 
     <ol class="post-list" id="tagged-posts">
-      {posts.map((post) => (
+      {posts.map((post, i) => (
         <li class="post-item" data-tags={post.tags.map((tag) => tag.slug).join(' ')}>
-          <PostRow post={post} />
+          <PostRow post={post} index={i} />
         </li>
       ))}
     </ol>
@@ -44,19 +44,24 @@ const filters = [{ slug: '*', name: '全部' }, ...tags.map(({ slug, name }) => 
 
   .tag-btn {
     padding-block: 0.25rem;
-    font-size: 0.9375rem;
-    color: var(--muted);
+    font-family: var(--font-cjk);
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    color: var(--crimson-soft);
     cursor: pointer;
-    transition: color var(--ease);
+    transition:
+      color var(--ease),
+      text-shadow var(--ease);
   }
 
   .tag-btn:hover,
   .tag-btn[aria-pressed='true'] {
-    color: var(--fg);
+    color: var(--crimson-bright);
+    text-shadow: 0 0 14px var(--crimson-glow);
   }
 
   .tag-btn[aria-pressed='true'] {
-    font-weight: 500;
+    border-bottom: 1px solid var(--crimson);
   }
 </style>
 

@@ -91,6 +91,15 @@ const speculationRules = JSON.stringify({
     <link rel="icon" type="image/png" sizes="128x128" href="/favicon-128.png?v=2" />
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=2" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+    <link
+      rel="preload"
+      href="/fonts/cinzel-decorative.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="/fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/zcool-xiaowei.woff2" as="font" type="font/woff2" crossorigin />
     {activeFaces.map((f) => (
       <link rel="preload" href={f.file} as="font" type="font/woff2" crossorigin />
     ))}
@@ -99,8 +108,8 @@ const speculationRules = JSON.stringify({
     ))}
     {fontCss && <style is:inline set:html={fontCss} />}
     <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
-    <meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5efe4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:title" content={title ?? site.title} />
     <meta property="og:description" content={description} />

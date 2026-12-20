@@ -1,21 +1,44 @@
 ---
 import type { Post } from '../lib/posts'
-import { listDate } from '../lib/dates'
 
 interface Props {
   post: Post
+  index?: number
   showPinned?: boolean
 }
 
-const { post, showPinned = false } = Astro.props
+const { post, index = 0, showPinned = false } = Astro.props
+
+const ROMANS = [
+  'I',
+  'II',
+  'III',
+  'IV',
+  'V',
+  'VI',
+  'VII',
+  'VIII',
+  'IX',
+  'X',
+  'XI',
+  'XII',
+  'XIII',
+  'XIV',
+  'XV',
+  'XVI',
+  'XVII',
+  'XVIII',
+  'XIX',
+  'XX',
+]
+const roman = ROMANS[index] ?? String(index + 1)
 ---
 
-<a href={post.url} class="post-row">
+<a href={post.url} class="post-row" title={post.date}>
   <span class="post-title">
     {post.title}
-    {showPinned && post.pinned && <span class="post-pin">✳</span>}
+    {showPinned && post.pinned && <span class="post-pin">✦</span>}
   </span>
-  <time datetime={post.date} class="post-date">
-    {listDate(post.created)}
-  </time>
+  <span class="post-leader" aria-hidden="true"></span>
+  <span class="post-roman">{roman}</span>
 </a>

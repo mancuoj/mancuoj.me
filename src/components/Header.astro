@@ -1,62 +1,19 @@
 ---
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { canonicalPath, site } from '../lib/site'
 
 const path = canonicalPath(Astro.url.pathname)
-const onHome = path === '/'
 const onTags = path === '/tags'
-const avatarPosterSrc = `data:image/webp;base64,${readFileSync(resolve('src/assets/bot-avatar-flat.webp')).toString('base64')}`
 ---
 
 <header class="site-header">
-  <div class="site-brand">
-    <button type="button" class="avatar-button" aria-label="让头像随机做个动作">
-      <bot-avatar
-        class="header-avatar"
-        pack="/avatar-pack.json?v=2"
-        track="page"
-        aria-hidden="true"
-        style={`--avatar-poster: url("${avatarPosterSrc}")`}
-      ></bot-avatar>
-    </button>
-    {onHome ? (
-      <h1 class="brand">
-        <a href="/" aria-current="page">
-          {site.title}
-        </a>
-      </h1>
-    ) : (
-      <a href="/" class="brand">
-        {site.title}
-      </a>
-    )}
-  </div>
-
+  <a href="/" class="brand">
+    {site.title}
+  </a>
   <nav class="site-nav" aria-label="主导航">
+    <a href="/">INDEX</a>
     <a href="/tags" class:list={[onTags && 'is-active']} aria-current={onTags ? 'page' : undefined}>
-      标签
+      TAGS
     </a>
     {site.showRss && <a href="/rss.xml">RSS</a>}
   </nav>
 </header>
-
-<script>
-  import '@bot-avatar/core'
-
-  const avatar = document.querySelector<HTMLElement & { play: (action: string) => void }>(
-    'bot-avatar',
-  )
-  const button = avatar?.closest('.avatar-button')
-  const actions = ['nod', 'shake', 'happy', 'angry'] as const
-
-  if (avatar && button) {
-    avatar.addEventListener('load', () => avatar.classList.add('is-ready'), { once: true })
-    document.addEventListener('click', (event) => {
-      const action = event.composedPath().includes(button)
-        ? actions[Math.floor(Math.random() * actions.length)]
-        : 'blink'
-      void avatar.play(action)
-    })
-  }
-</script>

@@ -38,7 +38,7 @@ const publishedTime = post.publishedAt.toISOString()
     <header class="post-header">
       <div class="post-top">
         <a href="/" class="post-back">
-          ← 首页
+          ← 目录
         </a>
         <a
           href={post.source}
@@ -47,7 +47,7 @@ const publishedTime = post.publishedAt.toISOString()
           target="_blank"
           rel="noopener"
         >
-          #{post.number}
+          NO. {String(post.number).padStart(2, '0')} ↗
         </a>
       </div>
 
@@ -63,14 +63,12 @@ const publishedTime = post.publishedAt.toISOString()
       <nav class="post-nav" aria-label="文章导航">
         {previous && (
           <a href={previous.url} class="post-nav-link">
-            <span class="post-nav-label">←</span>
-            <span>{previous.title}</span>
+            <span>← {previous.title}</span>
           </a>
         )}
         {nextPost && (
           <a href={nextPost.url} class="post-nav-link post-nav-next">
-            <span>{nextPost.title}</span>
-            <span class="post-nav-label">→</span>
+            <span>{nextPost.title} →</span>
           </a>
         )}
       </nav>
