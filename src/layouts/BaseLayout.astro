@@ -3,6 +3,23 @@ import '../styles/base.css'
 import PlaygroundCanvas from '../components/PlaygroundCanvas.astro'
 import Header from '../components/Header.astro'
 import { site, canonicalPath } from '../lib/site'
+import fontManifest from '../generated/fonts.json'
+
+interface FontFaceMeta {
+  family: string
+  style: string
+  weight: number
+  file: string
+  unicodeRange: string
+  sizeAdjust?: string
+}
+
+interface FontManifest {
+  faces: Record<string, FontFaceMeta>
+  coreFaces: string[]
+  postFaces: string[]
+  prefetchFaces: string[]
+}
 
 interface Props {
   title?: string
@@ -26,6 +43,28 @@ const {
 
 const pageTitle = title ? `${title} — ${site.title}` : site.title
 const canonical = new URL(canonicalPath(Astro.url.pathname), site.homeUrl).toString()
+
+const manifest = fontManifest as FontManifest
+const faceIds = ogType === 'article' ? manifest.postFaces : manifest.coreFaces
+const activeFaces = faceIds
+  .map((id) => manifest.faces[id])
+  .filter((face): face is FontFaceMeta => Boolean(face))
+
+const fontCss = activeFaces
+  .map((f) =>
+    [
+      '@font-face{',
+      `font-family:"${f.family}";`,
+      `font-style:${f.style};`,
+      'font-display:swap;',
+      `font-weight:${f.weight};`,
+      `src:url("${f.file}") format("woff2");`,
+      `unicode-range:${f.unicodeRange};`,
+      f.sizeAdjust ? `size-adjust:${f.sizeAdjust};` : '',
+      '}',
+    ].join(''),
+  )
+  .join('')
 ---
 
 <!doctype html>
@@ -55,6 +94,7 @@ const canonical = new URL(canonicalPath(Astro.url.pathname), site.homeUrl).toStr
       type="font/woff2"
       crossorigin
     />
+    {fontCss && <style is:inline set:html={fontCss} />}
     {site.showRss && (
       <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
     )}
