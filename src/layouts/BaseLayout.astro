@@ -1,7 +1,6 @@
 ---
 import '../styles/base.css'
 import PlaygroundCanvas from '../components/PlaygroundCanvas.astro'
-import Header from '../components/Header.astro'
 import { site, canonicalPath } from '../lib/site'
 import fontManifest from '../generated/fonts.json'
 
@@ -26,7 +25,6 @@ interface Props {
   ogType?: 'website' | 'article'
   publishedTime?: string
   modifiedTime?: string
-  hideHeader?: boolean
   fullBleed?: boolean
 }
 
@@ -36,7 +34,6 @@ const {
   ogType = 'website',
   publishedTime,
   modifiedTime,
-  hideHeader = false,
   fullBleed = false,
 } = Astro.props
 
@@ -119,7 +116,6 @@ const speculationRules = JSON.stringify({
       <a class="skip-link" href="#main">
         跳到正文
       </a>
-      {!hideHeader && <Header />}
       <main id="main" class:list={[fullBleed ? 'main-full' : 'main-wrap']} tabindex="-1">
         <slot />
       </main>

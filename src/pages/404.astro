@@ -40,11 +40,22 @@ import BaseLayout from '../layouts/BaseLayout.astro'
     background: var(--surface-tint);
     font-family: var(--font-cjk);
     font-size: 0.875rem;
+    transition:
+      background-color 140ms var(--ease-out),
+      border-color 140ms var(--ease-out),
+      color 140ms var(--ease-out),
+      transform 100ms var(--ease-out);
   }
 
-  .back:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
+  .back:active {
+    transform: scale(0.96);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .back:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
   }
 </style>

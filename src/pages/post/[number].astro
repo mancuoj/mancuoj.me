@@ -3,6 +3,7 @@ import '../../styles/prose.css'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { getPosts, type Post } from '../../lib/posts'
 import { fullDate, isoDate } from '../../lib/dates'
+import { site } from '../../lib/site'
 
 export async function getStaticPaths() {
   const posts = await getPosts()
@@ -29,14 +30,23 @@ const { post, prev, next } = Astro.props
   modifiedTime={isoDate(post.updated)}
 >
   <article class="post-article sheet">
+    <nav class="post-top" aria-label="文章导航">
+      <a href="/" class="post-back">
+        <span class="arrow-left" aria-hidden="true">
+          ←
+        </span>{' '}
+        {site.title}
+      </a>
+      <a href={post.source} target="_blank" rel="noopener noreferrer" class="post-source">
+        #{post.number} ↗
+      </a>
+    </nav>
+
     <header class="post-header">
       <h1 class="post-h1">{post.title}</h1>
-      <div class="post-meta-row">
-        <time datetime={post.date}>{fullDate(post.created)}</time>
-        <a href={post.source} target="_blank" rel="noopener noreferrer">
-          #{post.number} ↗
-        </a>
-      </div>
+      <time datetime={post.date} class="post-date-meta">
+        {fullDate(post.created)}
+      </time>
     </header>
 
     <div class="prose" set:html={post.html} />
@@ -44,13 +54,19 @@ const { post, prev, next } = Astro.props
     {(prev || next) && (
       <nav class="post-nav" aria-label="上下篇">
         {prev && (
-          <a class="post-nav-link" href={prev.url}>
-            ← {prev.title}
+          <a class="post-nav-link post-nav-prev" href={prev.url}>
+            <span class="arrow-left" aria-hidden="true">
+              ←
+            </span>{' '}
+            {prev.title}
           </a>
         )}
         {next && (
           <a class="post-nav-link post-nav-next" href={next.url}>
-            {next.title} →
+            {next.title}{' '}
+            <span class="arrow-right" aria-hidden="true">
+              →
+            </span>
           </a>
         )}
       </nav>

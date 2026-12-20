@@ -1,9 +1,13 @@
+@view-transition {
+  navigation: auto;
+}
+
 :root {
   color-scheme: light dark;
 
   /* Warm Sketchbook Paper (light) × Cozy Midnight Pixel Camp (dark) */
   --bg: light-dark(#f4efe6, #14151c);
-  --sheet-bg: light-dark(rgb(252 249 243 / 88%), rgb(24 26 36 / 88%));
+  --sheet-bg: light-dark(rgb(252 249 243 / 96%), rgb(23 25 35 / 96%));
   --surface-tint: light-dark(rgb(236 229 216 / 58%), rgb(35 39 54 / 72%));
   --fg: light-dark(#1e1c1a, #efeae0);
   --body: light-dark(#322f2b, #d8d3c9);
@@ -21,7 +25,11 @@
   --font-cjk: 'Fusion Pixel 12', 'Departure Mono', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
   --font-mono: 'Departure Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --measure: 41rem;
+  /* Emil Kowalski design-engineering easing curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out-back: cubic-bezier(0.22, 1.25, 0.36, 1);
+
+  --measure: 40rem;
   --gutter: clamp(1rem, 4vw, 2rem);
 }
 
@@ -104,6 +112,7 @@ ul {
   font-family: var(--font-pixel);
   font-size: 0.8125rem;
   transform: translateY(-220%);
+  transition: transform 150ms var(--ease-out);
 }
 
 .skip-link:focus {
@@ -113,7 +122,7 @@ ul {
 .main-wrap {
   width: min(var(--measure), calc(100% - var(--gutter) * 2));
   margin-inline: auto;
-  padding-block: 1rem 6rem;
+  padding-block: clamp(2.5rem, 6vh, 4.5rem) clamp(5rem, 11vh, 7.5rem);
 }
 
 .main-full {
@@ -121,17 +130,27 @@ ul {
   flex: 1;
 }
 
-/* Tactile floating sketchbook sheet */
+/* Single unified container entrance (no child queue stagger) */
+@keyframes sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .sheet {
   position: relative;
   background: var(--sheet-bg);
   border: 2px solid var(--border-strong);
   box-shadow: 5px 5px 0 var(--pixel-shadow);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  animation: sheet-enter 240ms var(--ease-out) both;
 }
 
-/* Post row */
+/* Post rows (high-frequency hover -> crisp, minimal, GPU-only) */
 .post-list {
   list-style: none;
   padding: 0;
@@ -142,19 +161,18 @@ ul {
   grid-template-columns: 18px 2rem minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.65rem;
-  padding: 0.62rem 0.55rem;
-  margin-inline: -0.55rem;
-  border-radius: 0;
+  padding: 0.58rem 0.6rem;
+  margin-inline: -0.6rem;
   transition:
-    background-color 110ms steps(2, end),
-    color 110ms steps(2, end);
+    background-color 120ms var(--ease-out),
+    transform 100ms var(--ease-out);
 }
 
 .post-icon {
   width: 16px;
   height: 16px;
   flex: none;
-  transition: transform 140ms steps(2, end);
+  transition: transform 160ms var(--ease-out);
 }
 
 .post-idx {
@@ -178,14 +196,18 @@ ul {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color 120ms var(--ease-out);
 }
 
 .post-leader {
   flex: 1;
   min-width: 1rem;
   border-bottom: 1px dotted var(--border);
-  opacity: 0.7;
+  opacity: 0.65;
   transform: translateY(-3px);
+  transition:
+    border-color 120ms var(--ease-out),
+    opacity 120ms var(--ease-out);
 }
 
 .post-pin {
@@ -201,6 +223,10 @@ ul {
   white-space: nowrap;
 }
 
+.post-row:active {
+  transform: scale(0.992);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .post-row:hover,
   .post-row:focus-visible {
@@ -212,8 +238,14 @@ ul {
     color: var(--accent);
   }
 
+  .post-row:hover .post-leader,
+  .post-row:focus-visible .post-leader {
+    border-color: var(--muted);
+    opacity: 0.85;
+  }
+
   .post-row:hover .post-icon {
-    transform: translateY(-2px);
+    transform: translateX(2px);
   }
 }
 
@@ -230,6 +262,14 @@ ul {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  .sheet {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {

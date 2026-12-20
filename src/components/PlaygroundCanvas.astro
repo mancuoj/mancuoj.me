@@ -1,10 +1,10 @@
 ---
 /**
- * Ambient living pixel diorama canvas.
- * Pure atmospheric background (zero pointer hijacking, zero toolbar):
- * - Light mode: drifting layered pixel clouds, distant pixel birds, swaying grass & wildflowers, gentle petals.
- * - Dark mode: pixel crescent moon, twinkling stars, occasional shooting star, twilight hills & fireflies.
- * - Subtle hover-only interaction: nearby petals / fireflies softly drift away from the cursor.
+ * Calm ambient pixel diorama canvas.
+ * Intentionally restrained so content remains the quiet hero:
+ * - Light mode: 3 slow drifting pixel clouds, 2 distant flapping birds, rolling grass meadow, 5 gentle edge motes.
+ * - Dark mode: crisp pixel crescent moon, ~15 soft upper-sky stars, rare shooting star, twilight hills & 7 low fireflies.
+ * - Subtle hover-only interaction on nearby motes; zero click hijacking.
  */
 ---
 
@@ -34,7 +34,7 @@
     let cols = 0
     let rows = 0
     let groundHeight = new Uint8Array(0)
-    let flowerCols: { x: number; c: number; tall: number }[] = []
+    let flowerCols: { x: number; c: number }[] = []
 
     interface Cloud {
       x: number
@@ -52,7 +52,6 @@
       x: number
       y: number
       phase: number
-      big: boolean
     }
     interface ShootingStar {
       x: number
@@ -62,7 +61,7 @@
       life: number
       maxLife: number
     }
-    interface Firefly {
+    interface Mote {
       x: number
       y: number
       vx: number
@@ -74,33 +73,33 @@
     let clouds: Cloud[] = []
     let birds: Bird[] = []
     let stars: Star[] = []
-    let fireflies: Firefly[] = []
+    let motes: Mote[] = []
     let shootingStar: ShootingStar | null = null
-    let nextShootFrame = 220
+    let nextShootFrame = 280
     let pointerX = -999
     let pointerY = -999
 
     const palettes = {
       light: {
-        hillBack: '#dfd6c4',
-        hillMid: '#ccc0a8',
-        grass: '#3b8c62',
-        grassLight: '#59ad7d',
-        flower: ['#d94f2b', '#e09a2b', '#4d79d6'],
-        cloud: '#fbf8f1',
-        cloudShade: '#e5dfd1',
-        bird: '#8f8679',
-        mote: ['#d94f2b', '#59ad7d', '#e09a2b'],
+        hillBack: '#e3dac9',
+        hillMid: '#d3c8b2',
+        grass: '#458e67',
+        grassLight: '#60ad82',
+        flower: ['#d94f2b', '#de9c35'],
+        cloud: '#fbf8f2',
+        cloudShade: '#e8e2d5',
+        bird: '#a39a8c',
+        mote: ['#d94f2b', '#5ea87e'],
       },
       dark: {
-        hillBack: '#1c2030',
-        hillMid: '#252a3f',
-        grass: '#3c966b',
-        grassLight: '#63d69c',
-        flower: ['#ff7a52', '#f2c86b', '#75a8ff'],
-        mote: ['#63d69c', '#f2c86b', '#ff7a52'],
-        moon: '#f5d787',
-        star: '#d4daf2',
+        hillBack: '#1a1e2c',
+        hillMid: '#22273a',
+        grass: '#368761',
+        grassLight: '#56c28c',
+        flower: ['#ff7a52', '#e8c166'],
+        mote: ['#56c28c', '#e8c166'],
+        moon: '#f2d384',
+        star: '#aeb8d6',
       },
     }
 
@@ -109,50 +108,47 @@
       flowerCols = []
       for (let x = 0; x < cols; x++) {
         const wave =
-          Math.sin(x * 0.042) * 3.1 + Math.cos(x * 0.1 + 1.4) * 1.7 + Math.sin(x * 0.017) * 2.4
-        groundHeight[x] = Math.max(4, Math.min(12, Math.round(7 + wave)))
-        if (x > 2 && x < cols - 2 && (x * 37 + 13) % 19 === 0) {
-          flowerCols.push({ x, c: (x * 7) % 3, tall: 2 + (x % 2) })
+          Math.sin(x * 0.04) * 2.8 + Math.cos(x * 0.095 + 1.4) * 1.4 + Math.sin(x * 0.016) * 2
+        groundHeight[x] = Math.max(4, Math.min(11, Math.round(6.5 + wave)))
+        if (x > 4 && x < cols - 4 && (x * 41 + 17) % 31 === 0) {
+          flowerCols.push({ x, c: x % 2 })
         }
       }
 
-      clouds = []
-      const cloudCount = Math.max(4, Math.floor(cols / 48))
-      for (let i = 0; i < cloudCount; i++) {
-        clouds.push({
-          x: ((i + 0.25) * cols) / cloudCount + (Math.random() - 0.5) * 18,
-          y: 6 + Math.floor(Math.random() * Math.max(10, Math.floor(rows * 0.26))),
-          w: 9 + Math.floor(Math.random() * 9),
-          speed: 0.014 + Math.random() * 0.02,
-        })
-      }
-
-      birds = [
-        { x: cols * 0.16, y: 12, speed: 0.055, phase: 0 },
-        { x: cols * 0.16 - 5, y: 14, speed: 0.055, phase: 1.4 },
+      // 3 calm clouds spaced cleanly across the upper sky
+      clouds = [
+        { x: cols * 0.08, y: 7, w: 12, speed: 0.012 },
+        { x: cols * 0.44, y: 12, w: 9, speed: 0.009 },
+        { x: cols * 0.78, y: 8, w: 14, speed: 0.014 },
       ]
 
+      birds = [
+        { x: cols * 0.14, y: 13, speed: 0.04, phase: 0 },
+        { x: cols * 0.14 - 4, y: 15, speed: 0.04, phase: 1.5 },
+      ]
+
+      // ~16 restrained stars strictly in upper 48% of the sky
       stars = []
-      const starCount = Math.max(30, Math.floor((cols * rows) / 620))
+      const starCount = Math.max(12, Math.min(18, Math.floor(cols / 14)))
       for (let i = 0; i < starCount; i++) {
+        const sx = Math.floor(((i + 0.5) / starCount) * cols + (Math.random() - 0.5) * 10)
         stars.push({
-          x: Math.floor(Math.random() * cols),
-          y: Math.floor(Math.random() * Math.max(10, rows * 0.65)),
+          x: Math.max(2, Math.min(cols - 3, sx)),
+          y: 3 + Math.floor(Math.random() * Math.max(8, rows * 0.45)),
           phase: Math.random() * Math.PI * 2,
-          big: i % 8 === 0,
         })
       }
 
-      fireflies = []
-      const moteCount = Math.max(16, Math.min(26, Math.floor(cols / 10)))
-      for (let i = 0; i < moteCount; i++) {
-        fireflies.push({
-          x: Math.random() * cols,
-          y: Math.random() * (rows - 10),
-          vx: (Math.random() - 0.5) * 0.12,
-          vy: -0.03 - Math.random() * 0.06,
+      // Only 7 gentle motes hovering low above the meadow (never crowding text)
+      motes = []
+      for (let i = 0; i < 7; i++) {
+        motes.push({
+          x: ((i + 0.5) / 7) * cols + (Math.random() - 0.5) * 16,
+          y: rows - 10 - Math.random() * 14,
+          vx: (Math.random() - 0.5) * 0.06,
+          vy: -0.018 - Math.random() * 0.025,
           phase: Math.random() * Math.PI * 2,
-          tone: i % 3,
+          tone: i % 2,
         })
       }
     }
@@ -191,7 +187,7 @@
 
       ctx.clearRect(0, 0, canvas!.width, canvas!.height)
 
-      // 1. Sky elements
+      // 1. Calm upper sky
       if (isDark) {
         const darkPal = palettes.dark
         const mx = Math.min(18, Math.floor(cols * 0.075))
@@ -217,38 +213,31 @@
           ctx.fillRect((mx + dx) * CELL, (my + dy) * CELL, CELL, CELL)
         }
 
+        ctx.fillStyle = darkPal.star
         for (const s of stars) {
-          const twinkle = animate ? 0.35 + 0.65 * Math.abs(Math.sin(frame * 0.022 + s.phase)) : 0.72
-          ctx.fillStyle = darkPal.star
-          ctx.globalAlpha = twinkle
+          ctx.globalAlpha = animate
+            ? 0.22 + 0.48 * Math.abs(Math.sin(frame * 0.015 + s.phase))
+            : 0.45
           ctx.fillRect(s.x * CELL, s.y * CELL, CELL, CELL)
-          if (s.big && twinkle > 0.72) {
-            ctx.globalAlpha = twinkle * 0.4
-            ctx.fillRect((s.x - 1) * CELL, s.y * CELL, CELL, CELL)
-            ctx.fillRect((s.x + 1) * CELL, s.y * CELL, CELL, CELL)
-            ctx.fillRect(s.x * CELL, (s.y - 1) * CELL, CELL, CELL)
-            ctx.fillRect(s.x * CELL, (s.y + 1) * CELL, CELL, CELL)
-          }
         }
         ctx.globalAlpha = 1
 
-        // Occasional shooting star
         if (animate && !shootingStar && frame >= nextShootFrame) {
           shootingStar = {
-            x: cols * (0.55 + Math.random() * 0.35),
-            y: 4 + Math.random() * 14,
-            vx: -0.75,
-            vy: 0.32,
+            x: cols * (0.62 + Math.random() * 0.28),
+            y: 4 + Math.random() * 10,
+            vx: -0.7,
+            vy: 0.28,
             life: 0,
-            maxLife: 32,
+            maxLife: 28,
           }
-          nextShootFrame = frame + 420 + Math.floor(Math.random() * 360)
+          nextShootFrame = frame + 520 + Math.floor(Math.random() * 420)
         }
         if (shootingStar) {
           const t = 1 - shootingStar.life / shootingStar.maxLife
           ctx.fillStyle = darkPal.moon
           for (let k = 0; k < 4; k++) {
-            ctx.globalAlpha = Math.max(0, t * (1 - k * 0.24))
+            ctx.globalAlpha = Math.max(0, t * (1 - k * 0.25))
             ctx.fillRect(
               Math.round(shootingStar.x - shootingStar.vx * k * 1.4) * CELL,
               Math.round(shootingStar.y - shootingStar.vy * k * 1.4) * CELL,
@@ -272,29 +261,28 @@
           drawPixelCloud(c.x, c.y, c.w, lightPal.cloud, lightPal.cloudShade)
         }
 
-        // Tiny distant pixel birds flapping softly across the sky
         ctx.fillStyle = lightPal.bird
         for (const b of birds) {
           if (animate) {
             b.x += b.speed
             if (b.x > cols + 8) {
               b.x = -8
-              b.y = 8 + Math.floor(Math.random() * 14)
+              b.y = 9 + Math.floor(Math.random() * 10)
             }
           }
           const bx = Math.round(b.x)
           const by = Math.round(b.y)
-          const wingUp = animate && Math.sin(frame * 0.14 + b.phase) > 0
+          const wingUp = animate && Math.sin(frame * 0.12 + b.phase) > 0
           ctx.fillRect(bx * CELL, by * CELL, CELL, CELL)
           ctx.fillRect((bx - 1) * CELL, (by + (wingUp ? -1 : 0)) * CELL, CELL, CELL)
           ctx.fillRect((bx + 1) * CELL, (by + (wingUp ? -1 : 0)) * CELL, CELL, CELL)
         }
       }
 
-      // 2. Layered rolling pixel meadow + wildflowers along bottom
+      // 2. Rolling pixel meadow along bottom edge
       for (let x = 0; x < cols; x++) {
         const h = groundHeight[x]
-        const backH = Math.max(h + 2, Math.round(h + 2.4 + Math.sin(x * 0.03 + 2.1) * 2.4))
+        const backH = Math.max(h + 2, Math.round(h + 2.2 + Math.sin(x * 0.028 + 2.1) * 2.2))
         ctx.fillStyle = pal.hillBack
         ctx.fillRect(x * CELL, (rows - backH) * CELL, CELL, backH * CELL)
 
@@ -303,52 +291,51 @@
 
         ctx.fillStyle = x % 3 === 0 ? pal.grassLight : pal.grass
         ctx.fillRect(x * CELL, (rows - h) * CELL, CELL, CELL)
-        if ((x * 13) % 5 === 0) {
-          const sway = animate && Math.sin(frame * 0.04 + x * 0.3) > 0.35 ? 1 : 0
+        if ((x * 13) % 7 === 0) {
+          const sway = animate && Math.sin(frame * 0.03 + x * 0.3) > 0.4 ? 1 : 0
           ctx.fillRect((x + sway) * CELL, (rows - h - 1) * CELL, CELL, CELL)
         }
       }
 
       for (const f of flowerCols) {
         const baseY = rows - groundHeight[f.x]
-        const sway = animate && Math.sin(frame * 0.035 + f.x) > 0.45 ? 1 : 0
+        const sway = animate && Math.sin(frame * 0.028 + f.x) > 0.45 ? 1 : 0
         ctx.fillStyle = pal.grass
         ctx.fillRect(f.x * CELL, (baseY - 1) * CELL, CELL, CELL)
         ctx.fillStyle = pal.flower[f.c]
-        ctx.fillRect((f.x + sway) * CELL, (baseY - f.tall) * CELL, CELL, CELL)
+        ctx.fillRect((f.x + sway) * CELL, (baseY - 2) * CELL, CELL, CELL)
       }
 
-      // 3. Ambient fireflies / petals that softly part around cursor
+      // 3. Low meadow fireflies / motes (stay in lower band, softly part around cursor)
       const pgx = pointerX / CELL
       const pgy = pointerY / CELL
-      for (let i = 0; i < fireflies.length; i++) {
-        const sp = fireflies[i]
+      const minY = Math.max(8, rows - 26)
+      for (const sp of motes) {
         if (animate) {
           if (pointerX >= 0) {
             const dx = sp.x - pgx
             const dy = sp.y - pgy
             const d2 = dx * dx + dy * dy
-            if (d2 < 240 && d2 > 0.5) {
+            if (d2 < 200 && d2 > 0.5) {
               const dist = Math.sqrt(d2)
-              const push = (1 - dist / 15.5) * 0.09
+              const push = (1 - dist / 14.2) * 0.075
               sp.vx += (dx / dist) * push
               sp.vy += (dy / dist) * push
             }
           }
-          sp.vx *= 0.985
-          sp.vy = sp.vy * 0.985 - 0.0012
-          sp.x += sp.vx + Math.sin(frame * 0.028 + sp.phase) * 0.04
+          sp.vx *= 0.98
+          sp.vy = sp.vy * 0.98 - 0.0008
+          sp.x += sp.vx + Math.sin(frame * 0.022 + sp.phase) * 0.03
           sp.y += sp.vy
-          if (sp.y < 2) {
-            sp.y = rows - 9
-            sp.vy = -0.03 - Math.random() * 0.05
+          if (sp.y < minY) {
+            sp.y = rows - 8
+            sp.vy = -0.018 - Math.random() * 0.025
           }
           if (sp.x < 0) sp.x = cols - 1
           if (sp.x >= cols) sp.x = 0
         }
-        const alpha = 0.4 + 0.5 * Math.abs(Math.sin(frame * 0.04 + sp.phase))
         ctx.fillStyle = pal.mote[sp.tone]
-        ctx.globalAlpha = alpha
+        ctx.globalAlpha = 0.25 + 0.55 * Math.abs(Math.sin(frame * 0.032 + sp.phase))
         ctx.fillRect(Math.round(sp.x) * CELL, Math.round(sp.y) * CELL, CELL, CELL)
       }
       ctx.globalAlpha = 1

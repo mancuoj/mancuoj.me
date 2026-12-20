@@ -20,7 +20,7 @@ const socialIcons: Record<string, string> = {
 }
 ---
 
-<BaseLayout hideHeader fullBleed>
+<BaseLayout fullBleed>
   <div class="playground-stage">
     <div class="sheet home-sheet">
       <!-- Peeking pixel companion perched on the roof of the sheet -->
@@ -200,7 +200,18 @@ const socialIcons: Record<string, string> = {
     gap: 1.75rem;
   }
 
-  /* Peeking Roof Companion */
+  /* Peeking Roof Companion — arrives right after sheet lands (cause -> effect) */
+  @keyframes buddy-peek {
+    from {
+      opacity: 0;
+      transform: translateY(-64%) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(-76%) scale(1);
+    }
+  }
+
   .roof-buddy {
     position: absolute;
     right: 1.4rem;
@@ -210,6 +221,7 @@ const socialIcons: Record<string, string> = {
     align-items: center;
     gap: 0.55rem;
     z-index: 4;
+    animation: buddy-peek 280ms var(--ease-out-back) 65ms both;
   }
 
   .speech-bubble {
@@ -222,6 +234,7 @@ const socialIcons: Record<string, string> = {
     font-size: 0.78125rem;
     color: var(--fg);
     white-space: nowrap;
+    transform-origin: right center;
   }
 
   .speech-bubble::after {
@@ -239,11 +252,17 @@ const socialIcons: Record<string, string> = {
   .buddy-btn {
     cursor: pointer;
     padding: 0;
-    transition: transform 140ms steps(2, end);
+    transition: transform 150ms var(--ease-out);
   }
 
-  .buddy-btn:hover {
-    transform: translateY(-3px);
+  .buddy-btn:active {
+    transform: scale(0.94);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .buddy-btn:hover {
+      transform: translateY(-3px);
+    }
   }
 
   bot-avatar.buddy-avatar {
@@ -302,7 +321,13 @@ const socialIcons: Record<string, string> = {
     font-family: var(--font-pixel);
     font-size: 0.78125rem;
     color: var(--muted);
-    transition: color 120ms steps(2, end);
+    transition:
+      color 140ms var(--ease-out),
+      transform 100ms var(--ease-out);
+  }
+
+  .icon-link:active {
+    transform: scale(0.96);
   }
 
   .icon-link svg {
@@ -327,19 +352,20 @@ const socialIcons: Record<string, string> = {
     display: flex;
     align-items: center;
     gap: 0.85rem;
-    padding: 0.7rem 0.85rem;
+    padding: 0.72rem 0.85rem;
     background: var(--surface-tint);
     border: 1px solid var(--border);
     transition:
-      border-color 120ms steps(2, end),
-      box-shadow 120ms steps(2, end),
-      transform 120ms steps(2, end);
+      border-color 160ms var(--ease-out),
+      box-shadow 160ms var(--ease-out),
+      transform 160ms var(--ease-out);
   }
 
   .org-sprite {
     width: 36px;
     height: 36px;
     flex: none;
+    transition: transform 180ms var(--ease-out);
   }
 
   .org-text {
@@ -353,11 +379,16 @@ const socialIcons: Record<string, string> = {
     font-family: var(--font-pixel);
     font-size: 0.9375rem;
     color: var(--fg);
+    transition: color 140ms var(--ease-out);
   }
 
   .org-arrow {
+    display: inline-block;
     color: var(--muted);
     font-size: 0.8125rem;
+    transition:
+      color 140ms var(--ease-out),
+      transform 160ms var(--ease-out);
   }
 
   .org-desc {
@@ -365,16 +396,27 @@ const socialIcons: Record<string, string> = {
     color: var(--muted);
   }
 
+  /* Tactile asymmetric press: fast snap down into pixel shadow */
+  .org-item:active {
+    transform: translate(1px, 1px);
+    box-shadow: 0 0 0 var(--pixel-shadow);
+    transition-duration: 75ms;
+  }
+
   @media (hover: hover) and (pointer: fine) {
     .org-item:hover {
       border-color: var(--accent);
-      box-shadow: 2px 2px 0 var(--pixel-shadow);
-      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--pixel-shadow);
+      transform: translate(-2px, -2px);
     }
 
     .org-item:hover .org-name,
     .org-item:hover .org-arrow {
       color: var(--accent);
+    }
+
+    .org-item:hover .org-arrow {
+      transform: translate(2px, -2px);
     }
 
     .org-item:hover .org-sprite--wheel {
@@ -426,7 +468,9 @@ const socialIcons: Record<string, string> = {
 
   const actions = ['nod', 'shake', 'happy', 'angry'] as const
   const lines = ['仍在造轮子', 'CS 废物自学中', '今天写点啥呢', 'Long Live GitHub', '摸鱼中...']
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   let idx = 0
+  let bubbleAnim: Animation | undefined
 
   if (avatar && buddyBtn) {
     avatar.addEventListener('load', () => avatar.classList.add('is-ready'), { once: true })
@@ -436,7 +480,19 @@ const socialIcons: Record<string, string> = {
       const act = actions[Math.floor(Math.random() * actions.length)]
       void avatar.play(act)
       idx = (idx + 1) % lines.length
-      if (speech) speech.textContent = lines[idx]
+      if (speech) {
+        speech.textContent = lines[idx]
+        if (!reduceMotion.matches) {
+          bubbleAnim?.cancel()
+          bubbleAnim = speech.animate(
+            [
+              { opacity: 0.45, transform: 'scale(0.94)' },
+              { opacity: 1, transform: 'scale(1)' },
+            ],
+            { duration: 160, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+          )
+        }
+      }
     })
   }
 </script>
