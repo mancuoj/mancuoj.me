@@ -218,7 +218,7 @@ const socialIcons: Record<string, string> = {
     top: 0;
     transform: translateY(-76%);
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.55rem;
     z-index: 4;
     animation: buddy-peek 280ms var(--ease-out-back) 65ms both;
@@ -226,6 +226,7 @@ const socialIcons: Record<string, string> = {
 
   .speech-bubble {
     position: relative;
+    margin-top: 0.55rem;
     padding: 0.25rem 0.6rem;
     background: var(--sheet-bg);
     border: 2px solid var(--border-strong);
@@ -449,6 +450,10 @@ const socialIcons: Record<string, string> = {
 
     .roof-buddy {
       right: 0.9rem;
+    }
+
+    .speech-bubble {
+      margin-top: 0.25rem;
     }
 
     bot-avatar.buddy-avatar {

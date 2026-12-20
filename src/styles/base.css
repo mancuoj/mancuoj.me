@@ -12,9 +12,9 @@
   --fg: light-dark(#1e1c1a, #efeae0);
   --body: light-dark(#322f2b, #d8d3c9);
   --muted: light-dark(#787168, #8e8a82);
-  --border: light-dark(#ded6c8, #2d3142);
-  --border-strong: light-dark(#3b3630, #555c78);
-  --pixel-shadow: light-dark(#d9d0c1, #0a0b10);
+  --border: light-dark(#e3dccf, #2d3142);
+  --border-strong: light-dark(#a49b8d, #555c78);
+  --pixel-shadow: light-dark(#dfd7c8, #0a0b10);
 
   --accent: light-dark(#d94f2b, #ff7a52);
   --green: light-dark(#2f7d57, #5fd195);
