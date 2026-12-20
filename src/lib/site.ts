@@ -21,7 +21,7 @@ export interface SiteConfig {
   timezone: number
   showRss: boolean
   sitemap: boolean
-  excludeLabels: string[]
+  excludeLabels?: string[]
   pinLabel?: string | null
   social: SocialLink[]
 }
@@ -46,8 +46,11 @@ function validateConfig(input: unknown): SiteConfig {
   if (typeof cfg.timezone !== 'number' || !Number.isFinite(cfg.timezone)) {
     throw new Error('config.timezone must be a finite number')
   }
-  if (!Array.isArray(cfg.excludeLabels) || !Array.isArray(cfg.social)) {
-    throw new Error('config.excludeLabels and config.social must be arrays')
+  if (
+    (cfg.excludeLabels !== undefined && !Array.isArray(cfg.excludeLabels)) ||
+    !Array.isArray(cfg.social)
+  ) {
+    throw new Error('config.excludeLabels (if set) and config.social must be arrays')
   }
   for (const item of cfg.social) {
     if (!ICON_NAMES.includes(item.icon)) {

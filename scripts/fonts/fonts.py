@@ -66,7 +66,12 @@ FONT_GLOBS = (
 
 def is_cjk(ch: str) -> bool:
     cp = ord(ch)
-    return 0x3000 <= cp <= 0x303F or 0x4E00 <= cp <= 0x9FFF or 0xFF00 <= cp <= 0xFFEF
+    return (
+        0x3000 <= cp <= 0x303F
+        or 0x3400 <= cp <= 0x4DBF
+        or 0x4E00 <= cp <= 0x9FFF
+        or 0xFF00 <= cp <= 0xFFEF
+    )
 
 
 def is_latin(ch: str) -> bool:
@@ -120,7 +125,8 @@ def extract_body(markup: str, dist: Path | None = None) -> tuple[str, set[str]]:
     }
     if dist is not None:
         for src in extract_script_srcs(markup):
-            script_file = dist / src.lstrip("/")
+            clean_src = src.split("?")[0].split("#")[0]
+            script_file = dist / clean_src.lstrip("/")
             if script_file.exists():
                 for ch in script_file.read_text(encoding="utf-8", errors="ignore"):
                     if is_cjk(ch):

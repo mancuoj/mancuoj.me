@@ -2,19 +2,29 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 ---
 
-<BaseLayout title="404">
-  <section class="sheet not-found">
-    <p class="code">404</p>
-    <p class="msg">这片像素草地上还没有内容。</p>
-    <a href="/" class="back">
-      ← 回到首页
-    </a>
-  </section>
+<BaseLayout title="404" fullBleed>
+  <div class="not-found-stage">
+    <section class="sheet not-found">
+      <h1 class="code">404</h1>
+      <p class="msg">这片像素草地上还没有内容。</p>
+      <a href="/" class="back">
+        ← 回到首页
+      </a>
+    </section>
+  </div>
 </BaseLayout>
 
 <style>
+  .not-found-stage {
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 2rem var(--gutter) 5rem;
+  }
+
   .not-found {
-    padding: clamp(2.5rem, 6vw, 4rem) 1.5rem;
+    width: min(26rem, 100%);
+    padding: clamp(2.25rem, 6vw, 3.5rem) 1.5rem;
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -24,7 +34,8 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 
   .code {
     font-family: var(--font-pixel);
-    font-size: clamp(3rem, 8vw, 4.5rem);
+    font-size: clamp(3rem, 8vw, 4.25rem);
+    font-weight: 400;
     line-height: 1;
     color: var(--accent);
   }

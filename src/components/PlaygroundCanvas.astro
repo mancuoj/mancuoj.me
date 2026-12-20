@@ -339,8 +339,22 @@
         ctx.fillRect(Math.round(sp.x) * CELL, Math.round(sp.y) * CELL, CELL, CELL)
       }
       ctx.globalAlpha = 1
+    }
 
-      if (animate) requestAnimationFrame(() => render(true))
+    let rafId = 0
+    function tick() {
+      render(true)
+      rafId = requestAnimationFrame(tick)
+    }
+
+    function syncMotion() {
+      cancelAnimationFrame(rafId)
+      rafId = 0
+      if (reduceMotion.matches) {
+        render(false)
+      } else {
+        rafId = requestAnimationFrame(tick)
+      }
     }
 
     window.addEventListener(
@@ -351,18 +365,17 @@
       },
       { passive: true },
     )
-    window.addEventListener('pointerleave', () => {
+    document.documentElement.addEventListener('pointerleave', () => {
       pointerX = -999
       pointerY = -999
     })
     window.addEventListener('resize', resize, { passive: true })
+    darkMq.addEventListener('change', () => {
+      if (reduceMotion.matches) render(false)
+    })
+    reduceMotion.addEventListener('change', syncMotion)
 
     resize()
-    if (reduceMotion.matches) {
-      render(false)
-      darkMq.addEventListener('change', () => render(false))
-    } else {
-      requestAnimationFrame(() => render(true))
-    }
+    syncMotion()
   }
 </script>

@@ -96,8 +96,9 @@ await mkdir(postsDir, { recursive: true })
 
 const index = []
 for (const issue of issues) {
+  const excluded = config.excludeLabels ?? []
   const labels = issue.labels
-    .filter((label) => !config.excludeLabels.includes(label.name))
+    .filter((label) => !excluded.includes(label.name))
     .map((label) => ({ name: label.name, color: label.color || '999999' }))
   const tags = labels.map((l) => l.name)
   const date = localDate(issue.created_at)
