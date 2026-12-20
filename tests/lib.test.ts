@@ -5,42 +5,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fullDate, isoDate, listDate } from '../src/lib/dates'
 import { fetchIssues, fetchPinned } from '../src/lib/github'
 import { renderMarkdown } from '../src/lib/markdown'
-import type { Post, Tag } from '../src/lib/posts'
-import { issuesToPosts, loadBackupIssues, tagsIndex } from '../src/lib/posts'
+import { issuesToPosts, loadBackupIssues } from '../src/lib/posts'
 import { canonicalPath } from '../src/lib/site'
-import { plainExcerpt, slugify } from '../src/lib/text'
-
-function post(number: number, year = '2026', tags: Tag[] = [], pinned = false): Post {
-  const created = new Date(Date.UTC(Number(year), 0, number))
-  return {
-    number,
-    title: `文章 ${number}`,
-    raw: '',
-    html: '',
-    excerpt: '',
-    publishedAt: created,
-    created,
-    updated: created,
-    date: isoDate(created),
-    url: `/post/${number}`,
-    source: '',
-    pinned,
-    tags,
-  }
-}
+import { plainExcerpt } from '../src/lib/text'
 
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
-})
-
-describe('slugify', () => {
-  it('keeps Chinese and lowercases Latin', () => {
-    expect(slugify('Hello World')).toBe('hello-world')
-    expect(slugify('随笔 Notes')).toBe('随笔-notes')
-    expect(slugify('a/b\\c')).toBe('a-b-c')
-    expect(slugify('  ')).toBe('tag')
-  })
 })
 
 describe('plainExcerpt', () => {
@@ -75,25 +46,10 @@ describe('dates', () => {
   })
 })
 
-describe('tagsIndex', () => {
-  it('sorts by count then name', () => {
-    const posts = [
-      post(1, '2026', [
-        { name: 'b', slug: 'b', color: '999999' },
-        { name: 'a', slug: 'a', color: '999999' },
-      ]),
-      post(2, '2026', [{ name: 'a', slug: 'a', color: '999999' }]),
-    ]
-    expect(tagsIndex(posts).map((tag) => tag.slug)).toEqual(['a', 'b'])
-  })
-})
-
 describe('canonicalPath', () => {
   it('normalizes file-format Astro output paths', () => {
     expect(canonicalPath('/')).toBe('/')
     expect(canonicalPath('/index.html')).toBe('/')
-    expect(canonicalPath('/tags.html')).toBe('/tags')
-    expect(canonicalPath('/tags/')).toBe('/tags')
     expect(canonicalPath('/post/10.html')).toBe('/post/10')
   })
 })

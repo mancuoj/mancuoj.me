@@ -15,7 +15,6 @@ export const GET: APIRoute = async () => {
 
   const urls: Array<{ loc: string; lastmod?: string }> = [
     { loc: new URL('/', site.homeUrl).toString(), lastmod: latest },
-    { loc: new URL('/tags', site.homeUrl).toString(), lastmod: latest },
     ...posts.map((post) => ({
       loc: new URL(post.url, site.homeUrl).toString(),
       lastmod: isoDate(post.updated),

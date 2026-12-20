@@ -24,7 +24,7 @@ function walkHtml(dir) {
 
 if (!existsSync(dist)) fail('dist/ missing')
 
-for (const req of ['index.html', 'tags.html', '404.html', 'robots.txt', 'rss.xml', 'sitemap.xml']) {
+for (const req of ['index.html', '404.html', 'robots.txt', 'rss.xml', 'sitemap.xml']) {
   if (!existsSync(join(dist, req))) fail(`missing required output: ${req}`)
 }
 
@@ -81,7 +81,7 @@ for (const file of htmlFiles) {
 
   for (const m of html.matchAll(/(?:href|src)=["'](\/[^"'#\s>]+)["']/gi)) {
     const ref = m[1].split('#')[0].split('?')[0]
-    if (ref === '/' || ref === '/tags' || ref.startsWith('/post/')) continue
+    if (ref === '/' || ref.startsWith('/post/')) continue
     const target = join(dist, ref.slice(1))
     if (!existsSync(target) && !existsSync(`${target}.html`)) {
       fail(`${rel}: local asset reference not found in dist/: ${ref}`)
@@ -93,7 +93,6 @@ for (const file of htmlFiles) {
 const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8')
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
 if (!locs.includes(new URL('/', config.homeUrl).toString())) fail('sitemap.xml missing home URL')
-if (!locs.includes(new URL('/tags', config.homeUrl).toString())) fail('sitemap.xml missing /tags')
 if (locs.some((u) => u.endsWith('/404'))) fail('sitemap.xml must not include /404')
 for (const loc of locs) {
   const pathname = new URL(loc).pathname

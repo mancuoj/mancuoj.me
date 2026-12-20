@@ -4,14 +4,8 @@ import { site } from './site'
 import { fetchIssues, fetchPinned } from './github'
 import type { Issue } from './github'
 import { renderMarkdown } from './markdown'
-import { plainExcerpt, slugify } from './text'
+import { plainExcerpt } from './text'
 import { isoDate, localDate } from './dates'
-
-export interface Tag {
-  name: string
-  slug: string
-  color: string
-}
 
 export interface Post {
   number: number
@@ -26,7 +20,6 @@ export interface Post {
   url: string
   source: string
   pinned: boolean
-  tags: Tag[]
 }
 
 interface BackupEntry {
@@ -99,8 +92,6 @@ export function getPosts(): Promise<Post[]> {
 }
 
 export async function issuesToPosts(issues: Issue[], pinned: Set<number>): Promise<Post[]> {
-  const excluded = new Set(site.excludeLabels)
-
   const posts = await Promise.all(
     issues.map(async (issue): Promise<Post> => {
       const raw = issue.body ?? ''
@@ -121,13 +112,6 @@ export async function issuesToPosts(issues: Issue[], pinned: Set<number>): Promi
         pinned:
           pinned.has(issue.number) ||
           (Boolean(site.pinLabel) && names.includes(site.pinLabel as string)),
-        tags: issue.labels
-          .filter((label) => !excluded.has(label.name))
-          .map((label) => ({
-            name: label.name,
-            slug: slugify(label.name),
-            color: label.color || '999999',
-          })),
       }
     }),
   )
@@ -162,18 +146,4 @@ async function loadPosts(): Promise<Post[]> {
   }
 
   return issuesToPosts(issues, pinned)
-}
-
-export function tagsIndex(posts: Post[]): Tag[] {
-  const counts = new Map<string, { tag: Tag; count: number }>()
-  for (const post of posts) {
-    for (const tag of post.tags) {
-      const hit = counts.get(tag.slug)
-      if (hit) hit.count += 1
-      else counts.set(tag.slug, { tag, count: 1 })
-    }
-  }
-  return [...counts.values()]
-    .sort((a, b) => b.count - a.count || a.tag.name.localeCompare(b.tag.name))
-    .map((entry) => entry.tag)
 }

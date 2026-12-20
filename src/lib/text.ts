@@ -1,13 +1,3 @@
-export function slugify(text: string): string {
-  const value = text
-    .normalize('NFKC')
-    .trim()
-    .toLowerCase()
-    .replace(/[\s/\\]+/g, '-')
-    .replace(/[^\p{L}\p{N}._-]+/gu, '')
-  return value || 'tag'
-}
-
 export function plainExcerpt(markdown: string, limit = 160): string {
   if (!markdown) return ''
   const clean = markdown

@@ -1,39 +1,27 @@
 ---
 import { site } from '../lib/site'
-
-const path = Astro.url.pathname.replace(/\/$/, '') || '/'
-const isTags = path === '/tags' || path === '/tags.html'
 ---
 
 <header class="site-header">
-  <div class="header-inner">
-    <a href="/" class="brand">
-      ← {site.title}
+  <a href="/" class="brand">
+    ← {site.title}
+  </a>
+  {site.showRss && (
+    <a href="/rss.xml" class="rss-link">
+      RSS
     </a>
-    <nav class="header-nav" aria-label="站内导航">
-      <a href="/tags" aria-current={isTags ? 'page' : undefined}>
-        标签
-      </a>
-      {site.showRss && <a href="/rss.xml">RSS</a>}
-    </nav>
-  </div>
+  )}
 </header>
 
 <style>
   .site-header {
     width: min(var(--measure), calc(100% - var(--gutter) * 2));
-    margin: 1.5rem auto 0;
-  }
-
-  .header-inner {
+    margin: clamp(1.5rem, 4vh, 2.5rem) auto 0;
+    padding-inline: 0.15rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.5rem 0.85rem;
-    background: var(--sheet-bg);
-    border: 2px solid var(--border-strong);
-    box-shadow: 3px 3px 0 var(--pixel-shadow);
     font-family: var(--font-pixel);
     font-size: 0.8125rem;
   }
@@ -42,20 +30,12 @@ const isTags = path === '/tags' || path === '/tags.html'
     color: var(--fg);
   }
 
-  .brand:hover {
-    color: var(--accent);
-  }
-
-  .header-nav {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    font-family: var(--font-cjk);
+  .rss-link {
     color: var(--muted);
   }
 
-  .header-nav a:hover,
-  .header-nav a[aria-current='page'] {
+  .brand:hover,
+  .rss-link:hover {
     color: var(--accent);
   }
 </style>
