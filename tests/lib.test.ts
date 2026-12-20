@@ -6,7 +6,7 @@ import { fullDate, isoDate, listDate } from '../src/lib/dates'
 import { fetchIssues, fetchPinned } from '../src/lib/github'
 import { renderMarkdown } from '../src/lib/markdown'
 import type { Post, Tag } from '../src/lib/posts'
-import { groupByYear, issuesToPosts, loadBackupIssues, tagsIndex } from '../src/lib/posts'
+import { issuesToPosts, loadBackupIssues, tagsIndex } from '../src/lib/posts'
 import { canonicalPath } from '../src/lib/site'
 import { plainExcerpt, slugify } from '../src/lib/text'
 
@@ -22,7 +22,6 @@ function post(number: number, year = '2026', tags: Tag[] = [], pinned = false): 
     created,
     updated: created,
     date: isoDate(created),
-    year,
     url: `/post/${number}`,
     source: '',
     pinned,
@@ -73,22 +72,6 @@ describe('dates', () => {
     expect(listDate(date)).toBe('11.01')
     expect(fullDate(date)).toBe('2026 年 11 月 1 日')
     expect(isoDate(date)).toBe('2026-11-01')
-  })
-})
-
-describe('groupByYear', () => {
-  it('groups posts by year without duplicating year headings even when pinned', () => {
-    const groups = groupByYear([
-      post(1, '2025', [], true),
-      post(2, '2026'),
-      post(3, '2026'),
-      post(4, '2025'),
-    ])
-    expect(groups.map((g) => g.year)).toEqual(['2025', '2026'])
-    expect(groups.map((g) => g.posts.map((p) => p.number))).toEqual([
-      [1, 4],
-      [2, 3],
-    ])
   })
 })
 

@@ -16,10 +16,6 @@ export function isoDate(date: Date): string {
   return `${y}-${m}-${d}`
 }
 
-export function yearOf(date: Date): string {
-  return String(date.getUTCFullYear())
-}
-
 export function localDate(iso: string, offsetHours: number): Date {
   return new Date(Date.parse(iso) + offsetHours * 3600 * 1000)
 }

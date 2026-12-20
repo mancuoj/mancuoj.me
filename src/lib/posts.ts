@@ -5,7 +5,7 @@ import { fetchIssues, fetchPinned } from './github'
 import type { Issue } from './github'
 import { renderMarkdown } from './markdown'
 import { plainExcerpt, slugify } from './text'
-import { isoDate, localDate, yearOf } from './dates'
+import { isoDate, localDate } from './dates'
 
 export interface Tag {
   name: string
@@ -23,16 +23,10 @@ export interface Post {
   created: Date
   updated: Date
   date: string
-  year: string
   url: string
   source: string
   pinned: boolean
   tags: Tag[]
-}
-
-export interface YearGroup {
-  year: string
-  posts: Post[]
 }
 
 interface BackupEntry {
@@ -122,7 +116,6 @@ export async function issuesToPosts(issues: Issue[], pinned: Set<number>): Promi
         created,
         updated: localDate(issue.updated_at, site.timezone),
         date: isoDate(created),
-        year: yearOf(created),
         url: `/post/${issue.number}`,
         source: issue.html_url,
         pinned:
@@ -169,16 +162,6 @@ async function loadPosts(): Promise<Post[]> {
   }
 
   return issuesToPosts(issues, pinned)
-}
-
-export function groupByYear(posts: Post[]): YearGroup[] {
-  const groups = new Map<string, Post[]>()
-  for (const post of posts) {
-    const list = groups.get(post.year)
-    if (list) list.push(post)
-    else groups.set(post.year, [post])
-  }
-  return [...groups.entries()].map(([year, groupPosts]) => ({ year, posts: groupPosts }))
 }
 
 export function tagsIndex(posts: Post[]): Tag[] {

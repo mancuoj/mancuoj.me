@@ -36,9 +36,9 @@ if (existsSync(astroDir)) {
 }
 const fontsDir = join(dist, 'fonts')
 if (existsSync(fontsDir)) {
-  const legacyPosts = readdirSync(fontsDir).filter((f) => /^noto-serif-sc-post-/.test(f))
-  if (legacyPosts.length > 0) {
-    fail(`unexpected legacy per-post font subsets in dist/fonts: ${legacyPosts.join(', ')}`)
+  const legacyFonts = readdirSync(fontsDir).filter((f) => /^(?:noto-serif-sc-|newsreader-)/.test(f))
+  if (legacyFonts.length > 0) {
+    fail(`unexpected legacy serif font subsets in dist/fonts: ${legacyFonts.join(', ')}`)
   }
 }
 
@@ -80,7 +80,7 @@ for (const file of htmlFiles) {
   }
 
   for (const m of html.matchAll(/(?:href|src)=["'](\/[^"'#\s>]+)["']/gi)) {
-    const ref = m[1].split('#')[0]
+    const ref = m[1].split('#')[0].split('?')[0]
     if (ref === '/' || ref === '/tags' || ref.startsWith('/post/')) continue
     const target = join(dist, ref.slice(1))
     if (!existsSync(target) && !existsSync(`${target}.html`)) {

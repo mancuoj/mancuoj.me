@@ -91,8 +91,6 @@
         cloudShade: '#e5dfd1',
         bird: '#8f8679',
         mote: ['#d94f2b', '#59ad7d', '#e09a2b'],
-        moon: '#e5c16c',
-        star: '#b8aa90',
       },
       dark: {
         hillBack: '#1c2030',
@@ -100,9 +98,6 @@
         grass: '#3c966b',
         grassLight: '#63d69c',
         flower: ['#ff7a52', '#f2c86b', '#75a8ff'],
-        cloud: '#24283b',
-        cloudShade: '#1c2030',
-        bird: '#8e8a82',
         mote: ['#63d69c', '#f2c86b', '#ff7a52'],
         moon: '#f5d787',
         star: '#d4daf2',
@@ -163,8 +158,13 @@
     }
 
     function resize() {
-      cols = Math.max(40, Math.ceil(window.innerWidth / CELL))
-      rows = Math.max(40, Math.ceil(window.innerHeight / CELL))
+      const nextCols = Math.max(40, Math.ceil(window.innerWidth / CELL))
+      const nextRows = Math.max(40, Math.ceil(window.innerHeight / CELL))
+      if (cols > 0 && nextCols === cols && Math.abs(nextRows - rows) <= 12) {
+        return
+      }
+      cols = nextCols
+      rows = nextRows
       canvas!.width = cols * CELL
       canvas!.height = rows * CELL
       seedWorld()
@@ -193,9 +193,10 @@
 
       // 1. Sky elements
       if (isDark) {
+        const darkPal = palettes.dark
         const mx = Math.min(18, Math.floor(cols * 0.075))
         const my = 7
-        ctx.fillStyle = pal.moon
+        ctx.fillStyle = darkPal.moon
         const moonPixels = [
           [2, 0],
           [3, 0],
@@ -218,7 +219,7 @@
 
         for (const s of stars) {
           const twinkle = animate ? 0.35 + 0.65 * Math.abs(Math.sin(frame * 0.022 + s.phase)) : 0.72
-          ctx.fillStyle = pal.star
+          ctx.fillStyle = darkPal.star
           ctx.globalAlpha = twinkle
           ctx.fillRect(s.x * CELL, s.y * CELL, CELL, CELL)
           if (s.big && twinkle > 0.72) {
@@ -245,7 +246,7 @@
         }
         if (shootingStar) {
           const t = 1 - shootingStar.life / shootingStar.maxLife
-          ctx.fillStyle = pal.moon
+          ctx.fillStyle = darkPal.moon
           for (let k = 0; k < 4; k++) {
             ctx.globalAlpha = Math.max(0, t * (1 - k * 0.24))
             ctx.fillRect(
@@ -262,16 +263,17 @@
           if (shootingStar.life >= shootingStar.maxLife) shootingStar = null
         }
       } else {
+        const lightPal = palettes.light
         for (const c of clouds) {
           if (animate) {
             c.x += c.speed
             if (c.x > cols + 4) c.x = -c.w - 4
           }
-          drawPixelCloud(c.x, c.y, c.w, pal.cloud, pal.cloudShade)
+          drawPixelCloud(c.x, c.y, c.w, lightPal.cloud, lightPal.cloudShade)
         }
 
         // Tiny distant pixel birds flapping softly across the sky
-        ctx.fillStyle = pal.bird
+        ctx.fillStyle = lightPal.bird
         for (const b of birds) {
           if (animate) {
             b.x += b.speed
