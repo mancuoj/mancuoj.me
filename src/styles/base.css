@@ -1,9 +1,17 @@
 @font-face {
-  font-family: 'Cinzel Decorative';
+  font-family: 'Huiwen-mincho';
   font-style: normal;
-  font-weight: 700;
+  font-weight: 400;
   font-display: swap;
-  src: url('/fonts/cinzel-decorative.woff2') format('woff2');
+  src: url('/fonts/huiwen-mincho.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Ma Shan Zheng';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/ma-shan-zheng.woff2') format('woff2');
 }
 
 @font-face {
@@ -12,14 +20,6 @@
   font-weight: 400 700;
   font-display: swap;
   src: url('/fonts/cinzel.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'ZCOOL XiaoWei';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/zcool-xiaowei.woff2') format('woff2');
 }
 
 @font-face {
@@ -42,30 +42,34 @@
 :root {
   color-scheme: light dark;
 
-  /* Nocturne Grimoire (Dark) & Cinnabar Rice Paper (Light) */
-  --bg: light-dark(#f5efe4, #0b0b0b);
-  --crimson: light-dark(#b82218, #ff3e33);
-  --crimson-bright: light-dark(#db251a, #ff6b62);
-  --crimson-soft: light-dark(#8f2c24, #e34940);
-  --crimson-dim: light-dark(rgb(184 34 24 / 45%), rgb(255 62 51 / 48%));
-  --crimson-line: light-dark(rgb(184 34 24 / 24%), rgb(255 62 51 / 28%));
-  --crimson-glow: light-dark(rgb(184 34 24 / 10%), rgb(255 62 51 / 34%));
-  --prose-fg: light-dark(#241c1a, #e8e0d5);
-  --prose-muted: light-dark(#755a53, #9e8a82);
-  --surface: light-dark(#ebe3d4, #161414);
-  --select: light-dark(rgb(184 34 24 / 16%), rgb(255 59 48 / 25%));
+  /* Light: Song Woodblock Xuan Paper (宣纸乌丝栏)
+     Dark: Imperial Indigo-Gold Sutra (磁青纸泥金写经) */
+  --bg: light-dark(#f2ebd9, #0b1019);
+  --paper: light-dark(#f7f1e1, #0f1623);
+  --ink: light-dark(#1c1917, #dfc07a);
+  --ink-bright: light-dark(#0a0908, #f7dfa0);
+  --ink-body: light-dark(#2e2a25, #d6ccb4);
+  --ink-muted: light-dark(#72685b, #8e8268);
+  --ink-faint: light-dark(rgb(28 25 23 / 24%), rgb(223 192 122 / 24%));
+  --rule: light-dark(rgb(28 25 23 / 58%), rgb(223 192 122 / 48%));
+  --rule-hair: light-dark(rgb(28 25 23 / 18%), rgb(223 192 122 / 18%));
+  --wash: light-dark(rgb(28 25 23 / 4.5%), rgb(223 192 122 / 7%));
+  --seal: light-dark(#bf2b1e, #d93b2b);
+  --seal-fg: light-dark(#f7f1e1, #f7f1e1);
+  --surface: light-dark(#e9e0ca, #151e2e);
+  --select: light-dark(rgb(191 43 30 / 16%), rgb(223 192 122 / 22%));
 
-  --font-display: 'Cinzel Decorative', 'ZCOOL XiaoWei', 'Noto Serif SC', Georgia, serif;
-  --font-title: 'Cinzel', 'ZCOOL XiaoWei', 'Noto Serif SC', Georgia, serif;
-  --font-cjk: 'ZCOOL XiaoWei', 'Noto Serif SC', 'Noto Serif SC Fallback', Georgia, serif;
+  --font-brush: 'Ma Shan Zheng', 'Huiwen-mincho', 'Noto Serif SC', Georgia, serif;
+  --font-carved: 'Huiwen-mincho', 'Noto Serif SC', 'Noto Serif SC Fallback', Georgia, serif;
+  --font-latin: 'Cinzel', 'Huiwen-mincho', 'Newsreader', Georgia, serif;
   --font-prose:
-    'Newsreader', 'Newsreader Fallback', 'Noto Serif SC', 'Noto Serif SC Fallback', 'ZCOOL XiaoWei',
+    'Newsreader', 'Newsreader Fallback', 'Noto Serif SC', 'Noto Serif SC Fallback', 'Huiwen-mincho',
     Georgia, serif;
   --font-mono:
     ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
-  --measure: 38rem;
-  --gutter: clamp(1.25rem, 5vw, 2.5rem);
+  --measure: 44rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
   --ease: 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -90,8 +94,8 @@ body {
   margin: 0;
   min-height: 100svh;
   background-color: var(--bg);
-  color: var(--crimson);
-  font-family: var(--font-cjk);
+  color: var(--ink);
+  font-family: var(--font-carved);
   font-weight: 400;
   line-height: 1.6;
   text-spacing-trim: space-first;
@@ -100,53 +104,21 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Fine starfield stipple (dark) / handmade paper specks (light) */
+/* Handmade mulberry paper fiber texture */
 body::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.14;
-  background-image:
-    radial-gradient(1px 1px at 14% 22%, light-dark(#6b4c3b, #ffffff) 50%, transparent 100%),
-    radial-gradient(1px 1px at 42% 11%, light-dark(#6b4c3b, #ffffff) 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 78% 19%, light-dark(#6b4c3b, #ffffff) 50%, transparent 100%),
-    radial-gradient(1px 1px at 91% 48%, light-dark(#6b4c3b, #ffffff) 50%, transparent 100%),
-    radial-gradient(1px 1px at 23% 67%, light-dark(#6b4c3b, #ffffff) 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 64% 79%, light-dark(#6b4c3b, #ffffff) 50%, transparent 100%),
-    radial-gradient(1px 1px at 8% 88%, light-dark(#6b4c3b, #ffffff) 50%, transparent 100%),
-    radial-gradient(1px 1px at 84% 92%, light-dark(#6b4c3b, #ffffff) 50%, transparent 100%);
-  background-size:
-    340px 340px,
-    410px 410px,
-    290px 290px,
-    380px 380px,
-    310px 310px,
-    430px 430px,
-    270px 270px,
-    360px 360px;
-}
-
-/* Subtle organic dust grain across full document */
-body::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 220px 220px;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
 }
 
 @media (prefers-color-scheme: dark) {
   body::before {
-    opacity: 0.32;
-  }
-
-  body::after {
-    opacity: 0.045;
+    opacity: 0.035;
   }
 }
 
@@ -193,12 +165,12 @@ svg {
 
 ::selection {
   background: var(--select);
-  color: var(--crimson-bright);
+  color: var(--ink-bright);
 }
 
 :focus-visible {
-  outline: 1px solid var(--crimson-bright);
-  outline-offset: 4px;
+  outline: 1.5px solid var(--seal);
+  outline-offset: 3px;
 }
 
 button,
@@ -218,58 +190,80 @@ a {
   border: 0;
 }
 
+/* Authentic Woodblock Double Border (四周双边) */
+.woodblock-frame {
+  background: var(--paper);
+  border: 2.5px solid var(--rule);
+  padding: 4px;
+  box-shadow: 0 18px 48px -20px light-dark(rgb(40 30 15 / 18%), rgb(0 0 0 / 75%));
+}
+
+.woodblock-inner {
+  border: 1px solid var(--rule);
+}
+
+/* Carved Cinnabar Seal Stamp (朱文方印) */
+.hanko {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 2px;
+  background: var(--seal);
+  color: var(--seal-fg);
+  border-radius: 2px;
+  font-family: var(--font-brush);
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  writing-mode: vertical-rl;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%);
+  user-select: none;
+}
+
+/* Inner-page Shell */
 .shell {
   width: min(var(--measure), calc(100% - var(--gutter) * 2));
   margin-inline: auto;
-  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(4rem, 9vw, 6.5rem);
+  padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3rem, 7vw, 5rem);
 }
 
 .shell--post {
-  --measure: 40rem;
+  --measure: 44rem;
 }
 
-/* Inner-page Grimoire Header */
 .site-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding-bottom: 1rem;
-  margin-bottom: clamp(2.5rem, 6vw, 4rem);
-  border-bottom: 1px solid var(--crimson-line);
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--rule-hair);
 }
 
 .brand {
-  font-family: var(--font-display);
+  font-family: var(--font-latin);
   font-size: 1.25rem;
-  letter-spacing: 0.08em;
-  color: var(--crimson);
+  letter-spacing: 0.06em;
+  color: var(--ink);
 }
 
 .site-nav {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-  font-family: var(--font-title);
-  font-size: 0.78125rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--crimson-soft);
+  gap: 1.25rem;
+  font-family: var(--font-carved);
+  font-size: 0.9375rem;
+  color: var(--ink-muted);
 }
 
-.site-nav a {
-  transition:
-    color var(--ease),
-    text-shadow var(--ease);
+.site-nav a:hover,
+.site-nav a.is-active {
+  color: var(--ink-bright);
 }
 
-.site-nav a.is-active,
-.site-nav a:hover {
-  color: var(--crimson-bright);
-  text-shadow: 0 0 14px var(--crimson-glow);
-}
-
-/* Dotted-Leader Grimoire Table of Contents */
+/* Inner-page Horizontal Post List (/tags) */
 .post-list {
   display: flex;
   flex-direction: column;
@@ -279,95 +273,49 @@ a {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: baseline;
-  gap: 0.9rem;
-  padding-block: 0.625rem;
+  gap: 1rem;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--rule-hair);
   transition: opacity var(--ease);
 }
 
 .post-title {
-  font-family: var(--font-cjk);
-  font-size: clamp(1.0625rem, 1.8vw, 1.1875rem);
-  letter-spacing: 0.06em;
-  color: var(--crimson);
-  transition:
-    transform var(--ease),
-    color var(--ease),
-    text-shadow var(--ease);
+  font-family: var(--font-carved);
+  font-size: 1.0625rem;
+  letter-spacing: 0.04em;
+  color: var(--ink);
 }
 
 .post-leader {
-  border-bottom: 1.5px dotted var(--crimson-dim);
-  height: 0.72em;
-  min-width: 1.5rem;
-  transition: border-color var(--ease);
-}
-
-.post-pin {
-  margin-left: 0.35rem;
-  font-size: 0.72em;
+  border-bottom: 1px dotted var(--ink-faint);
+  height: 0.7em;
 }
 
 .post-roman {
-  font-family: var(--font-title);
+  font-family: var(--font-carved);
   font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  color: var(--crimson);
-  min-width: 2.25rem;
-  text-align: right;
-  transition:
-    color var(--ease),
-    text-shadow var(--ease);
+  color: var(--ink-muted);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .post-list:has(.post-row:hover) .post-row:not(:hover) {
-    opacity: 0.34;
-  }
-
-  .post-row:hover .post-title {
-    color: var(--crimson-bright);
-    text-shadow: 0 0 18px var(--crimson-glow);
-    transform: translateX(4px);
-  }
-
-  .post-row:hover .post-leader {
-    border-bottom-color: var(--crimson);
-  }
-
-  .post-row:hover .post-roman {
-    color: var(--crimson-bright);
-    text-shadow: 0 0 14px var(--crimson-glow);
-  }
+.post-row:hover .post-title {
+  color: var(--seal);
 }
 
 .site-footer {
-  margin-top: clamp(3.5rem, 8vw, 5.5rem);
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--crimson-line);
+  margin-top: 2.5rem;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  font-family: var(--font-title);
-  font-size: 0.75rem;
-  letter-spacing: 0.16em;
-  color: var(--crimson-soft);
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
 }
 
 .social-nav {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
-.social-nav a:hover {
-  color: var(--crimson-bright);
-  text-shadow: 0 0 12px var(--crimson-glow);
-}
-
-@keyframes materialize {
+@keyframes unfurl {
   from {
     opacity: 0;
     transform: translateY(10px);
@@ -379,19 +327,7 @@ a {
 }
 
 .reveal {
-  animation: materialize 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.reveal-1 {
-  animation-delay: 90ms;
-}
-
-.reveal-2 {
-  animation-delay: 180ms;
-}
-
-.reveal-3 {
-  animation-delay: 270ms;
+  animation: unfurl 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

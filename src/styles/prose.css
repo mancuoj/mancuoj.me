@@ -1,47 +1,42 @@
 .post-article {
-  color: var(--prose-fg);
+  color: var(--ink-body);
   overflow-wrap: anywhere;
 }
 
+.post-sheet {
+  padding: clamp(1.75rem, 5vw, 3.25rem) clamp(1.35rem, 5vw, 3rem);
+}
+
 .post-article .post-header {
-  margin-bottom: clamp(2.5rem, 6vw, 3.5rem);
-  padding-bottom: 1.75rem;
-  border-bottom: 1px solid var(--crimson-line);
+  margin-bottom: clamp(2rem, 5vw, 3rem);
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--rule-hair);
 }
 
 .post-article .post-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: clamp(2.25rem, 6vw, 3.5rem);
-  font-family: var(--font-title);
-  font-size: 0.8125rem;
-  letter-spacing: 0.12em;
-  color: var(--crimson-soft);
-}
-
-.post-article .post-back,
-.post-article .post-issue {
-  transition:
-    color var(--ease),
-    text-shadow var(--ease);
+  margin-bottom: 2rem;
+  font-family: var(--font-carved);
+  font-size: 0.875rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
 }
 
 .post-article .post-back:hover,
 .post-article .post-issue:hover {
-  color: var(--crimson-bright);
-  text-shadow: 0 0 14px var(--crimson-glow);
+  color: var(--seal);
 }
 
 .post-article .post-h1 {
-  margin: 0 0 0.7rem;
-  font-family: var(--font-cjk);
-  font-size: clamp(2rem, 5vw, 2.75rem);
+  margin: 0 0 0.6rem;
+  font-family: var(--font-brush);
+  font-size: clamp(2.25rem, 5vw, 3.1rem);
   font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: 0.04em;
-  color: var(--crimson);
-  text-shadow: 0 0 28px var(--crimson-glow);
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  color: var(--ink-bright);
   text-wrap: balance;
 }
 
@@ -49,8 +44,7 @@
   display: block;
   font-family: var(--font-prose);
   font-size: 0.875rem;
-  letter-spacing: 0.06em;
-  color: var(--prose-muted);
+  color: var(--ink-muted);
 }
 
 .post-article .prose {
@@ -58,31 +52,27 @@
   font-size: 1.0625rem;
   line-height: 1.95;
   line-break: strict;
-  color: var(--prose-fg);
+  color: var(--ink-body);
 }
 
 .post-article .post-nav {
   display: flex;
   justify-content: space-between;
   gap: 1.5rem;
-  margin-top: clamp(3.5rem, 8vw, 5rem);
+  margin-top: clamp(3rem, 7vw, 4.5rem);
   padding-top: 1.5rem;
-  border-top: 1px solid var(--crimson-line);
-  font-family: var(--font-cjk);
+  border-top: 1px solid var(--rule-hair);
+  font-family: var(--font-carved);
   font-size: 1rem;
-  letter-spacing: 0.04em;
 }
 
 .post-article .post-nav-link {
-  color: var(--crimson-soft);
-  transition:
-    color var(--ease),
-    text-shadow var(--ease);
+  color: var(--ink-muted);
+  transition: color var(--ease);
 }
 
 .post-article .post-nav-link:hover {
-  color: var(--crimson-bright);
-  text-shadow: 0 0 14px var(--crimson-glow);
+  color: var(--seal);
 }
 
 .post-article .post-nav-next {
@@ -100,38 +90,34 @@
   }
 
   & :is(h1, h2, h3, h4, h5, h6) {
-    margin: 2.2em 0 0.75em;
-    font-family: var(--font-cjk);
-    font-size: 1.15em;
+    margin: 2.1em 0 0.7em;
+    font-family: var(--font-brush);
+    font-size: 1.35em;
     font-weight: 400;
-    line-height: 1.4;
-    letter-spacing: 0.06em;
-    color: var(--crimson);
+    line-height: 1.35;
+    letter-spacing: 0.08em;
+    color: var(--ink-bright);
     text-wrap: balance;
   }
 
-  & :is(h1, h2) {
-    font-size: 1.35em;
+  & h3 {
+    font-size: 1.2em;
   }
 
   & strong {
     font-weight: 700;
-    color: var(--crimson-bright);
+    color: var(--ink-bright);
   }
 
   & a:any-link {
-    color: var(--crimson);
+    color: var(--seal);
     text-decoration: underline;
-    text-decoration-color: var(--crimson-dim);
+    text-decoration-color: var(--ink-faint);
     text-underline-offset: 0.25em;
-    transition:
-      color var(--ease),
-      text-decoration-color var(--ease);
   }
 
   & a:any-link:hover {
-    color: var(--crimson-bright);
-    text-decoration-color: var(--crimson-bright);
+    text-decoration-color: var(--seal);
   }
 
   & :is(ul, ol) {
@@ -152,32 +138,32 @@
   }
 
   & li::marker {
-    color: var(--crimson-soft);
+    color: var(--seal);
   }
 
   & blockquote {
     margin: 1.65em 0;
     padding-inline-start: 1.15rem;
-    border-inline-start: 2px solid var(--crimson-line);
-    color: var(--prose-muted);
+    border-inline-start: 2px solid var(--seal);
+    color: var(--ink-muted);
   }
 
   & hr {
     margin: 2.5rem 0;
     border: 0;
-    border-top: 1px solid var(--crimson-line);
+    border-top: 1px solid var(--rule-hair);
   }
 
   & img {
     max-width: 100%;
     height: auto;
-    border: 1px solid var(--crimson-line);
+    border: 1px solid var(--rule-hair);
   }
 
   & code {
     padding: 0.12em 0.35em;
     background: var(--surface);
-    color: var(--crimson-bright);
+    color: var(--ink-bright);
     font-family: var(--font-mono);
     font-size: 0.85em;
   }
@@ -186,7 +172,7 @@
     max-width: 100%;
     margin: 1.75rem 0;
     overflow-x: auto;
-    border: 1px solid var(--crimson-line);
+    border: 1px solid var(--rule-hair);
   }
 
   & pre {
@@ -214,13 +200,13 @@
 
   & :is(th, td) {
     padding: 0.6rem 0.85rem;
-    border-bottom: 1px solid var(--crimson-line);
+    border-bottom: 1px solid var(--rule-hair);
     vertical-align: top;
     white-space: nowrap;
   }
 
   & th {
-    color: var(--crimson);
+    color: var(--ink-bright);
     font-weight: 600;
   }
 

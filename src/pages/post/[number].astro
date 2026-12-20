@@ -34,44 +34,46 @@ const publishedTime = post.publishedAt.toISOString()
   hideHeader
   hideFooter
 >
-  <article class="post-article reveal">
-    <header class="post-header">
-      <div class="post-top">
-        <a href="/" class="post-back">
-          ← 目录
-        </a>
-        <a
-          href={post.source}
-          class="post-issue"
-          aria-label={`在 GitHub 上查看 issue #${post.number}`}
-          target="_blank"
-          rel="noopener"
-        >
-          NO. {String(post.number).padStart(2, '0')} ↗
-        </a>
-      </div>
-
-      <h1 class="post-h1">{post.title}</h1>
-      <time datetime={post.date} class="post-meta">
-        {fullDate(post.created)}
-      </time>
-    </header>
-
-    <div class="prose" set:html={post.html} />
-
-    {(previous || nextPost) && (
-      <nav class="post-nav" aria-label="文章导航">
-        {previous && (
-          <a href={previous.url} class="post-nav-link">
-            <span>← {previous.title}</span>
+  <article class="woodblock-frame post-article reveal">
+    <div class="woodblock-inner post-sheet">
+      <header class="post-header">
+        <div class="post-top">
+          <a href="/" class="post-back">
+            ← 归卷
           </a>
-        )}
-        {nextPost && (
-          <a href={nextPost.url} class="post-nav-link post-nav-next">
-            <span>{nextPost.title} →</span>
+          <a
+            href={post.source}
+            class="post-issue"
+            aria-label={`在 GitHub 上查看 issue #${post.number}`}
+            target="_blank"
+            rel="noopener"
+          >
+            卷 #{String(post.number).padStart(2, '0')} ↗
           </a>
-        )}
-      </nav>
-    )}
+        </div>
+
+        <h1 class="post-h1">{post.title}</h1>
+        <time datetime={post.date} class="post-meta">
+          {fullDate(post.created)}
+        </time>
+      </header>
+
+      <div class="prose" set:html={post.html} />
+
+      {(previous || nextPost) && (
+        <nav class="post-nav" aria-label="文章导航">
+          {previous && (
+            <a href={previous.url} class="post-nav-link">
+              <span>← {previous.title}</span>
+            </a>
+          )}
+          {nextPost && (
+            <a href={nextPost.url} class="post-nav-link post-nav-next">
+              <span>{nextPost.title} →</span>
+            </a>
+          )}
+        </nav>
+      )}
+    </div>
   </article>
 </BaseLayout>

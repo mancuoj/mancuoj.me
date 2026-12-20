@@ -1,311 +1,537 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
-import PostRow from '../components/PostRow.astro'
 import { getPosts } from '../lib/posts'
+import { fullDate, listDate } from '../lib/dates'
 import { site } from '../lib/site'
 
 const posts = await getPosts()
+const orderedPosts = [...posts].reverse()
+const CN_NUMS = ['壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖', '拾', '拾壹', '拾贰']
 const organizations = [
-  { id: 'csfive', numeral: 'I', name: 'CS Five', description: '计算机废物自学指北' },
-  { id: 'wheelshed', numeral: 'II', name: 'Wheel Shed', description: '以造轮子为乐' },
+  { id: 'csfive', seal: '学', name: 'CS Five', description: '计算机废物自学指北' },
+  { id: 'wheelshed', seal: '造', name: 'Wheel Shed', description: '以造轮子为乐' },
 ]
 ---
 
 <BaseLayout hideHeader hideFooter fullBleed>
-  <div class="grimoire">
-    <div class="grimoire-inner">
-      <!-- Celestial Ornament & Monumental Title -->
-      <header class="grimoire-head reveal">
-        <svg
-          class="sigil-top"
-          viewBox="0 0 36 36"
-          fill="none"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            d="M18 2v32M2 18h32M7.5 7.5l21 21M28.5 7.5l-21 21"
-            stroke-width="0.9"
-            opacity="0.55"
-          />
-          <circle cx="18" cy="18" r="4" fill="currentColor" />
-        </svg>
-        <h1 class="grimoire-title">{site.title}</h1>
-        <p class="grimoire-motto">{site.subtitle}</p>
-      </header>
-
-      <!-- Twin Ceremonial Organization Seals -->
-      <section class="seals reveal reveal-1" aria-label="组织">
-        {organizations.map((org) => (
-          <a
-            href={`https://github.com/${org.id}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="seal"
-          >
-            <span class="seal-corner seal-tl" aria-hidden="true"></span>
-            <span class="seal-corner seal-br" aria-hidden="true"></span>
-            <span class="seal-name">{org.name}</span>
-            <span class="seal-desc">{org.description}</span>
-          </a>
-        ))}
-      </section>
-
-      <div class="ornament-rule reveal reveal-1" aria-hidden="true">
-        <span></span>
-        <i>✦</i>
-        <span></span>
-      </div>
-
-      <!-- Roman Numeral Dotted-Leader Table of Contents -->
-      {posts.length > 0 && (
-        <section class="toc reveal reveal-2" aria-label="目录">
-          <ol class="post-list">
-            {posts.map((post, i) => (
-              <li>
-                <PostRow post={post} index={i} showPinned />
-              </li>
-            ))}
+  <div class="folio-stage">
+    <div class="woodblock-frame folio-spread reveal">
+      <div class="woodblock-inner spread-grid">
+        <!-- LEFT LEAF: Vertical Ruled Woodblock Columns (乌丝栏 / 金丝栏) -->
+        <section class="leaf leaf-left" aria-label="卷目">
+          <ol class="scroll-columns" id="scroll-columns">
+            {orderedPosts.map((post, i) => {
+              const num = CN_NUMS[i] ?? String(i + 1)
+              const excerpt = post.excerpt?.slice(0, 48) ?? post.title
+              return (
+                <li class="scroll-col">
+                  <a
+                    href={post.url}
+                    class="scroll-link"
+                    data-date={fullDate(post.created)}
+                    data-excerpt={excerpt}
+                  >
+                    <span class="col-num">{num}</span>
+                    <span class="col-title">{post.title}</span>
+                    <time datetime={post.date} class="col-date">
+                      {listDate(post.created)}
+                    </time>
+                  </a>
+                </li>
+              )
+            })}
           </ol>
         </section>
-      )}
 
-      <!-- Colophon Seal (v. MMXXVI ☽) -->
-      <footer class="grimoire-colophon reveal reveal-3">
-        <span class="colophon-ver">MMXXVI</span>
-        <svg
-          class="crescent"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            d="M15.5 4.2A8.5 8.5 0 1 0 19.8 16a6.8 6.8 0 0 1-4.3-11.8Z"
-            stroke-width="1.35"
-            stroke-linejoin="round"
-          />
-        </svg>
-        <nav class="colophon-links" aria-label="链接">
-          {site.social.map((item) => {
-            const isExt = item.url.startsWith('http')
-            return (
-              <a
-                href={item.url}
-                {...(isExt ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              >
-                {item.label}
-              </a>
-            )
-          })}
-          {site.showRss && <a href="/rss.xml">RSS</a>}
-        </nav>
-      </footer>
+        <!-- CENTER SPINE: Authentic Woodblock Fishtail Fold (版心 · 鱼尾) -->
+        <aside class="banxin" aria-hidden="true">
+          <svg class="fishtail" viewBox="0 0 28 22" fill="currentColor">
+            <path d="M0 0h28v22L14 13 0 22V0Z" />
+          </svg>
+          <span class="banxin-title">丙午年志</span>
+          <span class="banxin-line"></span>
+          <span class="banxin-vol">卷一</span>
+          <svg class="fishtail fishtail--bottom" viewBox="0 0 28 22" fill="currentColor">
+            <path d="M0 0h28v22L14 13 0 22V0Z" />
+          </svg>
+        </aside>
+
+        <!-- RIGHT LEAF: Brush Title, Cinnabar Seal & Two Organizations -->
+        <section class="leaf leaf-right" aria-label="题签与造物">
+          <div class="right-top">
+            <div class="orgs-vertical" aria-label="组织">
+              {organizations.map((org) => (
+                <a
+                  href={`https://github.com/${org.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="org-col"
+                >
+                  <span class="org-seal">{org.seal}</span>
+                  <span class="org-name">{org.name}</span>
+                  <span class="org-desc">{org.description}</span>
+                </a>
+              ))}
+            </div>
+
+            <header class="title-col">
+              <h1 class="brush-title">{site.title}</h1>
+              <p class="vertical-motto">{site.subtitle}</p>
+              <span class="hanko" aria-hidden="true">
+                造物
+              </span>
+            </header>
+          </div>
+
+          <footer class="leaf-footer">
+            <nav class="leaf-links" aria-label="链接">
+              {site.social.map((item) => {
+                const isExt = item.url.startsWith('http')
+                return (
+                  <a
+                    href={item.url}
+                    {...(isExt ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  >
+                    {item.label}
+                  </a>
+                )
+              })}
+              {site.showRss && <a href="/rss.xml">RSS</a>}
+            </nav>
+          </footer>
+        </section>
+      </div>
     </div>
+
+    <!-- Marginalia Excerpt Strip beneath the open book -->
+    {posts.length > 0 && (
+      <div class="marginalia reveal" aria-live="polite">
+        <span class="marginalia-date" id="marginalia-date">
+          {fullDate(posts[0].created)}
+        </span>
+        <span class="marginalia-sep" aria-hidden="true">
+          ·
+        </span>
+        <span class="marginalia-text" id="marginalia-text">
+          {posts[0].excerpt?.slice(0, 56) ?? posts[0].title}
+        </span>
+      </div>
+    )}
   </div>
 </BaseLayout>
 
 <style>
-  .grimoire {
+  .folio-stage {
     min-height: 100svh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .grimoire-inner {
-    width: min(33rem, calc(100% - var(--gutter) * 2));
-    margin-inline: auto;
-    padding-block: clamp(3.5rem, 9vh, 6rem) clamp(3rem, 8vh, 5rem);
-  }
-
-  /* Header */
-  .grimoire-head {
     display: flex;
     flex-direction: column;
     align-items: center;
-    text-align: center;
+    justify-content: center;
+    padding: clamp(1.25rem, 3.5vw, 2.75rem) clamp(1rem, 4vw, 3rem);
+    gap: 1.125rem;
   }
 
-  .sigil-top {
-    width: 24px;
-    height: 24px;
-    margin-bottom: 1.25rem;
-    color: var(--crimson);
+  .folio-spread {
+    width: min(74rem, 100%);
+  }
+
+  .spread-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) 44px minmax(0, 0.92fr);
+    min-height: clamp(32rem, 74vh, 42rem);
+  }
+
+  /* Center Fold (版心 · 鱼尾) */
+  .banxin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1.5rem;
+    border-inline: 1px solid var(--rule);
+    color: var(--ink);
+    user-select: none;
+  }
+
+  .fishtail {
+    width: 18px;
+    height: 14px;
+    opacity: 0.78;
+  }
+
+  .fishtail--bottom {
+    transform: rotate(180deg);
+  }
+
+  .banxin-title,
+  .banxin-vol {
+    writing-mode: vertical-rl;
+    font-family: var(--font-carved);
+    font-size: 0.8125rem;
+    letter-spacing: 0.25em;
+    color: var(--ink-muted);
+  }
+
+  .banxin-line {
+    flex: 1;
+    width: 1px;
+    margin-block: 1rem;
+    background: var(--rule-hair);
+  }
+
+  /* Left Leaf: Vertical Ruled Columns (Right-to-Left like real classical books) */
+  .leaf-left {
+    display: flex;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .scroll-columns {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: row-reverse;
+  }
+
+  .scroll-col {
+    flex: 1 1 0;
+    min-width: 0;
+    border-right: 1px solid var(--rule-hair);
+    display: flex;
+  }
+
+  .scroll-col:first-child {
+    border-right: 0;
+  }
+
+  .scroll-link {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.75rem 0.35rem 1.5rem;
+    transition:
+      background-color var(--ease),
+      opacity var(--ease);
+  }
+
+  .col-num {
+    font-family: var(--font-carved);
+    font-size: 0.8125rem;
+    color: var(--seal);
     opacity: 0.85;
   }
 
-  .grimoire-title {
-    font-family: var(--font-display);
-    font-size: clamp(2.75rem, 8vw, 4.5rem);
-    font-weight: 700;
-    line-height: 1.02;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--crimson);
-    text-shadow: 0 0 36px var(--crimson-glow);
-  }
-
-  .grimoire-motto {
-    margin-top: 0.85rem;
-    font-family: var(--font-title);
-    font-size: clamp(0.75rem, 1.5vw, 0.875rem);
-    letter-spacing: 0.16em;
-    color: var(--crimson-soft);
-  }
-
-  /* Twin Ceremonial Seals */
-  .seals {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: clamp(2.25rem, 5vw, 3rem);
-  }
-
-  .seal {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 0.3rem;
-    padding: 1.1rem 1rem 1.15rem;
-    border: 1px solid var(--crimson-line);
+  .col-title {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-family: var(--font-carved);
+    font-size: clamp(1.25rem, 1.9vw, 1.55rem);
+    letter-spacing: 0.18em;
+    line-height: 1.2;
+    color: var(--ink);
     transition:
-      border-color var(--ease),
-      box-shadow var(--ease),
+      color var(--ease),
       transform var(--ease);
   }
 
-  .seal-corner {
-    position: absolute;
-    width: 7px;
-    height: 7px;
-    border-color: var(--crimson);
-    border-style: solid;
-    border-width: 0;
-    pointer-events: none;
-  }
-
-  .seal-tl {
-    top: -1px;
-    left: -1px;
-    border-top-width: 1.5px;
-    border-left-width: 1.5px;
-  }
-
-  .seal-br {
-    bottom: -1px;
-    right: -1px;
-    border-bottom-width: 1.5px;
-    border-right-width: 1.5px;
-  }
-
-  .seal-name {
-    font-family: var(--font-title);
-    font-size: 1.125rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--crimson);
-    transition:
-      color var(--ease),
-      text-shadow var(--ease);
-  }
-
-  .seal-desc {
-    font-family: var(--font-cjk);
-    font-size: 0.875rem;
-    letter-spacing: 0.06em;
-    color: var(--crimson-soft);
+  .col-date {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .seal:hover {
-      border-color: var(--crimson);
-      box-shadow: 0 0 24px -6px var(--crimson-glow);
+    .scroll-columns:has(.scroll-link:hover) .scroll-link:not(:hover) {
+      opacity: 0.42;
     }
 
-    .seal:hover .seal-name {
-      color: var(--crimson-bright);
-      text-shadow: 0 0 16px var(--crimson-glow);
+    .scroll-link:hover {
+      background: var(--wash);
+    }
+
+    .scroll-link:hover .col-title {
+      color: var(--ink-bright);
+      transform: translateY(-4px);
     }
   }
 
-  /* Ornament Divider */
-  .ornament-rule {
+  /* Right Leaf: Brush Masthead + Vertical Organization Plaques */
+  .leaf-right {
     display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-block: clamp(2rem, 4.5vw, 2.75rem);
-    color: var(--crimson-dim);
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.25rem);
   }
 
-  .ornament-rule span {
+  .right-top {
     flex: 1;
-    height: 1px;
-    background: var(--crimson-line);
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 1.5rem;
   }
 
-  .ornament-rule i {
-    font-style: normal;
-    font-size: 0.75rem;
-    color: var(--crimson);
-  }
-
-  /* Colophon */
-  .grimoire-colophon {
-    margin-top: clamp(2.75rem, 6vw, 4rem);
+  .title-col {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.75rem;
+    justify-content: flex-start;
+    gap: 1.25rem;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--rule-hair);
   }
 
-  .colophon-ver {
-    font-family: var(--font-title);
-    font-size: 0.75rem;
+  .brush-title {
+    writing-mode: vertical-rl;
+    font-family: var(--font-latin);
+    font-size: clamp(1.85rem, 3.2vw, 2.5rem);
     font-weight: 600;
-    letter-spacing: 0.22em;
-    color: var(--crimson);
+    letter-spacing: 0.14em;
+    line-height: 1;
+    color: var(--ink-bright);
   }
 
-  .crescent {
-    width: 18px;
-    height: 18px;
-    color: var(--crimson);
-    opacity: 0.85;
+  .vertical-motto {
+    writing-mode: vertical-rl;
+    font-family: var(--font-prose);
+    font-size: 0.78125rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    max-height: 15rem;
   }
 
-  .colophon-links {
-    margin-top: 0.35rem;
+  .orgs-vertical {
+    flex: 1;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: row-reverse;
     justify-content: center;
-    gap: 0.5rem 1.25rem;
-    font-family: var(--font-title);
-    font-size: 0.6875rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--crimson-soft);
+    gap: 1.25rem;
   }
 
-  .colophon-links a {
+  .org-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 0.65rem;
+    border: 1px solid var(--rule-hair);
     transition:
-      color var(--ease),
-      text-shadow var(--ease);
+      border-color var(--ease),
+      background-color var(--ease);
+  }
+
+  .org-seal {
+    display: grid;
+    place-items: center;
+    width: 1.65rem;
+    height: 1.65rem;
+    border: 1px solid var(--seal);
+    color: var(--seal);
+    font-family: var(--font-brush);
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+
+  .org-name {
+    writing-mode: vertical-rl;
+    font-family: var(--font-latin);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    transition: color var(--ease);
+  }
+
+  .org-desc {
+    writing-mode: vertical-rl;
+    font-family: var(--font-carved);
+    font-size: 0.875rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .colophon-links a:hover {
-      color: var(--crimson-bright);
-      text-shadow: 0 0 12px var(--crimson-glow);
+    .org-col:hover {
+      border-color: var(--seal);
+      background: var(--wash);
+    }
+
+    .org-col:hover .org-name {
+      color: var(--ink-bright);
+    }
+
+    .org-col:hover .org-seal {
+      background: var(--seal);
+      color: var(--seal-fg);
     }
   }
 
-  @media (max-width: 32rem) {
-    .seals {
-      grid-template-columns: 1fr;
+  .leaf-footer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule-hair);
+  }
+
+  .leaf-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 0.875rem;
+    font-family: var(--font-latin);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .leaf-links a {
+    transition: color var(--ease);
+  }
+
+  .leaf-links a:hover {
+    color: var(--seal);
+  }
+
+  /* Marginalia beneath the book */
+  .marginalia {
+    width: min(74rem, 100%);
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.65rem;
+    font-family: var(--font-prose);
+    font-size: 0.84375rem;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  .marginalia-date {
+    flex: none;
+    font-family: var(--font-carved);
+  }
+
+  .marginalia-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Mobile: Stack into classical horizontal title + swipeable vertical columns */
+  @media (max-width: 56rem) {
+    .spread-grid {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: auto;
+    }
+
+    .leaf-right {
+      order: 1;
+      min-width: 0;
+      padding: 1.5rem 1.25rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .banxin {
+      display: none;
+    }
+
+    .leaf-left {
+      order: 2;
+    }
+
+    .right-top {
+      flex-direction: column-reverse;
+      gap: 1.25rem;
+    }
+
+    .title-col {
+      flex-direction: row;
+      justify-content: space-between;
+      padding-left: 0;
+      padding-bottom: 1rem;
+      border-left: 0;
+      border-bottom: 1px solid var(--rule-hair);
+    }
+
+    .brush-title,
+    .vertical-motto {
+      writing-mode: horizontal-tb;
+    }
+
+    .vertical-motto {
+      display: none;
+    }
+
+    .orgs-vertical {
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .org-col {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 0.875rem;
+      padding: 0.85rem 1rem;
+    }
+
+    .org-name,
+    .org-desc {
+      writing-mode: horizontal-tb;
+    }
+
+    .org-desc {
+      margin-left: auto;
+      font-size: 0.8125rem;
+    }
+
+    .scroll-columns {
+      overflow-x: auto;
+      flex-direction: row;
+      scrollbar-width: none;
+    }
+
+    .scroll-columns::-webkit-scrollbar {
+      display: none;
+    }
+
+    .scroll-col {
+      flex: 0 0 68px;
+      min-height: 270px;
+      border-right: 1px solid var(--rule-hair);
+    }
+
+    .scroll-col:first-child {
+      border-right: 1px solid var(--rule-hair);
+    }
+
+    .marginalia {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    .marginalia-sep {
+      display: none;
+    }
+
+    .marginalia-text {
+      white-space: normal;
     }
   }
 </style>
+
+<script>
+  const dateEl = document.getElementById('marginalia-date')
+  const textEl = document.getElementById('marginalia-text')
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.scroll-link')) {
+    const sync = () => {
+      if (dateEl && link.dataset.date) dateEl.textContent = link.dataset.date
+      if (textEl && link.dataset.excerpt) textEl.textContent = link.dataset.excerpt
+    }
+    link.addEventListener('pointerenter', sync)
+    link.addEventListener('focus', sync)
+  }
+</script>
