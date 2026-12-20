@@ -1,79 +1,59 @@
 ---
 import '../../styles/prose.css'
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import { getPosts } from '../../lib/posts'
-import { fullDate } from '../../lib/dates'
-import type { Post } from '../../lib/posts'
-
-interface Props {
-  post: Post
-  previous: Post | null
-  nextPost: Post | null
-}
+import { getPosts, type Post } from '../../lib/posts'
+import { fullDate, isoDate } from '../../lib/dates'
 
 export async function getStaticPaths() {
   const posts = await getPosts()
-  return posts.map((post, index) => ({
+  return posts.map((post, i) => ({
     params: { number: String(post.number) },
-    props: {
-      post,
-      previous: posts[index + 1] ?? null,
-      nextPost: posts[index - 1] ?? null,
-    },
+    props: { post, prev: posts[i + 1], next: posts[i - 1] },
   }))
 }
 
-const { post, previous, nextPost } = Astro.props as Props
-const publishedTime = post.publishedAt.toISOString()
+interface Props {
+  post: Post
+  prev?: Post
+  next?: Post
+}
+
+const { post, prev, next } = Astro.props
 ---
 
 <BaseLayout
   title={post.title}
   description={post.excerpt}
-  article={{ publishedTime }}
-  hideHeader
-  hideFooter
+  ogType="article"
+  publishedTime={isoDate(post.created)}
+  modifiedTime={isoDate(post.updated)}
 >
-  <article class="woodblock-frame post-article reveal">
-    <div class="woodblock-inner post-sheet">
-      <header class="post-header">
-        <div class="post-top">
-          <a href="/" class="post-back">
-            ← 归卷
+  <article class="post-article sheet">
+    <header class="post-header">
+      <h1 class="post-h1">{post.title}</h1>
+      <div class="post-meta-row">
+        <time datetime={post.date}>{fullDate(post.created)}</time>
+        <a href={post.source} target="_blank" rel="noopener noreferrer">
+          #{post.number} ↗
+        </a>
+      </div>
+    </header>
+
+    <div class="prose" set:html={post.html} />
+
+    {(prev || next) && (
+      <nav class="post-nav" aria-label="上下篇">
+        {prev && (
+          <a class="post-nav-link" href={prev.url}>
+            ← {prev.title}
           </a>
-          <a
-            href={post.source}
-            class="post-issue"
-            aria-label={`在 GitHub 上查看 issue #${post.number}`}
-            target="_blank"
-            rel="noopener"
-          >
-            卷 #{String(post.number).padStart(2, '0')} ↗
+        )}
+        {next && (
+          <a class="post-nav-link post-nav-next" href={next.url}>
+            {next.title} →
           </a>
-        </div>
-
-        <h1 class="post-h1">{post.title}</h1>
-        <time datetime={post.date} class="post-meta">
-          {fullDate(post.created)}
-        </time>
-      </header>
-
-      <div class="prose" set:html={post.html} />
-
-      {(previous || nextPost) && (
-        <nav class="post-nav" aria-label="文章导航">
-          {previous && (
-            <a href={previous.url} class="post-nav-link">
-              <span>← {previous.title}</span>
-            </a>
-          )}
-          {nextPost && (
-            <a href={nextPost.url} class="post-nav-link post-nav-next">
-              <span>{nextPost.title} →</span>
-            </a>
-          )}
-        </nav>
-      )}
-    </div>
+        )}
+      </nav>
+    )}
   </article>
 </BaseLayout>

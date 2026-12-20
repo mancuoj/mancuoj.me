@@ -9,7 +9,7 @@ const filters = [{ slug: '*', name: '全部' }, ...tags.map(({ slug, name }) => 
 ---
 
 <BaseLayout title="标签">
-  <section class="reveal">
+  <section class="sheet tags-sheet">
     <div class="tag-filter" id="tag-filter" role="group" aria-label="按标签筛选">
       {filters.map(({ slug, name }) => (
         <button
@@ -27,7 +27,7 @@ const filters = [{ slug: '*', name: '全部' }, ...tags.map(({ slug, name }) => 
     <ol class="post-list" id="tagged-posts">
       {posts.map((post, i) => (
         <li class="post-item" data-tags={post.tags.map((tag) => tag.slug).join(' ')}>
-          <PostRow post={post} index={i} />
+          <PostRow post={post} index={posts.length - 1 - i} />
         </li>
       ))}
     </ol>
@@ -35,33 +35,35 @@ const filters = [{ slug: '*', name: '全部' }, ...tags.map(({ slug, name }) => 
 </BaseLayout>
 
 <style>
+  .tags-sheet {
+    padding: clamp(1.25rem, 3.5vw, 2rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
   .tag-filter {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem;
-    margin-bottom: 2rem;
+    gap: 0.45rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 2px dotted var(--border);
   }
 
   .tag-btn {
-    padding-block: 0.25rem;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--border);
     font-family: var(--font-cjk);
-    font-size: 1rem;
-    letter-spacing: 0.08em;
-    color: var(--crimson-soft);
+    font-size: 0.875rem;
+    color: var(--muted);
     cursor: pointer;
-    transition:
-      color var(--ease),
-      text-shadow var(--ease);
   }
 
   .tag-btn:hover,
   .tag-btn[aria-pressed='true'] {
-    color: var(--crimson-bright);
-    text-shadow: 0 0 14px var(--crimson-glow);
-  }
-
-  .tag-btn[aria-pressed='true'] {
-    border-bottom: 1px solid var(--crimson);
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
   }
 </style>
 

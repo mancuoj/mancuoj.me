@@ -1,5 +1,6 @@
 ---
 import type { Post } from '../lib/posts'
+import { listDate } from '../lib/dates'
 
 interface Props {
   post: Post
@@ -9,36 +10,139 @@ interface Props {
 
 const { post, index = 0, showPinned = false } = Astro.props
 
-const ROMANS = [
-  'I',
-  'II',
-  'III',
-  'IV',
-  'V',
-  'VI',
-  'VII',
-  'VIII',
-  'IX',
-  'X',
-  'XI',
-  'XII',
-  'XIII',
-  'XIV',
-  'XV',
-  'XVI',
-  'XVII',
-  'XVIII',
-  'XIX',
-  'XX',
+type SpriteKind = 'snow' | 'tea' | 'gamepad' | 'term' | 'note' | 'crab' | 'trophy' | 'lambda'
+
+const spriteByNumber: Record<number, SpriteKind> = {
+  18: 'snow',
+  10: 'tea',
+  7: 'gamepad',
+  6: 'term',
+  5: 'note',
+  4: 'crab',
+  3: 'trophy',
+  2: 'lambda',
+}
+
+const fallbackOrder: SpriteKind[] = [
+  'snow',
+  'tea',
+  'gamepad',
+  'term',
+  'note',
+  'crab',
+  'trophy',
+  'lambda',
 ]
-const roman = ROMANS[index] ?? String(index + 1)
+const sprite: SpriteKind =
+  spriteByNumber[post.number] ?? fallbackOrder[post.number % fallbackOrder.length]
 ---
 
-<a href={post.url} class="post-row" title={post.date}>
-  <span class="post-title">
-    {post.title}
-    {showPinned && post.pinned && <span class="post-pin">✦</span>}
+<a href={post.url} class="post-row">
+  <svg
+    class="post-icon"
+    viewBox="0 0 12 12"
+    fill="none"
+    shape-rendering="crispEdges"
+    aria-hidden="true"
+  >
+    {sprite === 'snow' && (
+      <g fill="var(--blue)">
+        <rect x="5" y="1" width="2" height="10" />
+        <rect x="1" y="5" width="10" height="2" />
+        <rect x="2" y="2" width="2" height="2" />
+        <rect x="8" y="2" width="2" height="2" />
+        <rect x="2" y="8" width="2" height="2" />
+        <rect x="8" y="8" width="2" height="2" />
+        <rect x="5" y="5" width="2" height="2" fill="var(--accent)" />
+      </g>
+    )}
+    {sprite === 'tea' && (
+      <g>
+        <rect x="3" y="1" width="1" height="2" fill="var(--muted)" />
+        <rect x="6" y="1" width="1" height="2" fill="var(--muted)" />
+        <rect x="2" y="4" width="6" height="6" fill="var(--green)" />
+        <rect x="3" y="5" width="4" height="1" fill="var(--accent)" />
+        <rect x="8" y="5" width="2" height="1" fill="var(--green)" />
+        <rect x="9" y="6" width="1" height="2" fill="var(--green)" />
+        <rect x="8" y="8" width="2" height="1" fill="var(--green)" />
+        <rect x="1" y="10" width="8" height="1" fill="var(--border-strong)" />
+      </g>
+    )}
+    {sprite === 'gamepad' && (
+      <g>
+        <rect x="2" y="3" width="8" height="6" fill="var(--fg)" />
+        <rect x="1" y="4" width="10" height="4" fill="var(--fg)" />
+        <rect x="3" y="5" width="3" height="1" fill="var(--sheet-bg)" />
+        <rect x="4" y="4" width="1" height="3" fill="var(--sheet-bg)" />
+        <rect x="8" y="4" width="1" height="1" fill="var(--accent)" />
+        <rect x="7" y="6" width="1" height="1" fill="var(--green)" />
+      </g>
+    )}
+    {sprite === 'term' && (
+      <g>
+        <rect x="1" y="2" width="10" height="8" fill="var(--fg)" />
+        <rect x="2" y="3" width="8" height="6" fill="var(--sheet-bg)" />
+        <rect x="3" y="4" width="1" height="1" fill="var(--green)" />
+        <rect x="4" y="5" width="1" height="1" fill="var(--green)" />
+        <rect x="3" y="6" width="1" height="1" fill="var(--green)" />
+        <rect x="6" y="7" width="3" height="1" fill="var(--accent)" />
+      </g>
+    )}
+    {sprite === 'note' && (
+      <g fill="var(--blue)">
+        <rect x="5" y="1" width="5" height="2" />
+        <rect x="5" y="3" width="1" height="6" />
+        <rect x="9" y="3" width="1" height="5" />
+        <rect x="3" y="8" width="3" height="2" fill="var(--accent)" />
+        <rect x="7" y="7" width="3" height="2" fill="var(--accent)" />
+      </g>
+    )}
+    {sprite === 'crab' && (
+      <g fill="var(--accent)">
+        <rect x="1" y="2" width="2" height="2" />
+        <rect x="9" y="2" width="2" height="2" />
+        <rect x="2" y="4" width="8" height="4" />
+        <rect x="4" y="5" width="1" height="1" fill="var(--sheet-bg)" />
+        <rect x="7" y="5" width="1" height="1" fill="var(--sheet-bg)" />
+        <rect x="1" y="8" width="2" height="2" />
+        <rect x="4" y="8" width="1" height="2" />
+        <rect x="7" y="8" width="1" height="2" />
+        <rect x="9" y="8" width="2" height="2" />
+      </g>
+    )}
+    {sprite === 'trophy' && (
+      <g>
+        <rect x="3" y="2" width="6" height="4" fill="var(--accent)" />
+        <rect x="1" y="3" width="2" height="2" fill="var(--accent)" />
+        <rect x="9" y="3" width="2" height="2" fill="var(--accent)" />
+        <rect x="4" y="6" width="4" height="2" fill="var(--accent)" />
+        <rect x="5" y="8" width="2" height="1" fill="var(--muted)" />
+        <rect x="3" y="9" width="6" height="2" fill="var(--fg)" />
+      </g>
+    )}
+    {sprite === 'lambda' && (
+      <g fill="var(--blue)">
+        <rect x="3" y="1" width="2" height="2" />
+        <rect x="5" y="3" width="2" height="3" />
+        <rect x="4" y="6" width="2" height="2" fill="var(--accent)" />
+        <rect x="2" y="8" width="2" height="3" fill="var(--accent)" />
+        <rect x="7" y="6" width="2" height="3" />
+        <rect x="8" y="9" width="2" height="2" />
+      </g>
+    )}
+  </svg>
+
+  <span class="post-idx">{String(index + 1).padStart(2, '0')}</span>
+
+  <span class="post-title-wrap">
+    <span class="post-title">
+      {post.title}
+      {showPinned && post.pinned && <span class="post-pin">★</span>}
+    </span>
+    <span class="post-leader" aria-hidden="true"></span>
   </span>
-  <span class="post-leader" aria-hidden="true"></span>
-  <span class="post-roman">{roman}</span>
+
+  <time datetime={post.date} class="post-date">
+    {listDate(post.created)}
+  </time>
 </a>

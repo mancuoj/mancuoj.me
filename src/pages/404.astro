@@ -2,51 +2,49 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 ---
 
-<BaseLayout title="404" hideFooter>
-  <div class="not-found reveal">
-    <h1>CDIV</h1>
-    <p>此页散佚</p>
-    <a href="/">← 回到目录</a>
-  </div>
+<BaseLayout title="404">
+  <section class="sheet not-found">
+    <p class="code">404</p>
+    <p class="msg">这片像素草地上还没有内容。</p>
+    <a href="/" class="back">
+      ← 回到首页
+    </a>
+  </section>
 </BaseLayout>
 
 <style>
   .not-found {
-    margin-top: clamp(4rem, 14vh, 8rem);
+    padding: clamp(2.5rem, 6vw, 4rem) 1.5rem;
     text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
   }
 
-  h1 {
-    font-family: var(--font-display);
-    font-size: clamp(4.5rem, 18vw, 8.5rem);
-    font-weight: 700;
+  .code {
+    font-family: var(--font-pixel);
+    font-size: clamp(3rem, 8vw, 4.5rem);
     line-height: 1;
-    letter-spacing: 0.1em;
-    color: var(--crimson);
-    text-shadow: 0 0 32px var(--crimson-glow);
+    color: var(--accent);
   }
 
-  p {
-    margin-top: 1rem;
+  .msg {
+    color: var(--muted);
+  }
+
+  .back {
+    margin-top: 0.4rem;
+    padding: 0.35rem 0.9rem;
+    border: 2px solid var(--border-strong);
+    background: var(--surface-tint);
     font-family: var(--font-cjk);
-    font-size: 1.125rem;
-    letter-spacing: 0.16em;
-    color: var(--crimson-soft);
+    font-size: 0.875rem;
   }
 
-  a {
-    display: inline-block;
-    margin-top: 2rem;
-    font-family: var(--font-cjk);
-    font-size: 0.9375rem;
-    letter-spacing: 0.1em;
-    color: var(--crimson);
-    border-bottom: 1px solid var(--crimson-line);
-    padding-bottom: 0.2rem;
-  }
-
-  a:hover {
-    color: var(--crimson-bright);
-    border-color: var(--crimson-bright);
+  .back:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
   }
 </style>
