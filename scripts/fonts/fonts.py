@@ -101,13 +101,30 @@ def extract_visible_chars(markup: str) -> set[str]:
     return parser.chars
 
 
-def extract_body(markup: str) -> tuple[str, set[str]]:
+def extract_script_srcs(markup: str) -> set[str]:
+    """Extract local script src paths (e.g. /_astro/*.js) referenced by an HTML page."""
+    out: set[str] = set()
+    for tag in re.findall(r"<script\b[^>]+>", markup):
+        src = re.search(r'\bsrc=["\']?(/[^"\'\s>]+)', tag)
+        if src:
+            out.add(src.group(1))
+    return out
+
+
+def extract_body(markup: str, dist: Path | None = None) -> tuple[str, set[str]]:
     script_cjk = {
         ch
         for block in re.findall(r"<script\b(?![^>]*speculationrules).*?</script>", markup, re.S)
         for ch in block
         if is_cjk(ch)
     }
+    if dist is not None:
+        for src in extract_script_srcs(markup):
+            script_file = dist / src.lstrip("/")
+            if script_file.exists():
+                for ch in script_file.read_text(encoding="utf-8", errors="ignore"):
+                    if is_cjk(ch):
+                        script_cjk.add(ch)
     body = re.search(r"<body.*?</body>", markup, re.S)
     body_markup = body.group(0) if body else markup
     body_markup = re.sub(r"<(script|style)\b.*?</\1>", "", body_markup, flags=re.S)
@@ -294,7 +311,7 @@ def cmd_build(args: argparse.Namespace) -> None:
     for page in pages:
         route = canonical_route(args.dist, page)
         markup = page.read_text(encoding="utf-8")
-        body_markup, script_cjk = extract_body(markup)
+        body_markup, script_cjk = extract_body(markup, args.dist)
         visible = extract_visible_chars(body_markup) | script_cjk
         all_chars |= visible
 
@@ -478,7 +495,7 @@ def cmd_verify(args: argparse.Namespace) -> None:
                     print(f"✗ {page.relative_to(args.dist)}: {key} unicode-range 重叠 ({len(common)} cps)")
                     problems += 1
 
-        body_markup, script_cjk = extract_body(markup)
+        body_markup, script_cjk = extract_body(markup, args.dist)
         chars = extract_visible_chars(body_markup) | script_cjk
         cjk = {ord(ch) for ch in chars if is_cjk(ch)}
         latin = {ord(ch) for ch in chars if is_latin(ch)}
@@ -539,6 +556,7 @@ def cmd_selftest(_: argparse.Namespace) -> None:
     link_html = '<link href="/fonts/a.woff2" rel="preload" as="font"><link rel="prefetch" as="font" href="/fonts/b.woff2">'
     assert extract_link_hrefs(link_html, "preload") == {"/fonts/a.woff2"}
     assert extract_link_hrefs(link_html, "prefetch") == {"/fonts/b.woff2"}
+    assert extract_script_srcs('<script type="module" src="/_astro/app.js"></script>') == {"/_astro/app.js"}
     print("✓ fonts selftest")
 
 
