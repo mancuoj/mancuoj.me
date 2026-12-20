@@ -41,14 +41,20 @@ const {
   fullBleed = false,
 } = Astro.props
 
+const path = canonicalPath(Astro.url.pathname)
 const pageTitle = title ? `${title} — ${site.title}` : site.title
-const canonical = new URL(canonicalPath(Astro.url.pathname), site.homeUrl).toString()
+const canonical = new URL(path, site.homeUrl).toString()
 
 const manifest = fontManifest as FontManifest
-const faceIds = ogType === 'article' ? manifest.postFaces : manifest.coreFaces
-const activeFaces = faceIds
-  .map((id) => manifest.faces[id])
-  .filter((face): face is FontFaceMeta => Boolean(face))
+const isPost = ogType === 'article'
+const faceIds = isPost ? manifest.postFaces : manifest.coreFaces
+const prefetchIds = !isPost && path !== '/404' ? manifest.prefetchFaces : []
+
+const resolveFaces = (ids: string[]) =>
+  ids.map((id) => manifest.faces[id]).filter((face): face is FontFaceMeta => Boolean(face))
+
+const activeFaces = resolveFaces(faceIds)
+const prefetchFaces = resolveFaces(prefetchIds)
 
 const fontCss = activeFaces
   .map((f) =>
@@ -80,20 +86,12 @@ const fontCss = activeFaces
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" href="/favicon-128.png?v=2" />
     <link rel="apple-touch-icon" href="/favicon-128.png?v=2" />
-    <link
-      rel="preload"
-      href="/fonts/departure-mono.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/fusion-pixel-12.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    {activeFaces.map((f) => (
+      <link rel="preload" href={f.file} as="font" type="font/woff2" crossorigin />
+    ))}
+    {prefetchFaces.map((f) => (
+      <link rel="prefetch" href={f.file} as="font" type="font/woff2" crossorigin />
+    ))}
     {fontCss && <style is:inline set:html={fontCss} />}
     {site.showRss && (
       <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />

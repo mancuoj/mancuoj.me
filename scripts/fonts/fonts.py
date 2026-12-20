@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Unified font subsetting, per-page manifest generation, and coverage verification.
 
+Fonts:
+    - Departure Mono (v1.500): monospace pixel display, indices, dates, code
+    - Fusion Pixel 12 (v2026.11.10, zh_hans proportional): crisp 12px pixel CJK & prose
+
 Commands:
     python3 scripts/fonts/fonts.py build     # scan dist/, subset in parallel, emit public/fonts/*.woff2 + src/generated/fonts.json
     python3 scripts/fonts/fonts.py verify    # verify dist/ HTML preload, unicode-range, overlap, and per-page glyph coverage
@@ -17,6 +21,7 @@ import re
 import sys
 import unicodedata
 import urllib.request
+import zipfile
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from html.parser import HTMLParser
@@ -25,37 +30,38 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / ".cache" / "fonts"
 
-NEWSREADER_ROMAN_URL = (
-    "https://raw.githubusercontent.com/google/fonts/"
-    "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/newsreader/Newsreader%5Bopsz%2Cwght%5D.ttf"
+DEPARTURE_ZIP_URL = (
+    "https://github.com/rektdeckard/departure-mono/releases/download/v1.500/DepartureMono-1.500.zip"
 )
-NEWSREADER_ROMAN_SHA256 = "8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1"
-NEWSREADER_ROMAN_TTF = CACHE / "Newsreader[opsz,wght].ttf"
+DEPARTURE_ZIP_SHA256 = "bf3e48059aeef4617ec585bdea81dcc3491c576b3e7a472f52faf40e09ee5c3a"
+DEPARTURE_ZIP = CACHE / "DepartureMono-1.500.zip"
+DEPARTURE_MEMBER = "DepartureMono-1.500/DepartureMono-Regular.otf"
+DEPARTURE_OTF = CACHE / "DepartureMono-Regular.otf"
 
-NEWSREADER_ITALIC_URL = (
-    "https://raw.githubusercontent.com/google/fonts/"
-    "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/newsreader/Newsreader-Italic%5Bopsz%2Cwght%5D.ttf"
+FUSION_ZIP_URL = (
+    "https://github.com/TakWolf/fusion-pixel-font/releases/download/2026.11.10/"
+    "fusion-pixel-font-12px-proportional-ttf-v2026.11.10.zip"
 )
-NEWSREADER_ITALIC_SHA256 = "796668611f80b64d5adf182fde3b6f29ed83b4e7cbec7b96937e84ac01364792"
-NEWSREADER_ITALIC_TTF = CACHE / "Newsreader-Italic[opsz,wght].ttf"
+FUSION_ZIP_SHA256 = "aa6b4da3f80d95af45f41d74b37db0fa3a832d7f428adeb7234b4758d50bbae9"
+FUSION_ZIP = CACHE / "fusion-pixel-12px.zip"
+FUSION_MEMBER = "fusion-pixel-12px-proportional-zh_hans.ttf"
+FUSION_TTF = CACHE / "fusion-pixel-12px-proportional-zh_hans.ttf"
 
-NOTO_URL = (
-    "https://raw.githubusercontent.com/google/fonts/"
-    "2e61f4355afd22b801791b0df176065082423b87/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf"
+DEPARTURE_FAMILY = "Departure Mono"
+FUSION_FAMILY = "Fusion Pixel 12"
+FAMILIES = (DEPARTURE_FAMILY, FUSION_FAMILY)
+
+DEPARTURE_FEATURES = ["ccmp", "locl", "liga", "kern"]
+FUSION_FEATURES = ["ccmp", "locl", "liga", "kern"]
+
+CORE_SYMBOLS = "‘’“”–—…·©←→↗★"
+CJK_COMMON_PUNCT = "、。，！？：；「」『』（）《》“”‘’—…·←→↗★"
+FONT_GLOBS = (
+    "departure-mono-*.woff2",
+    "fusion-pixel-*.woff2",
+    "newsreader-*.woff2",
+    "noto-serif-sc-*.woff2",
 )
-NOTO_SHA256 = "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9"
-NOTO_TTF = CACHE / "NotoSerifSC[wght].ttf"
-
-NEWSREADER_FAMILY = "Newsreader"
-NOTO_FAMILY = "Noto Serif SC"
-FAMILIES = (NEWSREADER_FAMILY, NOTO_FAMILY)
-NEWSREADER_SIZE_ADJUST = "106%"
-NEWSREADER_FEATURES = ["ccmp", "locl", "liga", "kern", "mark", "mkmk", "tnum", "rvrn"]
-NOTO_FEATURES = ["ccmp", "locl", "liga", "kern", "mark", "mkmk", "chws", "halt", "tnum"]
-
-CORE_PUNCTUATION = "‘’“”–—…·©✳"
-CJK_COMMON_PUNCT = "、。，！？：；「」『』（）《》"
-FONT_GLOBS = ("newsreader-*.woff2", "noto-serif-sc-*.woff2")
 
 
 def is_cjk(ch: str) -> bool:
@@ -77,71 +83,22 @@ def canonical_route(dist: Path, page: Path) -> str:
     return rel or "/"
 
 
-def classify_styles(markup: str) -> dict[tuple[str, int], set[str]]:
-    """Classify non-mono body characters into (style, weight) buckets."""
+def extract_visible_chars(markup: str) -> set[str]:
+    """Extract all non-whitespace text characters from HTML markup."""
 
     class P(HTMLParser):
         def __init__(self) -> None:
             super().__init__(convert_charrefs=True)
-            # (tag, style, weight, in_prose, in_mono, in_article)
-            self.stack: list[tuple[str, str, int, bool, bool, bool]] = []
-            self.out: dict[tuple[str, int], set[str]] = {
-                ("normal", 400): set(),
-                ("italic", 400): set(),
-                ("normal", 600): set(),
-                ("normal", 700): set(),
-            }
-
-        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-            prev_s, prev_w, prev_prose, prev_mono, prev_article = (
-                self.stack[-1][1:] if self.stack else ("normal", 400, False, False, False)
-            )
-            classes = set(((dict(attrs).get("class")) or "").split())
-            in_prose = prev_prose or ("prose" in classes)
-            in_article = prev_article or (tag == "article")
-            in_mono = prev_mono or (tag in ("code", "pre", "kbd", "samp"))
-
-            style = prev_s
-            weight = prev_w
-            if tag in ("em", "i") and in_prose:
-                style = "italic"
-            if "font-bold" in classes or "font-black" in classes:
-                weight = 700
-            elif "font-semibold" in classes:
-                weight = 600
-            elif "font-normal" in classes:
-                weight = 400
-            elif in_prose and tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
-                weight = 700
-            elif in_article and tag == "h1":
-                weight = 700
-            elif in_prose and tag in ("strong", "b", "th") and prev_w != 700:
-                weight = 600
-
-            self.stack.append((tag, style, weight, in_prose, in_mono, in_article))
-
-        def handle_endtag(self, tag: str) -> None:
-            for i in range(len(self.stack) - 1, -1, -1):
-                if self.stack[i][0] == tag:
-                    del self.stack[i:]
-                    break
+            self.chars: set[str] = set()
 
         def handle_data(self, data: str) -> None:
-            if not self.stack:
-                style, weight, in_mono = "normal", 400, False
-            else:
-                _, style, weight, _, in_mono, _ = self.stack[-1]
-            if in_mono:
-                return
-            key = (style if weight == 400 else "normal", weight)
-            bucket = self.out[key]
             for ch in data:
                 if not ch.isspace():
-                    bucket.add(ch)
+                    self.chars.add(ch)
 
     parser = P()
     parser.feed(markup)
-    return parser.out
+    return parser.chars
 
 
 def extract_body(markup: str) -> tuple[str, set[str]]:
@@ -237,26 +194,40 @@ def face_blocks(css_text: str) -> list[dict]:
     return blocks
 
 
-def fetch(url: str, path: Path, sha256: str) -> Path:
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
+def extract_link_hrefs(markup: str, rel_value: str) -> set[str]:
+    """Extract hrefs from <link ...> font preload/prefetch tags regardless of attribute order."""
+    out: set[str] = set()
+    for tag in re.findall(r"<link\b[^>]+>", markup):
+        rel = re.search(r'\brel=["\']?([^"\'\s>]+)', tag)
+        as_attr = re.search(r'\bas=["\']?([^"\'\s>]+)', tag)
+        href = re.search(r'\bhref=["\']?([^"\'\s>]+)', tag)
+        if rel and rel.group(1) == rel_value and as_attr and as_attr.group(1) == "font" and href:
+            out.add(href.group(1))
+    return out
+
+
+def fetch_from_zip(url: str, zip_path: Path, sha256: str, member: str, target_path: Path) -> Path:
+    if not zip_path.exists():
+        zip_path.parent.mkdir(parents=True, exist_ok=True)
         print(f"downloading {url}")
-        urllib.request.urlretrieve(url, path)
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        urllib.request.urlretrieve(url, zip_path)
+    digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
     if digest != sha256:
         raise SystemExit(
-            f"error: {path.name} sha256 {digest} != pinned {sha256}; "
+            f"error: {zip_path.name} sha256 {digest} != pinned {sha256}; "
             "delete the cached file if the upstream pin was bumped"
         )
-    return path
+    if not target_path.exists():
+        with zipfile.ZipFile(zip_path) as zf:
+            target_path.write_bytes(zf.read(member))
+    return target_path
 
 
-def _subset_job(job: tuple[str, str, str, int, str, list[int], dict[str, int | float], list[str], str | None]):
+def _subset_job(job: tuple[str, str, str, int, str, list[int], list[str]]):
     from fontTools import subset
     from fontTools.ttLib import TTFont
-    from fontTools.varLib import instancer
 
-    face_id, family, style, weight, source_str, cps_list, axes, features, size_adjust = job
+    face_id, family, style, weight, source_str, cps_list, features = job
     font = TTFont(source_str, recalcTimestamp=False)
     options = subset.Options()
     options.layout_features = features
@@ -272,9 +243,6 @@ def _subset_job(job: tuple[str, str, str, int, str, list[int], dict[str, int | f
     subsetter.populate(unicodes=cps_list)
     subsetter.subset(font)
 
-    if "fvar" in font:
-        font = instancer.instantiateVariableFont(font, axes, inplace=False)
-
     font.flavor = "woff2"
     buf = io.BytesIO()
     font.save(buf)
@@ -288,7 +256,7 @@ def _subset_job(job: tuple[str, str, str, int, str, list[int], dict[str, int | f
         raise RuntimeError(
             f"{face_id} cmap mismatch: missing {sorted(wanted - got)[:8]} extra {sorted(got - wanted)[:8]}"
         )
-    return face_id, family, style, weight, cps_list, size_adjust, data
+    return face_id, family, style, weight, cps_list, data
 
 
 def rel_display(path: Path) -> str:
@@ -308,74 +276,78 @@ def cmd_build(args: argparse.Namespace) -> None:
     if not pages:
         sys.exit(f"error: no HTML in {args.dist}; run `pnpm build` first")
 
-    nr_roman_src = fetch(NEWSREADER_ROMAN_URL, NEWSREADER_ROMAN_TTF, NEWSREADER_ROMAN_SHA256)
-    nr_italic_src = fetch(NEWSREADER_ITALIC_URL, NEWSREADER_ITALIC_TTF, NEWSREADER_ITALIC_SHA256)
-    noto_src = fetch(NOTO_URL, NOTO_TTF, NOTO_SHA256)
+    departure_src = fetch_from_zip(
+        DEPARTURE_ZIP_URL, DEPARTURE_ZIP, DEPARTURE_ZIP_SHA256, DEPARTURE_MEMBER, DEPARTURE_OTF
+    )
+    fusion_src = fetch_from_zip(
+        FUSION_ZIP_URL, FUSION_ZIP, FUSION_ZIP_SHA256, FUSION_MEMBER, FUSION_TTF
+    )
 
-    nr_roman_cmap = set(TTFont(nr_roman_src, recalcTimestamp=False).getBestCmap())
-    nr_italic_cmap = set(TTFont(nr_italic_src, recalcTimestamp=False).getBestCmap())
-    noto_cmap = set(TTFont(noto_src, recalcTimestamp=False).getBestCmap())
+    departure_cmap = set(TTFont(departure_src, recalcTimestamp=False).getBestCmap())
+    fusion_cmap = set(TTFont(fusion_src, recalcTimestamp=False).getBestCmap())
 
-    page_buckets: dict[str, dict[tuple[str, int], set[str]]] = {}
-    post_prose_chars: dict[str, set[str]] = {}
-    non_post_400: set[str] = set()
-    post_chrome_400: set[str] = set()
-    all_400: set[str] = set()
-    all_italic_400: set[str] = set()
-    all_600: set[str] = set()
-    all_700: set[str] = set()
+    all_chars: set[str] = set()
+    non_post_chars: set[str] = set()
+    post_chrome_chars: set[str] = set()
+    post_prose_chars: set[str] = set()
 
     for page in pages:
         route = canonical_route(args.dist, page)
         markup = page.read_text(encoding="utf-8")
         body_markup, script_cjk = extract_body(markup)
-        buckets = classify_styles(body_markup)
-        buckets[("normal", 400)] |= script_cjk
-        page_buckets[route] = buckets
-
-        all_400 |= buckets[("normal", 400)]
-        all_italic_400 |= buckets[("italic", 400)]
-        all_600 |= buckets[("normal", 600)]
-        all_700 |= buckets[("normal", 700)]
+        visible = extract_visible_chars(body_markup) | script_cjk
+        all_chars |= visible
 
         if route.startswith("/post/"):
-            p_markup = prose_text(body_markup)
-            p_400 = classify_styles(f'<div class="prose">{p_markup}</div>')[("normal", 400)]
-            post_prose_chars[route] = p_400
-            post_chrome_400 |= buckets[("normal", 400)] - p_400
+            p_chars = extract_visible_chars(prose_text(body_markup))
+            post_prose_chars |= p_chars
+            post_chrome_chars |= visible - p_chars
         else:
-            non_post_400 |= buckets[("normal", 400)]
+            non_post_chars |= visible
 
-    latin_base = set(range(0x20, 0x7F)) | {ord(ch) for ch in CORE_PUNCTUATION}
-    nr_roman_400 = (
-        latin_base | {ord(ch) for ch in all_400 if not is_cjk(ch)}
-    ) & nr_roman_cmap
-    nr_italic_400 = {ord(ch) for ch in all_italic_400 if not is_cjk(ch)} & nr_italic_cmap
-    nr_roman_600 = {ord(ch) for ch in all_600 if not is_cjk(ch)} & nr_roman_cmap
-    nr_roman_700 = {ord(ch) for ch in all_700 if not is_cjk(ch)} & nr_roman_cmap
+    ascii_base = set(range(0x20, 0x7F))
+    departure_cps = (
+        ascii_base
+        | {ord(ch) for ch in CORE_SYMBOLS}
+        | {ord(ch) for ch in all_chars if not is_cjk(ch)}
+    ) & departure_cmap
 
-    def is_noto(cp: int) -> bool:
-        return cp in noto_cmap and cp not in nr_roman_400
+    fusion_core_cps = (
+        ascii_base
+        | {ord(ch) for ch in CJK_COMMON_PUNCT}
+        | {ord(ch) for ch in (non_post_chars | post_chrome_chars)}
+    ) & fusion_cmap
 
-    noto_core_400 = (
-        {ord(ch) for ch in (non_post_400 | post_chrome_400) if is_noto(ord(ch))}
-        | {ord(ch) for ch in CJK_COMMON_PUNCT if is_noto(ord(ch))}
-    )
-    noto_body_400 = {
-        ord(ch) for chars in post_prose_chars.values() for ch in chars if is_noto(ord(ch))
-    } - noto_core_400
-    noto_600 = {ord(ch) for ch in all_600 if cp_in(ch, noto_cmap, nr_roman_600)}
-    noto_700 = {ord(ch) for ch in all_700 if cp_in(ch, noto_cmap, nr_roman_700)}
+    fusion_body_cps = ({ord(ch) for ch in post_prose_chars} & fusion_cmap) - fusion_core_cps
 
     jobs = [
-        ("newsreader-400", NEWSREADER_FAMILY, "normal", 400, str(nr_roman_src), sorted(nr_roman_400), {"wght": 400, "opsz": 18}, NEWSREADER_FEATURES, NEWSREADER_SIZE_ADJUST),
-        ("newsreader-italic-400", NEWSREADER_FAMILY, "italic", 400, str(nr_italic_src), sorted(nr_italic_400), {"wght": 400, "opsz": 18}, NEWSREADER_FEATURES, NEWSREADER_SIZE_ADJUST),
-        ("newsreader-600", NEWSREADER_FAMILY, "normal", 600, str(nr_roman_src), sorted(nr_roman_600), {"wght": 600, "opsz": 18}, NEWSREADER_FEATURES, NEWSREADER_SIZE_ADJUST),
-        ("newsreader-700", NEWSREADER_FAMILY, "normal", 700, str(nr_roman_src), sorted(nr_roman_700), {"wght": 700, "opsz": 24}, NEWSREADER_FEATURES, NEWSREADER_SIZE_ADJUST),
-        ("noto-core-400", NOTO_FAMILY, "normal", 400, str(noto_src), sorted(noto_core_400), {"wght": 400}, NOTO_FEATURES, None),
-        ("noto-body-400", NOTO_FAMILY, "normal", 400, str(noto_src), sorted(noto_body_400), {"wght": 400}, NOTO_FEATURES, None),
-        ("noto-600", NOTO_FAMILY, "normal", 600, str(noto_src), sorted(noto_600), {"wght": 600}, NOTO_FEATURES, None),
-        ("noto-700", NOTO_FAMILY, "normal", 700, str(noto_src), sorted(noto_700), {"wght": 700}, NOTO_FEATURES, None),
+        (
+            "departure-mono-400",
+            DEPARTURE_FAMILY,
+            "normal",
+            400,
+            str(departure_src),
+            sorted(departure_cps),
+            DEPARTURE_FEATURES,
+        ),
+        (
+            "fusion-pixel-core-400",
+            FUSION_FAMILY,
+            "normal",
+            400,
+            str(fusion_src),
+            sorted(fusion_core_cps),
+            FUSION_FEATURES,
+        ),
+        (
+            "fusion-pixel-body-400",
+            FUSION_FAMILY,
+            "normal",
+            400,
+            str(fusion_src),
+            sorted(fusion_body_cps),
+            FUSION_FEATURES,
+        ),
     ]
     jobs = [j for j in jobs if j[5]]
 
@@ -387,31 +359,27 @@ def cmd_build(args: argparse.Namespace) -> None:
     faces_meta: dict[str, dict] = {}
     written_files: set[str] = set()
     face_cps: dict[str, set[int]] = {}
-    for face_id, family, style, weight, cps_list, size_adjust, data in results:
+    for face_id, family, style, weight, cps_list, data in results:
         digest = hashlib.sha256(data).hexdigest()[:8]
-        stem = face_id.replace("noto-", "noto-serif-sc-") if face_id.startswith("noto-") else face_id
-        filename = f"{stem}-{digest}.woff2"
+        filename = f"{face_id}-{digest}.woff2"
         (args.out / filename).write_bytes(data)
         written_files.add(filename)
         cps_set = set(cps_list)
         face_cps[face_id] = cps_set
-        meta: dict = {
+        faces_meta[face_id] = {
             "family": family,
             "style": style,
             "weight": weight,
             "file": f"/fonts/{filename}",
             "unicodeRange": unicode_range(cps_set),
         }
-        if size_adjust:
-            meta["sizeAdjust"] = size_adjust
-        faces_meta[face_id] = meta
 
     for pattern in FONT_GLOBS:
         for old in args.out.glob(pattern):
             if old.name not in written_files:
                 old.unlink()
 
-    core_faces = [fid for fid in ("newsreader-400", "noto-core-400") if fid in faces_meta]
+    core_faces = [fid for fid in ("departure-mono-400", "fusion-pixel-core-400") if fid in faces_meta]
     post_faces = list(faces_meta.keys())
     prefetch_faces = [fid for fid in post_faces if fid not in core_faces]
 
@@ -431,18 +399,11 @@ def cmd_build(args: argparse.Namespace) -> None:
         sz = (args.out / fname).stat().st_size
         print(f"  {fname}: {sz:,} B, {len(face_cps[face_id])} cps")
 
-    covered_all = nr_roman_400 | nr_italic_400 | nr_roman_600 | nr_roman_700 | noto_cmap
-    fallback = sorted(
-        {ord(ch) for ch in (all_400 | all_italic_400 | all_600 | all_700) if ord(ch) > 0x7F} - covered_all
-    )
+    covered_all = departure_cps | fusion_cmap
+    fallback = sorted({ord(ch) for ch in all_chars if ord(ch) > 0x7F} - covered_all)
     if fallback:
         blocks = Counter(unicodedata.name(chr(cp), f"U+{cp:04X}") for cp in fallback)
         print(f"system fallback (no glyph upstream): {dict(blocks)}")
-
-
-def cp_in(ch: str, noto_cmap: set[int], nr_set: set[int]) -> bool:
-    cp = ord(ch)
-    return cp in noto_cmap and cp not in nr_set
 
 
 def cmd_verify(args: argparse.Namespace) -> None:
@@ -476,12 +437,8 @@ def cmd_verify(args: argparse.Namespace) -> None:
             problems += 1
             continue
 
-        preloads = set(
-            re.findall(r'<link\b[^>]*rel=["\']?preload["\']?[^>]*as=["\']?font["\']?[^>]*href=["\']?([^"\'\s>]+)', markup)
-        )
-        prefetches = set(
-            re.findall(r'<link\b[^>]*rel=["\']?prefetch["\']?[^>]*as=["\']?font["\']?[^>]*href=["\']?([^"\'\s>]+)', markup)
-        )
+        preloads = extract_link_hrefs(markup, "preload")
+        prefetches = extract_link_hrefs(markup, "prefetch")
         face_files = {b["file"] for b in page_blocks}
         for pl in sorted(preloads):
             if not (args.dist / pl.lstrip("/")).exists():
@@ -521,29 +478,32 @@ def cmd_verify(args: argparse.Namespace) -> None:
                     print(f"✗ {page.relative_to(args.dist)}: {key} unicode-range 重叠 ({len(common)} cps)")
                     problems += 1
 
-        body_markup, _ = extract_body(markup)
-        buckets = classify_styles(body_markup)
+        body_markup, script_cjk = extract_body(markup)
+        chars = extract_visible_chars(body_markup) | script_cjk
+        cjk = {ord(ch) for ch in chars if is_cjk(ch)}
+        latin = {ord(ch) for ch in chars if is_latin(ch)}
         summary = []
-        for style, w in (("normal", 400), ("italic", 400), ("normal", 600), ("normal", 700)):
-            chars = buckets[(style, w)]
-            cjk = {ord(ch) for ch in chars if is_cjk(ch)}
-            latin = {ord(ch) for ch in chars if is_latin(ch)}
-            if cjk:
-                miss = sorted(cjk - by_key.get((NOTO_FAMILY, "normal", w), set()))
-                if miss:
-                    sample = "".join(chr(c) for c in miss[:12])
-                    print(f"✗ {page.relative_to(args.dist)} [w{w} CJK]: 缺 {len(miss)} 字（{sample}）")
-                    problems += 1
-                else:
-                    summary.append(f"w{w}-cjk:{len(cjk)}")
-            if latin:
-                miss = sorted(latin - by_key.get((NEWSREADER_FAMILY, style, w), set()))
-                if miss:
-                    sample = "".join(chr(c) for c in miss[:12])
-                    print(f"✗ {page.relative_to(args.dist)} [{style}-w{w} Latin]: 缺 {len(miss)} 字符（{sample}）")
-                    problems += 1
-                else:
-                    summary.append(f"{style[0]}{w}-lat:{len(latin)}")
+        if cjk:
+            miss = sorted(cjk - by_key.get((FUSION_FAMILY, "normal", 400), set()))
+            if miss:
+                sample = "".join(chr(c) for c in miss[:12])
+                print(f"✗ {page.relative_to(args.dist)} [Fusion Pixel CJK]: 缺 {len(miss)} 字（{sample}）")
+                problems += 1
+            else:
+                summary.append(f"cjk:{len(cjk)}")
+        if latin:
+            miss_dm = sorted(latin - by_key.get((DEPARTURE_FAMILY, "normal", 400), set()))
+            miss_fp = sorted(latin - by_key.get((FUSION_FAMILY, "normal", 400), set()))
+            if miss_dm:
+                sample = "".join(chr(c) for c in miss_dm[:12])
+                print(f"✗ {page.relative_to(args.dist)} [Departure Mono]: 缺 {len(miss_dm)} 字符（{sample}）")
+                problems += 1
+            elif miss_fp:
+                sample = "".join(chr(c) for c in miss_fp[:12])
+                print(f"✗ {page.relative_to(args.dist)} [Fusion Pixel Latin]: 缺 {len(miss_fp)} 字符（{sample}）")
+                problems += 1
+            else:
+                summary.append(f"lat:{len(latin)}")
         print(f"✓ {page.relative_to(args.dist)}: {' '.join(summary) or '0 chars'}")
 
     if problems:
@@ -556,25 +516,29 @@ def cmd_selftest(_: argparse.Namespace) -> None:
     assert parse_ranges("U+4E00-4E03,U+3000") == {0x4E00, 0x4E01, 0x4E02, 0x4E03, 0x3000}
     assert is_cjk("十") and is_cjk("，") and not is_cjk("A") and not is_cjk("1")
     assert is_latin("A") and is_latin("1") and is_latin("é") and not is_latin("十") and not is_latin(" ")
+
     sample = (
-        '<article><h1 class="post-h1">标题Title</h1>'
-        '<div class="prose"><p>正文Hello<em>斜体Em</em><strong>加粗Bold</strong><code>代码</code></p>'
-        "<h2>小节<strong>粗</strong></h2></div></article>"
-        '<section><h2>2026</h2></section>'
+        '<body><article><h1>标题Title</h1><div class="prose"><p>正文Hello</p></div></article>'
+        '<script>const s = "仍在造轮子"</script></body>'
     )
-    w = classify_styles(sample)
-    assert {"标", "题", "小", "节", "粗", "T", "i", "t", "l", "e"} <= w[("normal", 700)]
-    assert {"加", "粗", "B", "o", "l", "d"} == w[("normal", 600)]
-    assert {"斜", "体", "E", "m"} == w[("italic", 400)]
-    assert {"正", "文", "H", "e", "l", "o", "2", "0", "6"} <= w[("normal", 400)]
-    assert "代" not in set().union(*w.values())
+    body_markup, script_cjk = extract_body(sample)
+    chars = extract_visible_chars(body_markup) | script_cjk
+    assert {"标", "题", "正", "文", "仍", "在", "造", "轮", "子", "H", "e", "l", "o"} <= chars
 
     minified = (
-        '@font-face{font-family:"Newsreader";font-style:italic;font-display:swap;font-weight:400;'
-        'src:url(/fonts/newsreader-italic-400-12345678.woff2) format("woff2");unicode-range:U+0020-007E;size-adjust:106%;}'
+        '@font-face{font-family:"Departure Mono";font-style:normal;font-display:swap;font-weight:400;'
+        'src:url("/fonts/departure-mono-400-12345678.woff2") format("woff2");unicode-range:U+0020-007E;}'
+        '@font-face{font-family:"Fusion Pixel 12";font-style:normal;font-display:swap;font-weight:400;'
+        'src:url("/fonts/fusion-pixel-core-400-abcdef01.woff2") format("woff2");unicode-range:U+4E00-4E02;}'
     )
     parsed = face_blocks(minified)
-    assert len(parsed) == 1 and parsed[0]["style"] == "italic" and ord("A") in parsed[0]["range"]
+    assert len(parsed) == 2
+    assert parsed[0]["family"] == DEPARTURE_FAMILY and ord("A") in parsed[0]["range"]
+    assert parsed[1]["family"] == FUSION_FAMILY and 0x4E01 in parsed[1]["range"]
+
+    link_html = '<link href="/fonts/a.woff2" rel="preload" as="font"><link rel="prefetch" as="font" href="/fonts/b.woff2">'
+    assert extract_link_hrefs(link_html, "preload") == {"/fonts/a.woff2"}
+    assert extract_link_hrefs(link_html, "prefetch") == {"/fonts/b.woff2"}
     print("✓ fonts selftest")
 
 

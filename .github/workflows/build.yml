@@ -58,7 +58,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .cache/fonts
-          key: fonts-${{ hashFiles('scripts/fonts/subset-fonts.py', 'scripts/fonts/requirements.txt') }}
+          key: fonts-${{ hashFiles('scripts/fonts/fonts.py', 'scripts/fonts/requirements.txt') }}
           restore-keys: fonts-
 
       - name: Install Python tools
