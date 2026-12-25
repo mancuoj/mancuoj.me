@@ -53,6 +53,7 @@ body {
   font-family: var(--font-cjk);
   font-size: 1rem;
   line-height: 1.65;
+  text-autospace: normal;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
