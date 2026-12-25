@@ -234,9 +234,9 @@ const socialIcons: Record<string, string> = {
     position: relative;
     margin-top: 0.55rem;
     padding: 0.25rem 0.6rem;
-    background: var(--sheet-bg);
+    background: light-dark(#fcf9f3, #171923);
     border: 2px solid var(--border-strong);
-    box-shadow: 2px 2px 0 var(--pixel-shadow);
+    filter: drop-shadow(2px 2px 0 var(--pixel-shadow));
     font-family: var(--font-cjk);
     font-size: 0.78125rem;
     color: var(--fg);
@@ -247,13 +247,14 @@ const socialIcons: Record<string, string> = {
   .speech-bubble::after {
     content: '';
     position: absolute;
-    right: -6px;
+    right: -5px;
     top: 50%;
-    width: 6px;
-    height: 6px;
-    background: var(--border-strong);
-    transform: translateY(-50%);
-    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    width: 8px;
+    height: 8px;
+    background: light-dark(#fcf9f3, #171923);
+    border-top: 2px solid var(--border-strong);
+    border-right: 2px solid var(--border-strong);
+    transform: translateY(-50%) rotate(45deg);
   }
 
   .buddy-btn {
