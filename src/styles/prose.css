@@ -200,7 +200,7 @@
   }
 
   & li + li {
-    margin-top: 0.42em;
+    margin-top: 0.3em;
   }
 
   & li::marker {
