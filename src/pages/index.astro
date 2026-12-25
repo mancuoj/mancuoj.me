@@ -203,12 +203,7 @@ const socialIcons: Record<string, string> = {
     padding: clamp(1.65rem, 4.2vw, 2.35rem) clamp(1.25rem, 4vw, 2.35rem);
     display: flex;
     flex-direction: column;
-    gap: 1.6rem;
-  }
-
-  .writing {
-    padding-top: 1.15rem;
-    border-top: 1px solid var(--border);
+    gap: 1.75rem;
   }
 
   /* Peeking Roof Companion */
@@ -227,7 +222,6 @@ const socialIcons: Record<string, string> = {
     position: absolute;
     right: 1.4rem;
     top: 0;
-    max-width: calc(100% - 2.4rem);
     transform: translateY(-76%);
     display: flex;
     align-items: flex-start;
@@ -247,9 +241,6 @@ const socialIcons: Record<string, string> = {
     font-size: 0.78125rem;
     color: var(--fg);
     white-space: nowrap;
-    max-width: calc(100% - 5.2rem);
-    overflow: hidden;
-    text-overflow: ellipsis;
     transform-origin: right center;
   }
 
@@ -479,12 +470,10 @@ const socialIcons: Record<string, string> = {
 
     .roof-buddy {
       right: 0.9rem;
-      max-width: calc(100% - 1.6rem);
     }
 
     .speech-bubble {
       margin-top: 0.25rem;
-      max-width: calc(100% - 4.4rem);
     }
 
     bot-avatar.buddy-avatar {

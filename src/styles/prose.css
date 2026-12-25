@@ -132,7 +132,7 @@
 /* Markdown */
 .post-article .prose {
   & p {
-    margin-block: 0.85em;
+    margin: 0.85em 0;
   }
 
   & :is(p, li) {
@@ -140,7 +140,7 @@
   }
 
   & :is(h1, h2, h3, h4, h5, h6) {
-    margin-block: 1.75em 0.55em;
+    margin: 1.75em 0 0.55em;
     font-family: var(--font-cjk);
     font-weight: 400;
     line-height: 1.4;
@@ -183,7 +183,7 @@
   }
 
   & :is(ul, ol) {
-    margin-block: 0.85em;
+    margin: 0.85em 0;
     padding-inline-start: 1.35em;
   }
 
@@ -196,7 +196,7 @@
   }
 
   & li {
-    margin-block: 0.2em;
+    margin: 0.2em 0;
   }
 
   & li::marker {
@@ -204,7 +204,7 @@
   }
 
   & blockquote {
-    margin-block: 1.1em;
+    margin: 1.1em 0;
     padding: 0.55rem 0.9rem;
     border-inline-start: 3px solid var(--accent);
     background: var(--surface-tint);
