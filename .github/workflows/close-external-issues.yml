@@ -1,0 +1,28 @@
+name: Close external issues
+
+on:
+  issues:
+    types:
+      - opened
+      - reopened
+
+permissions:
+  issues: write
+
+jobs:
+  close:
+    name: Close non-owner issue
+    runs-on: ubuntu-24.04
+    if: github.event.issue.user.id != github.event.repository.owner.id
+    steps:
+      - name: Comment, close, and lock external issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          EVENT_ACTION: ${{ github.event.action }}
+        run: |
+          if [ "$EVENT_ACTION" = "opened" ]; then
+            gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "本仓库的 Issues 仅用于个人博客文章发布，非仓主提交的 Issue 会自动关闭。如有问题欢迎通过首页邮箱或社交链接联系。"
+          fi
+          gh issue close "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --reason "not planned"
+          gh api -X PUT "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/lock"

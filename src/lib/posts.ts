@@ -10,7 +10,6 @@ import { isoDate, localDate } from './dates'
 export interface Post {
   number: number
   title: string
-  raw: string
   html: string
   excerpt: string
   publishedAt: Date
@@ -41,6 +40,15 @@ function stripFrontmatter(md: string): string {
   return match ? normalized.slice(match[0].length) : normalized
 }
 
+function formatTimezoneOffset(hours: number): string {
+  const totalMinutes = Math.round(hours * 60)
+  const sign = totalMinutes >= 0 ? '+' : '-'
+  const abs = Math.abs(totalMinutes)
+  const hh = String(Math.floor(abs / 60)).padStart(2, '0')
+  const mm = String(abs % 60).padStart(2, '0')
+  return `${sign}${hh}:${mm}`
+}
+
 export function loadBackupIssues(backupDir = resolve('backup')): {
   issues: Issue[]
   pinned: Set<number>
@@ -55,15 +63,24 @@ export function loadBackupIssues(backupDir = resolve('backup')): {
   const byNumber = new Map<number, string>()
   for (const file of mdFiles) {
     const m = file.match(/^0*(\d+)-/)
-    if (m) byNumber.set(Number(m[1]), join(postsDir, file))
+    if (!m) continue
+    const num = Number(m[1])
+    if (byNumber.has(num)) {
+      throw new Error(`Duplicate backup markdown file for issue #${num}: ${file}`)
+    }
+    byNumber.set(num, join(postsDir, file))
   }
 
+  const offset = formatTimezoneOffset(site.timezone)
+  const owner = site.repo.split('/')[0] ?? site.author
   const pinned = new Set<number>()
   const issues: Issue[] = index.map((entry) => {
     const mdPath = byNumber.get(entry.number)
-    const body = mdPath ? stripFrontmatter(readFileSync(mdPath, 'utf8')).trimEnd() : ''
+    if (!mdPath) {
+      throw new Error(`Missing backup markdown file for issue #${entry.number} in ${postsDir}`)
+    }
+    const body = stripFrontmatter(readFileSync(mdPath, 'utf8')).trimEnd()
     if (entry.pinned) pinned.add(entry.number)
-    const offset = `${site.timezone >= 0 ? '+' : '-'}${String(Math.abs(site.timezone)).padStart(2, '0')}:00`
     const labels =
       entry.labels ??
       (entry.tags ?? []).map((name) => ({
@@ -78,6 +95,7 @@ export function loadBackupIssues(backupDir = resolve('backup')): {
       updated_at: entry.updated_at ?? `${entry.updated}T00:00:00${offset}`,
       html_url: entry.source,
       labels,
+      user: { login: owner },
     }
   })
 
@@ -86,9 +104,21 @@ export function loadBackupIssues(backupDir = resolve('backup')): {
 
 let postsPromise: Promise<Post[]> | undefined
 
+/** Returns all posts strictly sorted newest-first by creation time (used for RSS, sitemap, and prev/next navigation). */
 export function getPosts(): Promise<Post[]> {
-  postsPromise ??= loadPosts()
+  postsPromise ??= loadPosts().catch((err) => {
+    postsPromise = undefined
+    throw err
+  })
   return postsPromise
+}
+
+/** Returns posts with pinned items hoisted first while preserving chronological order within each group. */
+export function sortPinnedFirst(posts: readonly Post[]): Post[] {
+  return [...posts].sort(
+    (a, b) =>
+      Number(b.pinned) - Number(a.pinned) || b.publishedAt.getTime() - a.publishedAt.getTime(),
+  )
 }
 
 export async function issuesToPosts(issues: Issue[], pinned: Set<number>): Promise<Post[]> {
@@ -100,9 +130,8 @@ export async function issuesToPosts(issues: Issue[], pinned: Set<number>): Promi
       return {
         number: issue.number,
         title: issue.title,
-        raw,
         html: await renderMarkdown(raw),
-        excerpt: plainExcerpt(raw),
+        excerpt: plainExcerpt(raw) || issue.title,
         publishedAt: new Date(issue.created_at),
         created,
         updated: localDate(issue.updated_at, site.timezone),
@@ -116,14 +145,13 @@ export async function issuesToPosts(issues: Issue[], pinned: Set<number>): Promi
     }),
   )
 
-  posts.sort(
-    (a, b) => Number(b.pinned) - Number(a.pinned) || b.created.getTime() - a.created.getTime(),
-  )
+  posts.sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime() || b.number - a.number)
   return posts
 }
 
 async function loadPosts(): Promise<Post[]> {
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN
+  const owner = site.repo.split('/')[0] ?? site.author
   let issues: Issue[]
   let pinned: Set<number>
 
@@ -132,7 +160,7 @@ async function loadPosts(): Promise<Post[]> {
   } else {
     try {
       ;[issues, pinned] = await Promise.all([
-        fetchIssues(site.repo, token),
+        fetchIssues(site.repo, token, owner),
         fetchPinned(site.repo, token),
       ])
     } catch (err) {

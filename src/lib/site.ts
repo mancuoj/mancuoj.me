@@ -27,8 +27,8 @@ export interface SiteConfig {
 }
 
 function validateConfig(input: unknown): SiteConfig {
-  const cfg = input as SiteConfig
-  if (!cfg || typeof cfg !== 'object') throw new Error('Invalid config.json')
+  if (!input || typeof input !== 'object') throw new Error('Invalid config.json')
+  const cfg = input as Record<string, unknown>
   for (const key of [
     'title',
     'subtitle',
@@ -43,21 +43,40 @@ function validateConfig(input: unknown): SiteConfig {
   if (typeof cfg.homeUrl !== 'string' || !/^https?:\/\/.+/.test(cfg.homeUrl)) {
     throw new Error('config.homeUrl must be an http(s) URL')
   }
-  if (typeof cfg.timezone !== 'number' || !Number.isFinite(cfg.timezone)) {
-    throw new Error('config.timezone must be a finite number')
+  if (
+    typeof cfg.timezone !== 'number' ||
+    !Number.isFinite(cfg.timezone) ||
+    cfg.timezone < -12 ||
+    cfg.timezone > 14
+  ) {
+    throw new Error('config.timezone must be a valid UTC offset (-12 to +14)')
+  }
+  if (typeof cfg.showRss !== 'boolean' || typeof cfg.sitemap !== 'boolean') {
+    throw new Error('config.showRss and config.sitemap must be booleans')
   }
   if (
-    (cfg.excludeLabels !== undefined && !Array.isArray(cfg.excludeLabels)) ||
-    !Array.isArray(cfg.social)
+    cfg.excludeLabels !== undefined &&
+    (!Array.isArray(cfg.excludeLabels) || cfg.excludeLabels.some((x) => typeof x !== 'string'))
   ) {
-    throw new Error('config.excludeLabels (if set) and config.social must be arrays')
+    throw new Error('config.excludeLabels must be an array of strings')
+  }
+  if (cfg.pinLabel !== undefined && cfg.pinLabel !== null && typeof cfg.pinLabel !== 'string') {
+    throw new Error('config.pinLabel must be a string or null')
+  }
+  if (!Array.isArray(cfg.social)) {
+    throw new Error('config.social must be an array')
   }
   for (const item of cfg.social) {
-    if (!ICON_NAMES.includes(item.icon)) {
-      throw new Error(`Invalid social icon: ${String(item.icon)}`)
+    if (!item || typeof item !== 'object') throw new Error('Invalid social entry')
+    const link = item as Record<string, unknown>
+    if (typeof link.label !== 'string' || typeof link.url !== 'string') {
+      throw new Error('Social link label and url must be strings')
+    }
+    if (!ICON_NAMES.includes(link.icon as IconName)) {
+      throw new Error(`Invalid social icon: ${String(link.icon)}`)
     }
   }
-  return cfg
+  return cfg as unknown as SiteConfig
 }
 
 export const site = validateConfig(raw)

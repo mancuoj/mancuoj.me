@@ -3,10 +3,14 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import PostRow from '../components/PostRow.astro'
-import { getPosts } from '../lib/posts'
+import { getPosts, sortPinnedFirst } from '../lib/posts'
 import { site } from '../lib/site'
 
-const posts = await getPosts()
+const chronologicalPosts = await getPosts()
+const indexByNumber = new Map(
+  chronologicalPosts.map((post, i) => [post.number, chronologicalPosts.length - 1 - i]),
+)
+const posts = sortPinnedFirst(chronologicalPosts)
 const avatarPosterSrc = `data:image/webp;base64,${readFileSync(resolve('src/assets/bot-avatar-flat.webp')).toString('base64')}`
 
 const socialIcons: Record<string, string> = {
@@ -25,19 +29,21 @@ const socialIcons: Record<string, string> = {
     <div class="sheet home-sheet">
       <!-- Peeking pixel companion perched on the roof of the sheet -->
       <div class="roof-buddy">
-        <span class="speech-bubble" id="buddy-speech" aria-live="polite">
+        <span class="speech-bubble" id="buddy-speech" aria-live="polite" aria-atomic="true">
           仍在造轮子
         </span>
         <button
           type="button"
           class="buddy-btn"
           id="buddy-btn"
+          aria-controls="buddy-speech"
           aria-label="戳一下头像"
           title="戳一下头像"
         >
           <bot-avatar
             class="buddy-avatar"
-            pack="/avatar-pack.json?v=2"
+            pack="/avatar-pack.json?v=3"
+            fallback={avatarPosterSrc}
             track="page"
             aria-hidden="true"
             style={`--avatar-poster: url("${avatarPosterSrc}")`}
@@ -172,9 +178,9 @@ const socialIcons: Record<string, string> = {
       {posts.length > 0 && (
         <section class="writing" aria-label="文章">
           <ol class="post-list">
-            {posts.map((post, i) => (
+            {posts.map((post) => (
               <li>
-                <PostRow post={post} index={posts.length - 1 - i} showPinned />
+                <PostRow post={post} index={indexByNumber.get(post.number) ?? 0} showPinned />
               </li>
             ))}
           </ol>
@@ -197,10 +203,15 @@ const socialIcons: Record<string, string> = {
     padding: clamp(1.65rem, 4.2vw, 2.35rem) clamp(1.25rem, 4vw, 2.35rem);
     display: flex;
     flex-direction: column;
-    gap: 1.75rem;
+    gap: 1.6rem;
   }
 
-  /* Peeking Roof Companion — arrives right after sheet lands (cause -> effect) */
+  .writing {
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Peeking Roof Companion */
   @keyframes buddy-peek {
     from {
       opacity: 0;
@@ -216,12 +227,13 @@ const socialIcons: Record<string, string> = {
     position: absolute;
     right: 1.4rem;
     top: 0;
+    max-width: calc(100% - 2.4rem);
     transform: translateY(-76%);
     display: flex;
     align-items: flex-start;
     gap: 0.55rem;
     z-index: 4;
-    animation: buddy-peek 280ms var(--ease-out-back) 65ms both;
+    animation: buddy-peek 240ms var(--ease-out-back) both;
   }
 
   .speech-bubble {
@@ -235,6 +247,9 @@ const socialIcons: Record<string, string> = {
     font-size: 0.78125rem;
     color: var(--fg);
     white-space: nowrap;
+    max-width: calc(100% - 5.2rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
     transform-origin: right center;
   }
 
@@ -251,6 +266,7 @@ const socialIcons: Record<string, string> = {
   }
 
   .buddy-btn {
+    flex: none;
     cursor: pointer;
     padding: 0;
     transition: transform 150ms var(--ease-out);
@@ -261,7 +277,7 @@ const socialIcons: Record<string, string> = {
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .buddy-btn:hover {
+    .buddy-btn:hover:not(:active) {
       transform: translateY(-3px);
     }
   }
@@ -331,14 +347,18 @@ const socialIcons: Record<string, string> = {
     transform: scale(0.96);
   }
 
+  .icon-link:focus-visible {
+    color: var(--accent-text);
+  }
+
   .icon-link svg {
-    width: 13px;
-    height: 13px;
+    width: 14px;
+    height: 14px;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .icon-link:hover {
-      color: var(--accent);
+      color: var(--accent-text);
     }
   }
 
@@ -363,8 +383,8 @@ const socialIcons: Record<string, string> = {
   }
 
   .org-sprite {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     flex: none;
     transition: transform 180ms var(--ease-out);
   }
@@ -397,6 +417,15 @@ const socialIcons: Record<string, string> = {
     color: var(--muted);
   }
 
+  .org-item:focus-visible {
+    border-color: var(--accent-text);
+  }
+
+  .org-item:focus-visible .org-name,
+  .org-item:focus-visible .org-arrow {
+    color: var(--accent-text);
+  }
+
   /* Tactile asymmetric press: fast snap down into pixel shadow */
   .org-item:active {
     transform: translate(1px, 1px);
@@ -405,7 +434,7 @@ const socialIcons: Record<string, string> = {
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .org-item:hover {
+    .org-item:hover:not(:active) {
       border-color: var(--accent);
       box-shadow: 3px 3px 0 var(--pixel-shadow);
       transform: translate(-2px, -2px);
@@ -413,7 +442,7 @@ const socialIcons: Record<string, string> = {
 
     .org-item:hover .org-name,
     .org-item:hover .org-arrow {
-      color: var(--accent);
+      color: var(--accent-text);
     }
 
     .org-item:hover .org-arrow {
@@ -421,7 +450,7 @@ const socialIcons: Record<string, string> = {
     }
 
     .org-item:hover .org-sprite--wheel {
-      animation: wheel-spin 2.4s steps(8, end) infinite;
+      animation: wheel-spin 560ms steps(8, end) 1;
     }
 
     .org-item:hover .org-sprite--books {
@@ -450,40 +479,59 @@ const socialIcons: Record<string, string> = {
 
     .roof-buddy {
       right: 0.9rem;
+      max-width: calc(100% - 1.6rem);
     }
 
     .speech-bubble {
       margin-top: 0.25rem;
+      max-width: calc(100% - 4.4rem);
     }
 
     bot-avatar.buddy-avatar {
       width: 3.75rem;
     }
   }
+
+  @media (max-width: 27rem) {
+    .links {
+      display: grid;
+      grid-template-columns: repeat(3, max-content);
+      gap: 0.25rem 1rem;
+    }
+
+    .icon-link {
+      min-height: 2rem;
+    }
+  }
 </style>
 
 <script>
   import '@bot-avatar/core'
+  import type { AvatarAction, BotAvatarElement } from '@bot-avatar/core'
 
-  const avatar = document.querySelector<HTMLElement & { play: (action: string) => void }>(
-    'bot-avatar.buddy-avatar',
-  )
+  const avatar = document.querySelector<BotAvatarElement>('bot-avatar.buddy-avatar')
   const buddyBtn = document.getElementById('buddy-btn')
   const speech = document.getElementById('buddy-speech')
 
-  const actions = ['nod', 'shake', 'happy', 'angry'] as const
+  const actions: readonly AvatarAction[] = ['nod', 'shake', 'happy', 'angry']
   const lines = ['仍在造轮子', 'CS 废物自学中', '今天写点啥呢', 'Long Live GitHub', '摸鱼中...']
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   let idx = 0
   let bubbleAnim: Animation | undefined
 
   if (avatar && buddyBtn) {
+    const syncAvatarMotion = () => {
+      avatar.pose = reduceMotion.matches ? '12 -9' : null
+    }
+    syncAvatarMotion()
+    reduceMotion.addEventListener('change', syncAvatarMotion)
+
     avatar.addEventListener('load', () => avatar.classList.add('is-ready'), { once: true })
 
     buddyBtn.addEventListener('click', (e) => {
       e.stopPropagation()
       const act = actions[Math.floor(Math.random() * actions.length)]
-      void avatar.play(act)
+      void avatar.play(act).catch(() => {})
       idx = (idx + 1) % lines.length
       if (speech) {
         speech.textContent = lines[idx]

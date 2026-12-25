@@ -22,9 +22,19 @@ function walkHtml(dir) {
   return out.sort()
 }
 
+function sameSet(a, b) {
+  if (a.size !== b.size) return false
+  for (const item of a) {
+    if (!b.has(item)) return false
+  }
+  return true
+}
+
 if (!existsSync(dist)) fail('dist/ missing')
 
-for (const req of ['index.html', '404.html', 'robots.txt', 'rss.xml', 'sitemap.xml']) {
+const requiredOutputs = ['index.html', '404.html', 'robots.txt', 'rss.xml']
+if (config.sitemap) requiredOutputs.push('sitemap.xml')
+for (const req of requiredOutputs) {
   if (!existsSync(join(dist, req))) fail(`missing required output: ${req}`)
 }
 
@@ -42,9 +52,19 @@ if (existsSync(fontsDir)) {
   }
 }
 
+const builtPostPaths = new Set(
+  existsSync(join(dist, 'post'))
+    ? readdirSync(join(dist, 'post'))
+        .filter((f) => f.endsWith('.html'))
+        .map((f) => `/post/${f.replace(/\.html$/, '')}`)
+    : [],
+)
+
 // 2. Check HTML invariants on every built page
 const htmlFiles = walkHtml(dist)
-if (htmlFiles.length < 4) fail(`expected at least 4 HTML files, got ${htmlFiles.length}`)
+if (htmlFiles.length < 2) fail(`expected at least 2 HTML files, got ${htmlFiles.length}`)
+
+const homePostPaths = new Set()
 
 for (const file of htmlFiles) {
   const rel = file.slice(dist.length + 1)
@@ -56,7 +76,7 @@ for (const file of htmlFiles) {
   if (/localStorage\.getItem\(['"]theme['"]\)/i.test(html)) {
     fail(`${rel}: inline localStorage theme script must not exist`)
   }
-  if (/data-theme/i.test(html)) {
+  if (/<[^>]+data-theme\b|\[data-theme\b/i.test(html)) {
     fail(`${rel}: data-theme attribute/selector must not exist`)
   }
   if (!/color-scheme:\s*light dark/i.test(html)) {
@@ -72,16 +92,47 @@ for (const file of htmlFiles) {
     fail(`${rel}: external render-blocking stylesheet detected`)
   }
 
+  if (rel === '404.html') {
+    if (!/<meta\b[^>]*name=["']?robots["']?[^>]*content=["']?noindex["']?/i.test(html)) {
+      fail('404.html: missing <meta name="robots" content="noindex">')
+    }
+    if (/<link\b[^>]*rel=["']?canonical["']?/i.test(html)) {
+      fail('404.html: must not emit canonical link')
+    }
+  } else {
+    const expectedPath =
+      rel === 'index.html' ? '/' : `/${rel.replace(/\.html$/, '').replace(/\/index$/, '')}`
+    const expectedCanonical = new URL(expectedPath, config.homeUrl).toString()
+    const canonicalMatch = html.match(
+      /<link\b[^>]*rel=["']?canonical["']?[^>]*href=["']?([^"'\s>]+)/i,
+    )
+    if (!canonicalMatch || canonicalMatch[1] !== expectedCanonical) {
+      fail(`${rel}: canonical "${canonicalMatch?.[1] ?? 'missing'}" != "${expectedCanonical}"`)
+    }
+  }
+
   for (const m of html.matchAll(/<link[^>]+rel=["']?preload["']?[^>]+href=["']?([^"'\s>]+)/gi)) {
-    const asset = m[1]
-    if (asset.startsWith('/') && !existsSync(join(dist, asset.slice(1)))) {
+    const asset = m[1].split('#')[0].split('?')[0]
+    if (
+      asset.startsWith('/') &&
+      !asset.startsWith('//') &&
+      !existsSync(join(dist, asset.slice(1)))
+    ) {
       fail(`${rel}: preload points to missing file ${asset}`)
     }
   }
 
-  for (const m of html.matchAll(/(?:href|src)=["'](\/[^"'#\s>]+)["']/gi)) {
+  for (const m of html.matchAll(/(?:href|src)=["'](\/(?!\/)[^"'\s>]+)["']/gi)) {
     const ref = m[1].split('#')[0].split('?')[0]
-    if (ref === '/' || ref.startsWith('/post/')) continue
+    if (!ref || ref === '/') continue
+    if (ref.startsWith('/post/')) {
+      const normalized = ref.endsWith('/') ? ref.slice(0, -1) : ref
+      if (!builtPostPaths.has(normalized)) {
+        fail(`${rel}: post link target not found in dist/: ${ref}`)
+      }
+      if (rel === 'index.html') homePostPaths.add(normalized)
+      continue
+    }
     const target = join(dist, ref.slice(1))
     if (!existsSync(target) && !existsSync(`${target}.html`)) {
       fail(`${rel}: local asset reference not found in dist/: ${ref}`)
@@ -89,33 +140,45 @@ for (const file of htmlFiles) {
   }
 }
 
-// 3. Check sitemap.xml & robots.txt
-const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8')
-const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
-if (!locs.includes(new URL('/', config.homeUrl).toString())) fail('sitemap.xml missing home URL')
-if (locs.some((u) => u.endsWith('/404'))) fail('sitemap.xml must not include /404')
-for (const loc of locs) {
-  const pathname = new URL(loc).pathname
-  if (pathname === '/') continue
-  const target = join(dist, `${pathname.slice(1)}.html`)
-  if (!existsSync(target)) fail(`sitemap.xml URL missing in dist/: ${pathname}`)
+if (!sameSet(homePostPaths, builtPostPaths)) {
+  fail(
+    `index.html post links (${homePostPaths.size}) != built dist/post files (${builtPostPaths.size})`,
+  )
 }
 
+// 3. Check sitemap.xml & robots.txt
+let locs = []
 const robots = readFileSync(join(dist, 'robots.txt'), 'utf8')
 const expectedSitemap = `Sitemap: ${new URL('/sitemap.xml', config.homeUrl).toString()}`
-if (!robots.includes(expectedSitemap)) {
-  fail(`robots.txt must contain "${expectedSitemap}"`)
+if (config.sitemap) {
+  const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8')
+  locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+  if (!locs.includes(new URL('/', config.homeUrl).toString())) fail('sitemap.xml missing home URL')
+  if (locs.some((u) => u.endsWith('/404'))) fail('sitemap.xml must not include /404')
+  const sitemapPostPaths = new Set()
+  for (const loc of locs) {
+    const pathname = new URL(loc).pathname
+    if (pathname === '/') continue
+    const target = join(dist, `${pathname.slice(1)}.html`)
+    if (!existsSync(target)) fail(`sitemap.xml URL missing in dist/: ${pathname}`)
+    if (pathname.startsWith('/post/')) sitemapPostPaths.add(pathname)
+  }
+  if (!sameSet(sitemapPostPaths, builtPostPaths)) {
+    fail(
+      `sitemap.xml post URLs (${sitemapPostPaths.size}) != built dist/post files (${builtPostPaths.size})`,
+    )
+  }
+  if (!robots.includes(expectedSitemap)) {
+    fail(`robots.txt must contain "${expectedSitemap}"`)
+  }
+} else if (robots.includes('Sitemap:')) {
+  fail('robots.txt must not advertise Sitemap when config.sitemap is false')
 }
 
 // 4. Check rss.xml
 const rss = readFileSync(join(dist, 'rss.xml'), 'utf8')
 const items = [...rss.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1])
-const postCount = existsSync(join(dist, 'post'))
-  ? readdirSync(join(dist, 'post')).filter((f) => f.endsWith('.html')).length
-  : 0
-if (items.length !== postCount) {
-  fail(`rss.xml item count (${items.length}) != built post count (${postCount})`)
-}
+const rssPostPaths = new Set()
 for (const item of items) {
   const link = item.match(/<link>([^<]+)<\/link>/)?.[1] ?? ''
   const desc = item.match(/<description>([\s\S]*?)<\/description>/)?.[1]?.trim() ?? ''
@@ -123,6 +186,12 @@ for (const item of items) {
   if (!link.startsWith(config.homeUrl)) fail(`rss.xml invalid link: ${link}`)
   if (!desc) fail(`rss.xml empty description for ${link}`)
   if (Number.isNaN(Date.parse(pubDate))) fail(`rss.xml invalid pubDate "${pubDate}" for ${link}`)
+  const pathname = new URL(link).pathname
+  if (rssPostPaths.has(pathname)) fail(`rss.xml duplicate link: ${link}`)
+  rssPostPaths.add(pathname)
+}
+if (!sameSet(rssPostPaths, builtPostPaths)) {
+  fail(`rss.xml post URLs (${rssPostPaths.size}) != built dist/post files (${builtPostPaths.size})`)
 }
 
 // 5. Run font selftest + verify
@@ -141,13 +210,13 @@ function hasCmd(cmd) {
   }
 }
 
-let hasPyFontTools = false
+let hasPyFontToolsAndBrotli = false
 try {
-  execSync('python3 -c "import fontTools"', { stdio: 'ignore' })
-  hasPyFontTools = true
+  execSync('python3 -c "import fontTools, brotli"', { stdio: 'ignore' })
+  hasPyFontToolsAndBrotli = true
 } catch {}
 
-if (hasPyFontTools) {
+if (hasPyFontToolsAndBrotli) {
   run('python3', ['scripts/fonts/fonts.py', 'verify'])
 } else if (hasCmd('uv')) {
   run('uv', [

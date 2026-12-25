@@ -8,7 +8,14 @@ export interface Issue {
   updated_at: string
   html_url: string
   labels: Array<{ name: string; color: string }>
+  user?: { login: string } | null
   pull_request?: unknown
+}
+
+export function isPublishableIssue(issue: Issue, allowedAuthor: string): boolean {
+  if (issue.pull_request) return false
+  const login = issue.user?.login
+  return typeof login === 'string' && login.toLowerCase() === allowedAuthor.toLowerCase()
 }
 
 function headers(token?: string): HeadersInit {
@@ -38,16 +45,25 @@ async function fetchWithRetry(url: string, init: RequestInit, retries = 2): Prom
   throw lastError
 }
 
-export async function fetchIssues(repo: string, token?: string): Promise<Issue[]> {
+export async function fetchIssues(
+  repo: string,
+  token?: string,
+  allowedAuthor = repo.split('/')[0] ?? '',
+): Promise<Issue[]> {
   const issues: Issue[] = []
+  const creator = allowedAuthor ? `&creator=${encodeURIComponent(allowedAuthor)}` : ''
   for (let page = 1; ; page += 1) {
-    const url = `${API}/repos/${repo}/issues?state=open&sort=created&direction=desc&per_page=100&page=${page}`
+    const url = `${API}/repos/${repo}/issues?state=open&sort=created&direction=desc&per_page=100&page=${page}${creator}`
     const res = await fetchWithRetry(url, { headers: headers(token) })
     if (!res.ok) {
       throw new Error(`GitHub issues ${res.status}: ${await res.text()}`)
     }
     const batch = (await res.json()) as Issue[]
-    issues.push(...batch.filter((issue) => !issue.pull_request))
+    issues.push(
+      ...batch.filter((issue) =>
+        allowedAuthor ? isPublishableIssue(issue, allowedAuthor) : !issue.pull_request,
+      ),
+    )
     if (batch.length < 100) break
   }
   return issues

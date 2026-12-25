@@ -2,129 +2,174 @@
 /**
  * Calm ambient pixel diorama canvas.
  * Intentionally restrained so content remains the quiet hero:
- * - Light mode: 3 slow drifting pixel clouds, 2 distant flapping birds, rolling grass meadow, 5 gentle edge motes.
- * - Dark mode: crisp pixel crescent moon, ~15 soft upper-sky stars, rare shooting star, twilight hills & 7 low fireflies.
- * - Subtle hover-only interaction on nearby motes; zero click hijacking.
+ * - Light mode: 3 slow drifting pixel clouds, 2 distant flapping birds, rolling grass meadow, 7 gentle meadow motes.
+ * - Dark mode: crisp pixel crescent moon, ~16 soft upper-sky stars, rare shooting star, twilight hills & 7 low fireflies.
+ * - Fixed 30 FPS time-based simulation (consistent across 60Hz/120Hz displays) with offscreen static layer.
+ * - Subtle hover-only interaction on nearby motes (desktop/pen); zero click hijacking.
  */
 ---
 
-<canvas id="pixel-playground" aria-hidden="true"></canvas>
+<div class="playground-backdrop" aria-hidden="true">
+  <canvas id="pixel-playground"></canvas>
+</div>
 
 <style>
-  #pixel-playground {
+  .playground-backdrop {
     position: fixed;
     inset: 0;
-    width: 100%;
-    height: 100%;
     z-index: 0;
+    overflow: hidden;
     pointer-events: none;
+  }
+
+  #pixel-playground {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: block;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
   }
 </style>
 
 <script>
-  const canvas = document.getElementById('pixel-playground') as HTMLCanvasElement | null
-  if (canvas) {
+  const CELL = 6
+  const STEP_MS = 1000 / 30
+  const MOON_PIXELS: ReadonlyArray<readonly [number, number]> = [
+    [2, 0],
+    [3, 0],
+    [4, 0],
+    [1, 1],
+    [2, 1],
+    [0, 2],
+    [1, 2],
+    [0, 3],
+    [1, 3],
+    [1, 4],
+    [2, 4],
+    [2, 5],
+    [3, 5],
+    [4, 5],
+  ]
+
+  const palettes = {
+    light: {
+      hillBack: '#e3dac9',
+      hillMid: '#d3c8b2',
+      grass: '#458e67',
+      grassLight: '#60ad82',
+      flower: ['#d94f2b', '#de9c35'],
+      cloud: '#fbf8f2',
+      cloudShade: '#e8e2d5',
+      bird: '#a39a8c',
+      mote: ['#d94f2b', '#5ea87e'],
+    },
+    dark: {
+      hillBack: '#1a1e2c',
+      hillMid: '#22273a',
+      grass: '#368761',
+      grassLight: '#56c28c',
+      flower: ['#ff7a52', '#e8c166'],
+      mote: ['#56c28c', '#e8c166'],
+      moon: '#f2d384',
+      star: '#aeb8d6',
+    },
+  } as const
+
+  interface Cloud {
+    x: number
+    y: number
+    w: number
+    speed: number
+  }
+  interface Bird {
+    x: number
+    y: number
+    speed: number
+    phase: number
+  }
+  interface Star {
+    x: number
+    y: number
+    phase: number
+  }
+  interface ShootingStar {
+    x: number
+    y: number
+    vx: number
+    vy: number
+    age: number
+    maxAge: number
+  }
+  interface Mote {
+    x: number
+    y: number
+    vx: number
+    vy: number
+    phase: number
+    tone: number
+  }
+
+  function mountPlayground(canvas: HTMLCanvasElement): () => void {
     const ctx = canvas.getContext('2d', { alpha: true })
+    if (!ctx) return () => {}
+
+    const staticCanvas = document.createElement('canvas')
+    const staticCtx = staticCanvas.getContext('2d', { alpha: true })
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const darkMq = window.matchMedia('(prefers-color-scheme: dark)')
+    const controller = new AbortController()
+    const { signal } = controller
 
-    const CELL = 6
     let cols = 0
     let rows = 0
     let groundHeight = new Uint8Array(0)
+    let backHeight = new Uint8Array(0)
+    let grassTuftCols: number[] = []
     let flowerCols: { x: number; c: number }[] = []
-
-    interface Cloud {
-      x: number
-      y: number
-      w: number
-      speed: number
-    }
-    interface Bird {
-      x: number
-      y: number
-      speed: number
-      phase: number
-    }
-    interface Star {
-      x: number
-      y: number
-      phase: number
-    }
-    interface ShootingStar {
-      x: number
-      y: number
-      vx: number
-      vy: number
-      life: number
-      maxLife: number
-    }
-    interface Mote {
-      x: number
-      y: number
-      vx: number
-      vy: number
-      phase: number
-      tone: number
-    }
 
     let clouds: Cloud[] = []
     let birds: Bird[] = []
     let stars: Star[] = []
     let motes: Mote[] = []
     let shootingStar: ShootingStar | null = null
-    let nextShootFrame = 280
+    let elapsed = 0
+    let nextShootAt = 4.6
     let pointerX = -999
     let pointerY = -999
-
-    const palettes = {
-      light: {
-        hillBack: '#e3dac9',
-        hillMid: '#d3c8b2',
-        grass: '#458e67',
-        grassLight: '#60ad82',
-        flower: ['#d94f2b', '#de9c35'],
-        cloud: '#fbf8f2',
-        cloudShade: '#e8e2d5',
-        bird: '#a39a8c',
-        mote: ['#d94f2b', '#5ea87e'],
-      },
-      dark: {
-        hillBack: '#1a1e2c',
-        hillMid: '#22273a',
-        grass: '#368761',
-        grassLight: '#56c28c',
-        flower: ['#ff7a52', '#e8c166'],
-        mote: ['#56c28c', '#e8c166'],
-        moon: '#f2d384',
-        star: '#aeb8d6',
-      },
-    }
+    let rafId = 0
+    let lastFrame = 0
+    let accMs = 0
 
     function seedWorld() {
       groundHeight = new Uint8Array(cols)
+      backHeight = new Uint8Array(cols)
+      grassTuftCols = []
       flowerCols = []
       for (let x = 0; x < cols; x++) {
         const wave =
           Math.sin(x * 0.04) * 2.8 + Math.cos(x * 0.095 + 1.4) * 1.4 + Math.sin(x * 0.016) * 2
-        groundHeight[x] = Math.max(4, Math.min(11, Math.round(6.5 + wave)))
+        const h = Math.max(4, Math.min(11, Math.round(6.5 + wave)))
+        groundHeight[x] = h
+        backHeight[x] = Math.max(h + 2, Math.round(h + 2.2 + Math.sin(x * 0.028 + 2.1) * 2.2))
+        if ((x * 13) % 7 === 0) {
+          grassTuftCols.push(x)
+        }
         if (x > 4 && x < cols - 4 && (x * 41 + 17) % 31 === 0) {
           flowerCols.push({ x, c: x % 2 })
         }
       }
 
-      // 3 calm clouds spaced cleanly across the upper sky
+      // 3 calm clouds spaced cleanly across the upper sky (speeds in logical pixels / sec)
       clouds = [
-        { x: cols * 0.08, y: 7, w: 12, speed: 0.012 },
-        { x: cols * 0.44, y: 12, w: 9, speed: 0.009 },
-        { x: cols * 0.78, y: 8, w: 14, speed: 0.014 },
+        { x: cols * 0.08, y: 7, w: 12, speed: 0.72 },
+        { x: cols * 0.44, y: 12, w: 9, speed: 0.54 },
+        { x: cols * 0.78, y: 8, w: 14, speed: 0.84 },
       ]
 
       birds = [
-        { x: cols * 0.14, y: 13, speed: 0.04, phase: 0 },
-        { x: cols * 0.14 - 4, y: 15, speed: 0.04, phase: 1.5 },
+        { x: cols * 0.14, y: 13, speed: 2.4, phase: 0 },
+        { x: cols * 0.14 - 4, y: 15, speed: 2.4, phase: 1.5 },
       ]
 
       // ~16 restrained stars strictly in upper 48% of the sky
@@ -139,7 +184,7 @@
         })
       }
 
-      // Only 7 gentle motes hovering low above the meadow (never crowding text)
+      // 7 gentle motes hovering low above the meadow (never crowding text)
       motes = []
       for (let i = 0; i < 7; i++) {
         motes.push({
@@ -153,206 +198,246 @@
       }
     }
 
-    function resize() {
+    function renderStaticLayer() {
+      if (!staticCtx) return
+      const isDark = darkMq.matches
+      const pal = isDark ? palettes.dark : palettes.light
+      staticCtx.clearRect(0, 0, cols, rows)
+
+      if (isDark) {
+        const mx = Math.min(18, Math.floor(cols * 0.075))
+        const my = 7
+        staticCtx.fillStyle = palettes.dark.moon
+        for (const [dx, dy] of MOON_PIXELS) {
+          staticCtx.fillRect(mx + dx, my + dy, 1, 1)
+        }
+      }
+
+      for (let x = 0; x < cols; x++) {
+        const h = groundHeight[x]
+        const bh = backHeight[x]
+        staticCtx.fillStyle = pal.hillBack
+        staticCtx.fillRect(x, rows - bh, 1, bh)
+
+        staticCtx.fillStyle = pal.hillMid
+        staticCtx.fillRect(x, rows - h, 1, h)
+
+        staticCtx.fillStyle = x % 3 === 0 ? pal.grassLight : pal.grass
+        staticCtx.fillRect(x, rows - h, 1, 1)
+      }
+    }
+
+    function resize(): boolean {
       const nextCols = Math.max(40, Math.ceil(window.innerWidth / CELL))
       const nextRows = Math.max(40, Math.ceil(window.innerHeight / CELL))
       if (cols > 0 && nextCols === cols && Math.abs(nextRows - rows) <= 12) {
-        return
+        return false
       }
       cols = nextCols
       rows = nextRows
-      canvas!.width = cols * CELL
-      canvas!.height = rows * CELL
+      canvas.width = cols
+      canvas.height = rows
+      canvas.style.width = `${cols * CELL}px`
+      canvas.style.height = `${rows * CELL}px`
+      staticCanvas.width = cols
+      staticCanvas.height = rows
       seedWorld()
+      renderStaticLayer()
+      return true
     }
 
     function drawPixelCloud(x: number, y: number, w: number, fill: string, shade: string) {
       if (!ctx) return
       const ix = Math.round(x)
       const iy = Math.round(y)
-      ctx.fillStyle = shade
-      ctx.fillRect((ix + 1) * CELL, (iy + 2) * CELL, (w - 1) * CELL, CELL)
       ctx.fillStyle = fill
-      ctx.fillRect((ix + 2) * CELL, iy * CELL, Math.max(3, w - 4) * CELL, CELL)
-      ctx.fillRect((ix + 1) * CELL, (iy + 1) * CELL, (w - 2) * CELL, CELL)
-      ctx.fillRect(ix * CELL, (iy + 2) * CELL, w * CELL, CELL)
+      ctx.fillRect(ix + 2, iy, Math.max(3, w - 4), 1)
+      ctx.fillRect(ix + 1, iy + 1, w - 2, 1)
+      ctx.fillRect(ix, iy + 2, w, 1)
+      ctx.fillStyle = shade
+      ctx.fillRect(ix + 1, iy + 3, w - 2, 1)
     }
 
-    let frame = 0
-    function render(animate: boolean) {
-      if (!ctx) return
-      frame++
-      const isDark = darkMq.matches
-      const pal = isDark ? palettes.dark : palettes.light
+    function update(dt: number) {
+      elapsed += dt
+      const step60 = dt * 60
 
-      ctx.clearRect(0, 0, canvas!.width, canvas!.height)
-
-      // 1. Calm upper sky
-      if (isDark) {
-        const darkPal = palettes.dark
-        const mx = Math.min(18, Math.floor(cols * 0.075))
-        const my = 7
-        ctx.fillStyle = darkPal.moon
-        const moonPixels = [
-          [2, 0],
-          [3, 0],
-          [4, 0],
-          [1, 1],
-          [2, 1],
-          [0, 2],
-          [1, 2],
-          [0, 3],
-          [1, 3],
-          [1, 4],
-          [2, 4],
-          [2, 5],
-          [3, 5],
-          [4, 5],
-        ]
-        for (const [dx, dy] of moonPixels) {
-          ctx.fillRect((mx + dx) * CELL, (my + dy) * CELL, CELL, CELL)
-        }
-
-        ctx.fillStyle = darkPal.star
-        for (const s of stars) {
-          ctx.globalAlpha = animate
-            ? 0.22 + 0.48 * Math.abs(Math.sin(frame * 0.015 + s.phase))
-            : 0.45
-          ctx.fillRect(s.x * CELL, s.y * CELL, CELL, CELL)
-        }
-        ctx.globalAlpha = 1
-
-        if (animate && !shootingStar && frame >= nextShootFrame) {
+      if (darkMq.matches) {
+        if (!shootingStar && elapsed >= nextShootAt) {
           shootingStar = {
             x: cols * (0.62 + Math.random() * 0.28),
             y: 4 + Math.random() * 10,
-            vx: -0.7,
-            vy: 0.28,
-            life: 0,
-            maxLife: 28,
+            vx: -42,
+            vy: 16.8,
+            age: 0,
+            maxAge: 0.48,
           }
-          nextShootFrame = frame + 520 + Math.floor(Math.random() * 420)
+          nextShootAt = elapsed + 8.5 + Math.random() * 7
         }
         if (shootingStar) {
-          const t = 1 - shootingStar.life / shootingStar.maxLife
-          ctx.fillStyle = darkPal.moon
+          shootingStar.x += shootingStar.vx * dt
+          shootingStar.y += shootingStar.vy * dt
+          shootingStar.age += dt
+          if (shootingStar.age >= shootingStar.maxAge) shootingStar = null
+        }
+      } else {
+        for (const c of clouds) {
+          c.x += c.speed * dt
+          if (c.x > cols + 4) c.x = -c.w - 4
+        }
+
+        for (const b of birds) {
+          b.x += b.speed * dt
+          if (b.x > cols + 8) {
+            b.x = -8
+            b.y = 9 + Math.floor(Math.random() * 10)
+          }
+        }
+      }
+
+      const minY = Math.max(8, rows - 26)
+      const damping = Math.pow(0.98, step60)
+      for (const sp of motes) {
+        if (pointerX >= 0) {
+          const dx = sp.x - pointerX
+          const dy = sp.y - pointerY
+          const d2 = dx * dx + dy * dy
+          if (d2 < 200 && d2 > 0.5) {
+            const dist = Math.sqrt(d2)
+            const push = (1 - dist / 14.2) * 0.075 * step60
+            sp.vx += (dx / dist) * push
+            sp.vy += (dy / dist) * push
+          }
+        }
+        sp.vx *= damping
+        sp.vy = sp.vy * damping - 0.0008 * step60
+        sp.x += (sp.vx + Math.sin(elapsed * 1.32 + sp.phase) * 0.03) * step60
+        sp.y += sp.vy * step60
+        if (sp.y < minY || sp.y > rows + 4) {
+          sp.y = rows - 8
+          sp.vy = -0.018 - Math.random() * 0.025
+        }
+        if (sp.x < 0) sp.x = cols - 1
+        if (sp.x >= cols) sp.x = 0
+      }
+    }
+
+    function draw(animate: boolean) {
+      if (!ctx) return
+      const isDark = darkMq.matches
+      const pal = isDark ? palettes.dark : palettes.light
+
+      ctx.clearRect(0, 0, cols, rows)
+      ctx.drawImage(staticCanvas, 0, 0)
+
+      // 1. Dynamic upper sky
+      if (isDark) {
+        ctx.fillStyle = palettes.dark.star
+        for (const s of stars) {
+          ctx.globalAlpha = animate
+            ? 0.22 + 0.48 * Math.abs(Math.sin(elapsed * 0.9 + s.phase))
+            : 0.45
+          ctx.fillRect(s.x, s.y, 1, 1)
+        }
+        ctx.globalAlpha = 1
+
+        if (animate && shootingStar) {
+          const t = 1 - shootingStar.age / shootingStar.maxAge
+          ctx.fillStyle = palettes.dark.moon
           for (let k = 0; k < 4; k++) {
             ctx.globalAlpha = Math.max(0, t * (1 - k * 0.25))
             ctx.fillRect(
-              Math.round(shootingStar.x - shootingStar.vx * k * 1.4) * CELL,
-              Math.round(shootingStar.y - shootingStar.vy * k * 1.4) * CELL,
-              CELL,
-              CELL,
+              Math.round(shootingStar.x - shootingStar.vx * 0.023 * k),
+              Math.round(shootingStar.y - shootingStar.vy * 0.023 * k),
+              1,
+              1,
             )
           }
           ctx.globalAlpha = 1
-          shootingStar.x += shootingStar.vx
-          shootingStar.y += shootingStar.vy
-          shootingStar.life++
-          if (shootingStar.life >= shootingStar.maxLife) shootingStar = null
         }
       } else {
         const lightPal = palettes.light
         for (const c of clouds) {
-          if (animate) {
-            c.x += c.speed
-            if (c.x > cols + 4) c.x = -c.w - 4
-          }
           drawPixelCloud(c.x, c.y, c.w, lightPal.cloud, lightPal.cloudShade)
         }
 
         ctx.fillStyle = lightPal.bird
         for (const b of birds) {
-          if (animate) {
-            b.x += b.speed
-            if (b.x > cols + 8) {
-              b.x = -8
-              b.y = 9 + Math.floor(Math.random() * 10)
-            }
-          }
           const bx = Math.round(b.x)
           const by = Math.round(b.y)
-          const wingUp = animate && Math.sin(frame * 0.12 + b.phase) > 0
-          ctx.fillRect(bx * CELL, by * CELL, CELL, CELL)
-          ctx.fillRect((bx - 1) * CELL, (by + (wingUp ? -1 : 0)) * CELL, CELL, CELL)
-          ctx.fillRect((bx + 1) * CELL, (by + (wingUp ? -1 : 0)) * CELL, CELL, CELL)
+          const wingUp = animate && Math.sin(elapsed * 7.2 + b.phase) > 0
+          ctx.fillRect(bx, by, 1, 1)
+          ctx.fillRect(bx - 1, by + (wingUp ? -1 : 0), 1, 1)
+          ctx.fillRect(bx + 1, by + (wingUp ? -1 : 0), 1, 1)
         }
       }
 
-      // 2. Rolling pixel meadow along bottom edge
-      for (let x = 0; x < cols; x++) {
+      // 2. Swaying grass tufts & meadow flowers
+      for (const x of grassTuftCols) {
         const h = groundHeight[x]
-        const backH = Math.max(h + 2, Math.round(h + 2.2 + Math.sin(x * 0.028 + 2.1) * 2.2))
-        ctx.fillStyle = pal.hillBack
-        ctx.fillRect(x * CELL, (rows - backH) * CELL, CELL, backH * CELL)
-
-        ctx.fillStyle = pal.hillMid
-        ctx.fillRect(x * CELL, (rows - h) * CELL, CELL, h * CELL)
-
+        const sway = animate && Math.sin(elapsed * 1.8 + x * 0.3) > 0.4 ? 1 : 0
         ctx.fillStyle = x % 3 === 0 ? pal.grassLight : pal.grass
-        ctx.fillRect(x * CELL, (rows - h) * CELL, CELL, CELL)
-        if ((x * 13) % 7 === 0) {
-          const sway = animate && Math.sin(frame * 0.03 + x * 0.3) > 0.4 ? 1 : 0
-          ctx.fillRect((x + sway) * CELL, (rows - h - 1) * CELL, CELL, CELL)
-        }
+        ctx.fillRect(x + sway, rows - h - 1, 1, 1)
       }
 
       for (const f of flowerCols) {
         const baseY = rows - groundHeight[f.x]
-        const sway = animate && Math.sin(frame * 0.028 + f.x) > 0.45 ? 1 : 0
+        const sway = animate && Math.sin(elapsed * 1.68 + f.x) > 0.45 ? 1 : 0
         ctx.fillStyle = pal.grass
-        ctx.fillRect(f.x * CELL, (baseY - 1) * CELL, CELL, CELL)
+        ctx.fillRect(f.x, baseY - 1, 1, 1)
         ctx.fillStyle = pal.flower[f.c]
-        ctx.fillRect((f.x + sway) * CELL, (baseY - 2) * CELL, CELL, CELL)
+        ctx.fillRect(f.x + sway, baseY - 2, 1, 1)
       }
 
-      // 3. Low meadow fireflies / motes (stay in lower band, softly part around cursor)
-      const pgx = pointerX / CELL
-      const pgy = pointerY / CELL
-      const minY = Math.max(8, rows - 26)
+      // 3. Low meadow fireflies / motes
       for (const sp of motes) {
-        if (animate) {
-          if (pointerX >= 0) {
-            const dx = sp.x - pgx
-            const dy = sp.y - pgy
-            const d2 = dx * dx + dy * dy
-            if (d2 < 200 && d2 > 0.5) {
-              const dist = Math.sqrt(d2)
-              const push = (1 - dist / 14.2) * 0.075
-              sp.vx += (dx / dist) * push
-              sp.vy += (dy / dist) * push
-            }
-          }
-          sp.vx *= 0.98
-          sp.vy = sp.vy * 0.98 - 0.0008
-          sp.x += sp.vx + Math.sin(frame * 0.022 + sp.phase) * 0.03
-          sp.y += sp.vy
-          if (sp.y < minY) {
-            sp.y = rows - 8
-            sp.vy = -0.018 - Math.random() * 0.025
-          }
-          if (sp.x < 0) sp.x = cols - 1
-          if (sp.x >= cols) sp.x = 0
-        }
         ctx.fillStyle = pal.mote[sp.tone]
-        ctx.globalAlpha = 0.25 + 0.55 * Math.abs(Math.sin(frame * 0.032 + sp.phase))
-        ctx.fillRect(Math.round(sp.x) * CELL, Math.round(sp.y) * CELL, CELL, CELL)
+        ctx.globalAlpha = animate
+          ? 0.25 + 0.55 * Math.abs(Math.sin(elapsed * 1.92 + sp.phase))
+          : 0.45
+        ctx.fillRect(Math.round(sp.x), Math.round(sp.y), 1, 1)
       }
       ctx.globalAlpha = 1
     }
 
-    let rafId = 0
-    function tick() {
-      render(true)
+    function clearPointer() {
+      pointerX = -999
+      pointerY = -999
+    }
+
+    function tick(now: number) {
+      if (document.hidden || reduceMotion.matches) {
+        rafId = 0
+        lastFrame = 0
+        accMs = 0
+        return
+      }
+      if (!lastFrame) {
+        lastFrame = now
+      } else {
+        accMs = Math.min(accMs + (now - lastFrame), 100)
+        lastFrame = now
+        if (accMs >= STEP_MS - 0.5) {
+          const steps = Math.floor((accMs + 0.5) / STEP_MS)
+          const stepMs = steps * STEP_MS
+          accMs = Math.max(0, accMs - stepMs)
+          update(stepMs / 1000)
+          draw(true)
+        }
+      }
       rafId = requestAnimationFrame(tick)
     }
 
     function syncMotion() {
       cancelAnimationFrame(rafId)
       rafId = 0
+      lastFrame = 0
+      accMs = 0
       if (reduceMotion.matches) {
-        render(false)
-      } else {
+        shootingStar = null
+        draw(false)
+      } else if (!document.hidden) {
+        draw(true)
         rafId = requestAnimationFrame(tick)
       }
     }
@@ -360,22 +445,49 @@
     window.addEventListener(
       'pointermove',
       (e) => {
-        pointerX = e.clientX
-        pointerY = e.clientY
+        if (e.pointerType === 'touch') return
+        const rect = canvas.getBoundingClientRect()
+        if (rect.width <= 0 || rect.height <= 0) return
+        pointerX = ((e.clientX - rect.left) * cols) / rect.width
+        pointerY = ((e.clientY - rect.top) * rows) / rect.height
       },
-      { passive: true },
+      { passive: true, signal },
     )
-    document.documentElement.addEventListener('pointerleave', () => {
-      pointerX = -999
-      pointerY = -999
-    })
-    window.addEventListener('resize', resize, { passive: true })
-    darkMq.addEventListener('change', () => {
-      if (reduceMotion.matches) render(false)
-    })
-    reduceMotion.addEventListener('change', syncMotion)
+    document.documentElement.addEventListener('pointerleave', clearPointer, { signal })
+    window.addEventListener('pointercancel', clearPointer, { signal })
+    window.addEventListener('blur', clearPointer, { signal })
+    window.addEventListener(
+      'resize',
+      () => {
+        const changed = resize()
+        if (changed && reduceMotion.matches) {
+          draw(false)
+        }
+      },
+      { passive: true, signal },
+    )
+    document.addEventListener('visibilitychange', syncMotion, { signal })
+    darkMq.addEventListener(
+      'change',
+      () => {
+        renderStaticLayer()
+        draw(!reduceMotion.matches)
+      },
+      { signal },
+    )
+    reduceMotion.addEventListener('change', syncMotion, { signal })
 
     resize()
     syncMotion()
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      controller.abort()
+    }
+  }
+
+  const canvas = document.getElementById('pixel-playground') as HTMLCanvasElement | null
+  if (canvas) {
+    mountPlayground(canvas)
   }
 </script>

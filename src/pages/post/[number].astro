@@ -37,7 +37,13 @@ const { post, prev, next } = Astro.props
         </span>{' '}
         {site.title}
       </a>
-      <a href={post.source} target="_blank" rel="noopener noreferrer" class="post-source">
+      <a
+        href={post.source}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="post-source"
+        aria-label={`在 GitHub 查看原文（Issue #${post.number}）`}
+      >
         #{post.number} ↗
       </a>
     </nav>
@@ -54,7 +60,11 @@ const { post, prev, next } = Astro.props
     {(prev || next) && (
       <nav class="post-nav" aria-label="上下篇">
         {prev && (
-          <a class="post-nav-link post-nav-prev" href={prev.url}>
+          <a
+            class="post-nav-link post-nav-prev"
+            href={prev.url}
+            aria-label={`上一篇：${prev.title}`}
+          >
             <span class="arrow-left" aria-hidden="true">
               ←
             </span>{' '}
@@ -62,7 +72,11 @@ const { post, prev, next } = Astro.props
           </a>
         )}
         {next && (
-          <a class="post-nav-link post-nav-next" href={next.url}>
+          <a
+            class="post-nav-link post-nav-next"
+            href={next.url}
+            aria-label={`下一篇：${next.title}`}
+          >
             {next.title}{' '}
             <span class="arrow-right" aria-hidden="true">
               →

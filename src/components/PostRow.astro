@@ -135,10 +135,12 @@ const sprite: SpriteKind =
   <span class="post-idx">{String(index + 1).padStart(2, '0')}</span>
 
   <span class="post-title-wrap">
-    <span class="post-title">
-      {post.title}
-      {showPinned && post.pinned && <span class="post-pin">★</span>}
-    </span>
+    <span class="post-title">{post.title}</span>
+    {showPinned && post.pinned && (
+      <span class="post-pin" aria-label="置顶" title="置顶">
+        ★
+      </span>
+    )}
     <span class="post-leader" aria-hidden="true"></span>
   </span>
 

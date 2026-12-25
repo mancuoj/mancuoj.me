@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fullDate, isoDate, listDate } from '../src/lib/dates'
-import { fetchIssues, fetchPinned } from '../src/lib/github'
+import { fetchIssues, fetchPinned, isPublishableIssue } from '../src/lib/github'
 import { renderMarkdown } from '../src/lib/markdown'
-import { issuesToPosts, loadBackupIssues } from '../src/lib/posts'
+import { issuesToPosts, loadBackupIssues, sortPinnedFirst } from '../src/lib/posts'
 import { canonicalPath } from '../src/lib/site'
 import { plainExcerpt } from '../src/lib/text'
 
@@ -54,7 +54,7 @@ describe('canonicalPath', () => {
   })
 })
 
-describe('renderMarkdown autolink invariants', () => {
+describe('renderMarkdown links & security invariants', () => {
   it('autolinks URLs cleanly without eating CJK punctuation or filenames', async () => {
     const html = await renderMarkdown(
       [
@@ -74,10 +74,60 @@ describe('renderMarkdown autolink invariants', () => {
     expect(html).toContain('<code>https://code.example</code>')
     expect(html).toContain('<a href="https://exist.example">链接</a>')
   })
+
+  it('preserves relative, query, tel, explicit URL, and percent-encoded CJK links', async () => {
+    const html = await renderMarkdown(
+      [
+        '- [相对](./notes)',
+        '- [上一篇](../10)',
+        '- [本页](?a=1)',
+        '- [电话](tel:123)',
+        '- 裸中文路径：https://example.com/中文路径',
+        '- [API中文](https://example.com/中文)',
+        '- [https://example.com/《书》](https://example.com/《书》)',
+        '- 编码加中文标点：https://example.com/foo%20bar，后文',
+      ].join('\n'),
+    )
+    expect(html).toContain('<a href="./notes">相对</a>')
+    expect(html).toContain('<a href="../10">上一篇</a>')
+    expect(html).toContain('<a href="?a=1">本页</a>')
+    expect(html).toContain('<a href="tel:123">电话</a>')
+    expect(html).toContain('example.com/中文路径</a>')
+    expect(html).toContain('>API中文</a>')
+    expect(html).toContain('>https://example.com/《书》</a>')
+    expect(html).toContain(
+      '<a href="https://example.com/foo%20bar">example.com/foo%20bar</a>，后文',
+    )
+    expect(html).not.toContain('https://./notes')
+    expect(html).not.toContain('https://../10')
+    expect(html).not.toContain('https://?a=1')
+    expect(html).not.toContain('https://tel:123')
+  })
+
+  it('strips raw HTML without swallowing adjacent text and neutralizes dangerous protocols', async () => {
+    const htmlWithAdjacent = await renderMarkdown(
+      [
+        '<img src="a">',
+        '请访问 <https://example.com> 继续',
+        '正文 a<b 且 c>d',
+        '',
+        '<script>alert(1)</script>',
+      ].join('\n'),
+    )
+    expect(htmlWithAdjacent).toContain('请访问')
+    expect(htmlWithAdjacent).toContain('example.com')
+    expect(htmlWithAdjacent).toMatch(/正文 a(?:&lt;|&#x3C;)b 且 c(?:&gt;|>)d/)
+    expect(htmlWithAdjacent).not.toContain('<script')
+    expect(htmlWithAdjacent).not.toContain('<img')
+
+    const htmlWithBadLink = await renderMarkdown('点击 [bad](javascript:alert(3)) 测试')
+    expect(htmlWithBadLink).toContain('<a>bad</a>')
+    expect(htmlWithBadLink).not.toContain('javascript:')
+  })
 })
 
 describe('github fetch & backup fallback', () => {
-  it('paginates issues, filters PRs, and retries transient 5xx errors', async () => {
+  it('filters PRs and non-owner issues, paginates, and retries transient 5xx errors', async () => {
     const page1 = Array.from({ length: 100 }, (_, i) => ({
       number: i + 1,
       title: `Issue ${i + 1}`,
@@ -86,6 +136,7 @@ describe('github fetch & backup fallback', () => {
       updated_at: '2026-01-01T00:00:00Z',
       html_url: `https://github.com/u/r/issues/${i + 1}`,
       labels: [],
+      user: { login: i === 1 ? 'stranger' : 'u' },
       ...(i === 0 ? { pull_request: {} } : {}),
     }))
     const mockFetch = vi
@@ -97,7 +148,23 @@ describe('github fetch & backup fallback', () => {
 
     const issues = await fetchIssues('u/r', 'tok')
     expect(mockFetch).toHaveBeenCalledTimes(3)
-    expect(issues).toHaveLength(99)
+    expect(String(mockFetch.mock.calls[0][0])).toContain('creator=u')
+    expect(issues).toHaveLength(98)
+    expect(
+      isPublishableIssue(
+        {
+          number: 999,
+          title: 'x',
+          body: '',
+          created_at: '',
+          updated_at: '',
+          html_url: '',
+          labels: [],
+          user: { login: 'other' },
+        },
+        'u',
+      ),
+    ).toBe(false)
   })
 
   it('does not retry 403 and handles fetchPinned gracefully', async () => {
@@ -110,7 +177,7 @@ describe('github fetch & backup fallback', () => {
     expect(await fetchPinned('u/r', 'tok')).toEqual(new Set())
   })
 
-  it('loads backup issues and converts them cleanly into sorted posts', async () => {
+  it('loads backup issues chronologically, hoists pinned only via sortPinnedFirst, and rejects missing files', async () => {
     const tmp = mkdtempSync(join(tmpdir(), 'mancuoj-backup-'))
     try {
       mkdirSync(join(tmp, 'posts'), { recursive: true })
@@ -137,6 +204,13 @@ describe('github fetch & backup fallback', () => {
             tags: ['日志'],
             source: 'https://github.com/mancuoj/mancuoj.me/issues/10',
           },
+          {
+            number: 11,
+            title: '纯代码标题兜底',
+            date: '2026-12-01',
+            updated: '2026-12-01',
+            source: 'https://github.com/mancuoj/mancuoj.me/issues/11',
+          },
         ]),
       )
       writeFileSync(join(tmp, 'posts', '0002-第二篇.md'), '---\nnumber: 2\n---\n\n正文内容\n')
@@ -144,13 +218,22 @@ describe('github fetch & backup fallback', () => {
         join(tmp, 'posts', '0010-第十篇.md'),
         '---\nnumber: 10\n---\n\n## 小节\n\n- 实际首段\n',
       )
+      writeFileSync(
+        join(tmp, 'posts', '0011-纯代码标题兜底.md'),
+        '---\nnumber: 11\n---\n\n```ts\nconst x = 1\n```\n',
+      )
 
       const { issues, pinned } = loadBackupIssues(tmp)
       const posts = await issuesToPosts(issues, pinned)
-      expect(posts.map((p) => p.number)).toEqual([2, 10])
-      expect(posts[0].pinned).toBe(true)
-      expect(posts[0].publishedAt.toISOString()).toBe('2026-06-10T03:32:40.000Z')
+      expect(posts.map((p) => p.number)).toEqual([11, 10, 2])
+      expect(sortPinnedFirst(posts).map((p) => p.number)).toEqual([2, 11, 10])
+      expect(posts[2].pinned).toBe(true)
+      expect(posts[2].publishedAt.toISOString()).toBe('2026-06-10T03:32:40.000Z')
       expect(posts[1].excerpt).toBe('实际首段')
+      expect(posts[0].excerpt).toBe('纯代码标题兜底')
+
+      rmSync(join(tmp, 'posts', '0011-纯代码标题兜底.md'))
+      expect(() => loadBackupIssues(tmp)).toThrow('Missing backup markdown file for issue #11')
     } finally {
       rmSync(tmp, { recursive: true, force: true })
     }

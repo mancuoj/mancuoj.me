@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 ---
 
-<BaseLayout title="404" fullBleed>
+<BaseLayout title="404" fullBleed noindex>
   <div class="not-found-stage">
     <section class="sheet not-found">
       <h1 class="code">404</h1>
@@ -37,7 +37,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
     font-size: clamp(3rem, 8vw, 4.25rem);
     font-weight: 400;
     line-height: 1;
-    color: var(--accent);
+    color: var(--accent-text);
   }
 
   .msg {
@@ -63,9 +63,9 @@ import BaseLayout from '../layouts/BaseLayout.astro'
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .back:hover {
-      background: var(--accent);
-      border-color: var(--accent);
+    .back:hover:not(:active) {
+      background: var(--accent-text);
+      border-color: var(--accent-text);
       color: var(--on-accent);
     }
   }

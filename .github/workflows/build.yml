@@ -116,8 +116,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # 兜底：PR 与「字体没变化」的路径不走上面那次校验，这里再验一遍。
-      - name: Verify font coverage
-        run: pnpm verify:fonts
+      - name: Verify final distribution
+        run: node scripts/verify-dist.mjs
 
       - name: Commit content backup
         if: github.event_name != 'pull_request'
