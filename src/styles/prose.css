@@ -196,7 +196,11 @@
   }
 
   & li {
-    margin: 0.2em 0;
+    margin: 0;
+  }
+
+  & li + li {
+    margin-top: 0.42em;
   }
 
   & li::marker {

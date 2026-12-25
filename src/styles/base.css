@@ -7,7 +7,7 @@
 
   /* Warm Sketchbook Paper (light) × Cozy Midnight Pixel Camp (dark) */
   --bg: light-dark(#f4efe6, #14151c);
-  --sheet-bg: light-dark(rgb(252 249 243 / 96%), rgb(23 25 35 / 96%));
+  --sheet-bg: light-dark(#fcf9f3, #171923);
   --surface-tint: light-dark(rgb(236 229 216 / 58%), rgb(35 39 54 / 72%));
   --fg: light-dark(#1e1c1a, #efeae0);
   --body: light-dark(#322f2b, #d8d3c9);

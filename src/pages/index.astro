@@ -195,7 +195,7 @@ const socialIcons: Record<string, string> = {
     min-height: 100svh;
     display: grid;
     place-items: center;
-    padding: clamp(5rem, 11vh, 7.5rem) var(--gutter) clamp(6rem, 14vh, 8.5rem);
+    padding: clamp(4.25rem, 9vh, 6.75rem) var(--gutter) clamp(4.75rem, 11vh, 7.5rem);
   }
 
   .home-sheet {
@@ -234,7 +234,7 @@ const socialIcons: Record<string, string> = {
     position: relative;
     margin-top: 0.55rem;
     padding: 0.25rem 0.6rem;
-    background: light-dark(#fcf9f3, #171923);
+    background: var(--sheet-bg);
     border: 2px solid var(--border-strong);
     filter: drop-shadow(2px 2px 0 var(--pixel-shadow));
     font-family: var(--font-cjk);
@@ -247,14 +247,21 @@ const socialIcons: Record<string, string> = {
   .speech-bubble::after {
     content: '';
     position: absolute;
-    right: -5px;
+    right: -2px;
     top: 50%;
-    width: 8px;
-    height: 8px;
-    background: light-dark(#fcf9f3, #171923);
-    border-top: 2px solid var(--border-strong);
-    border-right: 2px solid var(--border-strong);
-    transform: translateY(-50%) rotate(45deg);
+    width: 2px;
+    height: 2px;
+    background: var(--sheet-bg);
+    transform: translateY(-50%);
+    box-shadow:
+      0 -4px var(--border-strong),
+      0 -2px var(--sheet-bg),
+      0 2px var(--sheet-bg),
+      0 4px var(--border-strong),
+      2px -2px var(--border-strong),
+      2px 0 var(--sheet-bg),
+      2px 2px var(--border-strong),
+      4px 0 var(--border-strong);
   }
 
   .buddy-btn {
@@ -294,6 +301,7 @@ const socialIcons: Record<string, string> = {
   .wordmark {
     display: inline-flex;
     align-items: baseline;
+    margin-inline-start: -0.075em;
     font-family: var(--font-pixel);
     font-size: clamp(2rem, 5vw, 2.75rem);
     font-weight: 400;

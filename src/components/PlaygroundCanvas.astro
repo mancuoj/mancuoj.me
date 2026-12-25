@@ -118,6 +118,7 @@
     const staticCtx = staticCanvas.getContext('2d', { alpha: true })
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const darkMq = window.matchMedia('(prefers-color-scheme: dark)')
+    const compactSkyMq = window.matchMedia('(max-width: 38rem)')
     const controller = new AbortController()
     const { signal } = controller
 
@@ -160,17 +161,26 @@
         }
       }
 
-      // 3 calm clouds spaced cleanly across the upper sky (speeds in logical pixels / sec)
-      clouds = [
-        { x: cols * 0.08, y: 7, w: 12, speed: 0.72 },
-        { x: cols * 0.44, y: 12, w: 9, speed: 0.54 },
-        { x: cols * 0.78, y: 8, w: 14, speed: 0.84 },
-      ]
+      const compactSky = compactSkyMq.matches
 
-      birds = [
-        { x: cols * 0.14, y: 13, speed: 2.4, phase: 0 },
-        { x: cols * 0.14 - 4, y: 15, speed: 2.4, phase: 1.5 },
-      ]
+      // Calm clouds spaced cleanly across the upper sky (speeds in logical pixels / sec)
+      clouds = compactSky
+        ? [
+            { x: cols * 0.06, y: 2, w: 9, speed: 0.72 },
+            { x: cols * 0.68, y: 2, w: 8, speed: 0.54 },
+          ]
+        : [
+            { x: cols * 0.08, y: 7, w: 12, speed: 0.72 },
+            { x: cols * 0.44, y: 12, w: 9, speed: 0.54 },
+            { x: cols * 0.78, y: 8, w: 14, speed: 0.84 },
+          ]
+
+      birds = compactSky
+        ? [{ x: cols * 0.14, y: 7, speed: 2.4, phase: 0 }]
+        : [
+            { x: cols * 0.14, y: 13, speed: 2.4, phase: 0 },
+            { x: cols * 0.14 - 4, y: 15, speed: 2.4, phase: 1.5 },
+          ]
 
       // ~16 restrained stars strictly in upper 48% of the sky
       stars = []
@@ -205,8 +215,9 @@
       staticCtx.clearRect(0, 0, cols, rows)
 
       if (isDark) {
+        const compactSky = compactSkyMq.matches
         const mx = Math.min(18, Math.floor(cols * 0.075))
-        const my = 7
+        const my = compactSky ? 3 : 7
         staticCtx.fillStyle = palettes.dark.moon
         for (const [dx, dy] of MOON_PIXELS) {
           staticCtx.fillRect(mx + dx, my + dy, 1, 1)
@@ -290,7 +301,9 @@
           b.x += b.speed * dt
           if (b.x > cols + 8) {
             b.x = -8
-            b.y = 9 + Math.floor(Math.random() * 10)
+            b.y = compactSkyMq.matches
+              ? 6 + Math.floor(Math.random() * 3)
+              : 9 + Math.floor(Math.random() * 10)
           }
         }
       }
@@ -470,6 +483,15 @@
     darkMq.addEventListener(
       'change',
       () => {
+        renderStaticLayer()
+        draw(!reduceMotion.matches)
+      },
+      { signal },
+    )
+    compactSkyMq.addEventListener(
+      'change',
+      () => {
+        seedWorld()
         renderStaticLayer()
         draw(!reduceMotion.matches)
       },
