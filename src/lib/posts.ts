@@ -113,12 +113,31 @@ export function getPosts(): Promise<Post[]> {
   return postsPromise
 }
 
+export interface PostYearGroup {
+  year: number
+  posts: Post[]
+}
+
 /** Returns posts with pinned items hoisted first while preserving chronological order within each group. */
 export function sortPinnedFirst(posts: readonly Post[]): Post[] {
   return [...posts].sort(
     (a, b) =>
       Number(b.pinned) - Number(a.pinned) || b.publishedAt.getTime() - a.publishedAt.getTime(),
   )
+}
+
+/** Groups posts by local publication year (newest year first), hoisting pinned posts within their year. */
+export function groupPostsByYear(posts: readonly Post[]): PostYearGroup[] {
+  const byYear = new Map<number, Post[]>()
+  for (const post of posts) {
+    const year = post.created.getUTCFullYear()
+    const bucket = byYear.get(year)
+    if (bucket) bucket.push(post)
+    else byYear.set(year, [post])
+  }
+  return [...byYear.entries()]
+    .sort((a, b) => b[0] - a[0])
+    .map(([year, group]) => ({ year, posts: sortPinnedFirst(group) }))
 }
 
 export async function issuesToPosts(issues: Issue[], pinned: Set<number>): Promise<Post[]> {

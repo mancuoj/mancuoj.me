@@ -60,7 +60,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 
   .code {
     font-family: var(--font-pixel);
-    font-size: clamp(3rem, 8vw, 4.25rem);
+    font-size: clamp(3rem, 8vw, 4rem);
     font-weight: 400;
     line-height: 1;
     font-variant-numeric: tabular-nums;
@@ -77,28 +77,27 @@ import BaseLayout from '../layouts/BaseLayout.astro'
     align-items: center;
     gap: 0.35rem;
     margin-top: 0.4rem;
-    padding: 0.35rem 0.9rem;
+    padding: 0.35rem 0.95rem 0.35rem 0.75rem;
     border: 2px solid var(--border-strong);
     background: var(--surface-tint);
     font-family: var(--font-cjk);
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     white-space: nowrap;
     transition:
-      background-color 140ms var(--ease-out),
-      border-color 140ms var(--ease-out),
-      color 140ms var(--ease-out),
-      transform 100ms var(--ease-out);
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      transform 160ms var(--ease-out);
   }
 
   .arrow-left {
     display: inline-block;
     flex: none;
-    transition: transform 150ms var(--ease-out);
+    transition: transform 160ms var(--ease-out);
   }
 
   .back:active {
-    transform: scale(0.96);
-    transition-duration: 75ms;
+    transform: scale(0.97);
   }
 
   @media (pointer: coarse) {

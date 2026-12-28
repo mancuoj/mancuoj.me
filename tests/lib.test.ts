@@ -5,7 +5,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fullDate, isoDate, listDate } from '../src/lib/dates'
 import { fetchIssues, fetchPinned, isPublishableIssue } from '../src/lib/github'
 import { renderMarkdown } from '../src/lib/markdown'
-import { issuesToPosts, loadBackupIssues, sortPinnedFirst } from '../src/lib/posts'
+import {
+  groupPostsByYear,
+  issuesToPosts,
+  loadBackupIssues,
+  sortPinnedFirst,
+} from '../src/lib/posts'
 import { canonicalPath } from '../src/lib/site'
 import { plainExcerpt } from '../src/lib/text'
 
@@ -227,6 +232,9 @@ describe('github fetch & backup fallback', () => {
       const posts = await issuesToPosts(issues, pinned)
       expect(posts.map((p) => p.number)).toEqual([11, 10, 2])
       expect(sortPinnedFirst(posts).map((p) => p.number)).toEqual([2, 11, 10])
+      expect(groupPostsByYear(posts).map((g) => [g.year, g.posts.map((p) => p.number)])).toEqual([
+        [2026, [2, 11, 10]],
+      ])
       expect(posts[2].pinned).toBe(true)
       expect(posts[2].publishedAt.toISOString()).toBe('2026-06-10T03:32:40.000Z')
       expect(posts[1].excerpt).toBe('实际首段')
@@ -237,5 +245,48 @@ describe('github fetch & backup fallback', () => {
     } finally {
       rmSync(tmp, { recursive: true, force: true })
     }
+  })
+
+  it('groups posts descending by local year and preserves pinned priority within each year', async () => {
+    const posts = await issuesToPosts(
+      [
+        {
+          number: 1,
+          title: '2025 旧文',
+          body: 'a',
+          created_at: '2025-12-31T15:00:00Z',
+          updated_at: '2025-12-31T15:00:00Z',
+          html_url: 'https://github.com/u/r/issues/1',
+          labels: [],
+          user: { login: 'u' },
+        },
+        {
+          number: 2,
+          title: '2026 新年（UTC 跨年 +8 归 2026）',
+          body: 'b',
+          created_at: '2025-12-31T17:00:00Z',
+          updated_at: '2025-12-31T17:00:00Z',
+          html_url: 'https://github.com/u/r/issues/2',
+          labels: [],
+          user: { login: 'u' },
+        },
+        {
+          number: 3,
+          title: '2026 六月',
+          body: 'c',
+          created_at: '2026-06-10T03:00:00Z',
+          updated_at: '2026-06-10T03:00:00Z',
+          html_url: 'https://github.com/u/r/issues/3',
+          labels: [],
+          user: { login: 'u' },
+        },
+      ],
+      new Set([2]),
+    )
+    const grouped = groupPostsByYear(posts)
+    expect(grouped.map((g) => ({ year: g.year, nums: g.posts.map((p) => p.number) }))).toEqual([
+      { year: 2026, nums: [2, 3] },
+      { year: 2025, nums: [1] },
+    ])
   })
 })
