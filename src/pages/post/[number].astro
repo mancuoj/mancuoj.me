@@ -44,7 +44,10 @@ const { post, prev, next } = Astro.props
         class="post-source"
         aria-label={`在 GitHub 查看原文（Issue #${post.number}）`}
       >
-        GitHub #{post.number} ↗
+        GitHub #{post.number}{' '}
+        <span class="arrow-ext" aria-hidden="true">
+          ↗
+        </span>
       </a>
     </nav>
 
@@ -67,8 +70,8 @@ const { post, prev, next } = Astro.props
           >
             <span class="arrow-left" aria-hidden="true">
               ←
-            </span>{' '}
-            {prev.title}
+            </span>
+            <span class="post-nav-title">{prev.title}</span>
           </a>
         )}
         {next && (
@@ -77,7 +80,7 @@ const { post, prev, next } = Astro.props
             href={next.url}
             aria-label={`下一篇：${next.title}`}
           >
-            {next.title}{' '}
+            <span class="post-nav-title">{next.title}</span>
             <span class="arrow-right" aria-hidden="true">
               →
             </span>

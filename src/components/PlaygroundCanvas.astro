@@ -182,27 +182,32 @@
             { x: cols * 0.14 - 4, y: 15, speed: 2.4, phase: 1.5 },
           ]
 
-      // ~16 restrained stars strictly in upper 48% of the sky
+      const hash01 = (seed: number) => {
+        const v = Math.sin(seed * 127.1 + 311.7) * 43758.5453123
+        return v - Math.floor(v)
+      }
+
+      // ~16 restrained stars strictly in upper 48% of the sky (deterministic across pages)
       stars = []
       const starCount = Math.max(12, Math.min(18, Math.floor(cols / 14)))
       for (let i = 0; i < starCount; i++) {
-        const sx = Math.floor(((i + 0.5) / starCount) * cols + (Math.random() - 0.5) * 10)
+        const sx = Math.floor(((i + 0.5) / starCount) * cols + (hash01(i * 3 + 1) - 0.5) * 10)
         stars.push({
           x: Math.max(2, Math.min(cols - 3, sx)),
-          y: 3 + Math.floor(Math.random() * Math.max(8, rows * 0.45)),
-          phase: Math.random() * Math.PI * 2,
+          y: 3 + Math.floor(hash01(i * 3 + 2) * Math.max(8, rows * 0.45)),
+          phase: hash01(i * 3 + 3) * Math.PI * 2,
         })
       }
 
-      // 7 gentle motes hovering low above the meadow (never crowding text)
+      // 7 gentle motes hovering low above the meadow (deterministic initial spread)
       motes = []
       for (let i = 0; i < 7; i++) {
         motes.push({
-          x: ((i + 0.5) / 7) * cols + (Math.random() - 0.5) * 16,
-          y: rows - 10 - Math.random() * 14,
-          vx: (Math.random() - 0.5) * 0.06,
-          vy: -0.018 - Math.random() * 0.025,
-          phase: Math.random() * Math.PI * 2,
+          x: ((i + 0.5) / 7) * cols + (hash01(i * 5 + 41) - 0.5) * 16,
+          y: rows - 10 - hash01(i * 5 + 42) * 14,
+          vx: (hash01(i * 5 + 43) - 0.5) * 0.06,
+          vy: -0.018 - hash01(i * 5 + 44) * 0.025,
+          phase: hash01(i * 5 + 45) * Math.PI * 2,
           tone: i % 2,
         })
       }

@@ -5,10 +5,30 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 <BaseLayout title="404" fullBleed noindex>
   <div class="not-found-stage">
     <section class="sheet not-found">
+      <svg
+        class="empty-sprite"
+        viewBox="0 0 16 16"
+        fill="none"
+        shape-rendering="crispEdges"
+        aria-hidden="true"
+      >
+        <!-- Pixel meadow signpost -->
+        <rect x="7" y="2" width="2" height="12" fill="var(--border-strong)" />
+        <rect x="3" y="4" width="9" height="4" fill="var(--fg)" />
+        <rect x="12" y="5" width="1" height="2" fill="var(--fg)" />
+        <rect x="4" y="5" width="6" height="1" fill="var(--sheet-bg)" />
+        <rect x="4" y="6" width="4" height="1" fill="var(--accent)" />
+        <rect x="4" y="13" width="2" height="1" fill="var(--green)" />
+        <rect x="10" y="13" width="2" height="1" fill="var(--green)" />
+        <rect x="3" y="14" width="10" height="1" fill="var(--green)" />
+      </svg>
       <h1 class="code">404</h1>
       <p class="msg">这片像素草地上还没有内容。</p>
       <a href="/" class="back">
-        ← 回到首页
+        <span class="arrow-left" aria-hidden="true">
+          ←
+        </span>{' '}
+        回到首页
       </a>
     </section>
   </div>
@@ -19,7 +39,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
     min-height: 100svh;
     display: grid;
     place-items: center;
-    padding: 2rem var(--gutter) 5rem;
+    padding: 2rem var(--gutter) calc(5rem + env(safe-area-inset-bottom));
   }
 
   .not-found {
@@ -32,11 +52,18 @@ import BaseLayout from '../layouts/BaseLayout.astro'
     gap: 0.9rem;
   }
 
+  .empty-sprite {
+    width: 32px;
+    height: 32px;
+    flex: none;
+  }
+
   .code {
     font-family: var(--font-pixel);
     font-size: clamp(3rem, 8vw, 4.25rem);
     font-weight: 400;
     line-height: 1;
+    font-variant-numeric: tabular-nums;
     color: var(--accent-text);
   }
 
@@ -46,12 +73,16 @@ import BaseLayout from '../layouts/BaseLayout.astro'
   }
 
   .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     margin-top: 0.4rem;
     padding: 0.35rem 0.9rem;
     border: 2px solid var(--border-strong);
     background: var(--surface-tint);
     font-family: var(--font-cjk);
     font-size: 0.875rem;
+    white-space: nowrap;
     transition:
       background-color 140ms var(--ease-out),
       border-color 140ms var(--ease-out),
@@ -59,8 +90,21 @@ import BaseLayout from '../layouts/BaseLayout.astro'
       transform 100ms var(--ease-out);
   }
 
+  .arrow-left {
+    display: inline-block;
+    flex: none;
+    transition: transform 150ms var(--ease-out);
+  }
+
   .back:active {
     transform: scale(0.96);
+    transition-duration: 75ms;
+  }
+
+  @media (pointer: coarse) {
+    .back {
+      min-height: 2.5rem;
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -68,6 +112,10 @@ import BaseLayout from '../layouts/BaseLayout.astro'
       background: var(--accent-text);
       border-color: var(--accent-text);
       color: var(--on-accent);
+    }
+
+    .back:hover .arrow-left {
+      transform: translateX(-2px);
     }
   }
 </style>

@@ -21,6 +21,7 @@
   align-items: center;
   gap: 0.35rem;
   min-height: 1.75rem;
+  white-space: nowrap;
   transition:
     color 140ms var(--ease-out),
     transform 100ms var(--ease-out);
@@ -37,8 +38,10 @@
 }
 
 .arrow-left,
-.arrow-right {
+.arrow-right,
+.arrow-ext {
   display: inline-block;
+  flex: none;
   transition: transform 150ms var(--ease-out);
 }
 
@@ -55,6 +58,10 @@
 
   .post-nav-next:hover .arrow-right {
     transform: translateX(2px);
+  }
+
+  .post-source:hover .arrow-ext {
+    transform: translate(2px, -2px);
   }
 }
 
@@ -78,6 +85,7 @@
   display: block;
   font-family: var(--font-pixel);
   font-size: 0.78125rem;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
@@ -104,11 +112,27 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  min-width: 0;
+  max-width: 100%;
   min-height: 1.75rem;
   color: var(--muted);
   transition:
     color 140ms var(--ease-out),
     transform 100ms var(--ease-out);
+}
+
+.post-article .post-nav-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .post-back,
+  .post-source,
+  .post-article .post-nav-link {
+    min-height: 2.5rem;
+  }
 }
 
 .post-article .post-nav-link:active {
@@ -168,17 +192,23 @@
   & a:any-link {
     color: var(--blue);
     text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
     text-underline-offset: 0.22em;
-    transition: color 120ms var(--ease-out);
+    transition:
+      color 120ms var(--ease-out),
+      text-decoration-color 120ms var(--ease-out);
   }
 
   & a:focus-visible {
     color: var(--accent-text);
+    text-decoration-color: currentColor;
   }
 
   @media (hover: hover) and (pointer: fine) {
     & a:hover {
       color: var(--accent-text);
+      text-decoration-color: currentColor;
     }
   }
 
@@ -248,6 +278,8 @@
     margin: 1.4rem 0;
     overflow-x: auto;
     border: 1px solid var(--border);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
   }
 
   & pre {
@@ -256,6 +288,7 @@
     font-family: var(--font-mono);
     font-size: 0.875em;
     line-height: 1.65;
+    tab-size: 2;
     white-space: pre;
   }
 

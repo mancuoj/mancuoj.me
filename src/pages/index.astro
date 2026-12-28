@@ -128,7 +128,10 @@ const socialIcons: Record<string, string> = {
           </svg>
           <div class="org-text">
             <span class="org-name">
-              CS Five <span class="org-arrow">↗</span>
+              CS Five{' '}
+              <span class="org-arrow" aria-hidden="true">
+                ↗
+              </span>
             </span>
             <span class="org-desc">计算机废物自学指北</span>
           </div>
@@ -167,7 +170,10 @@ const socialIcons: Record<string, string> = {
           </svg>
           <div class="org-text">
             <span class="org-name">
-              Wheel Shed <span class="org-arrow">↗</span>
+              Wheel Shed{' '}
+              <span class="org-arrow" aria-hidden="true">
+                ↗
+              </span>
             </span>
             <span class="org-desc">以造轮子为乐</span>
           </div>
@@ -195,7 +201,8 @@ const socialIcons: Record<string, string> = {
     min-height: 100svh;
     display: grid;
     place-items: center;
-    padding: clamp(4.25rem, 9vh, 6.75rem) var(--gutter) clamp(4.75rem, 11vh, 7.5rem);
+    padding: clamp(4.25rem, 9vh, 6.75rem) var(--gutter)
+      calc(clamp(4.75rem, 11vh, 7.5rem) + env(safe-area-inset-bottom));
   }
 
   .home-sheet {
@@ -230,9 +237,24 @@ const socialIcons: Record<string, string> = {
     animation: buddy-peek 240ms var(--ease-out-back) both;
   }
 
+  @keyframes bubble-pop {
+    0% {
+      opacity: 0;
+      transform: translateX(4px) scale(0.92, 0.96);
+    }
+    45% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+  }
+
   .speech-bubble {
     position: relative;
     margin-top: 0.55rem;
+    max-width: calc(100vw - 7.5rem);
     padding: 0.25rem 0.6rem;
     background: var(--sheet-bg);
     border: 2px solid var(--border-strong);
@@ -241,7 +263,10 @@ const socialIcons: Record<string, string> = {
     font-size: 0.78125rem;
     color: var(--fg);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     transform-origin: right center;
+    animation: bubble-pop 220ms var(--ease-out-back) 70ms both;
   }
 
   .speech-bubble::after {
@@ -338,6 +363,7 @@ const socialIcons: Record<string, string> = {
     font-family: var(--font-pixel);
     font-size: 0.78125rem;
     color: var(--muted);
+    white-space: nowrap;
     transition:
       color 140ms var(--ease-out),
       transform 100ms var(--ease-out);
@@ -470,7 +496,7 @@ const socialIcons: Record<string, string> = {
   @media (max-width: 38rem) {
     .playground-stage {
       padding-top: 4.5rem;
-      padding-bottom: 5rem;
+      padding-bottom: calc(5rem + env(safe-area-inset-bottom));
     }
 
     .orgs {
@@ -499,6 +525,12 @@ const socialIcons: Record<string, string> = {
 
     .icon-link {
       min-height: 2rem;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .icon-link {
+      min-height: 2.5rem;
     }
   }
 </style>
@@ -537,10 +569,11 @@ const socialIcons: Record<string, string> = {
           bubbleAnim?.cancel()
           bubbleAnim = speech.animate(
             [
-              { opacity: 0.45, transform: 'scale(0.94)' },
-              { opacity: 1, transform: 'scale(1)' },
+              { opacity: 0.55, transform: 'translateX(4px) scale(0.94, 0.97)' },
+              { opacity: 1, offset: 0.45 },
+              { opacity: 1, transform: 'translateX(0) scale(1)' },
             ],
-            { duration: 160, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+            { duration: 180, easing: 'cubic-bezier(0.22, 1.25, 0.36, 1)' },
           )
         }
       }

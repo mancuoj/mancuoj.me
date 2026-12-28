@@ -2,6 +2,26 @@
   navigation: auto;
 }
 
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root) {
+  animation: 140ms cubic-bezier(0.4, 0, 1, 1) both page-fade-out;
+}
+
+::view-transition-new(root) {
+  animation: 220ms var(--ease-out) both page-fade-in;
+}
+
 :root {
   color-scheme: light dark;
 
@@ -43,6 +63,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   background: var(--bg);
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -54,6 +75,7 @@ body {
   font-size: 1rem;
   line-height: 1.65;
   text-autospace: normal;
+  text-spacing-trim: trim-start;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -74,6 +96,12 @@ body {
 img,
 svg {
   display: block;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 a {
@@ -113,6 +141,7 @@ ul {
   color: var(--on-accent);
   font-family: var(--font-pixel);
   font-size: 0.8125rem;
+  white-space: nowrap;
   transform: translateY(-220%);
   transition: transform 150ms var(--ease-out);
 }
@@ -124,7 +153,8 @@ ul {
 .main-wrap {
   width: min(var(--measure), calc(100% - var(--gutter) * 2));
   margin-inline: auto;
-  padding-block: clamp(2.5rem, 6vh, 4.5rem) clamp(5rem, 11vh, 7.5rem);
+  padding-block: clamp(2.5rem, 6vh, 4.5rem)
+    calc(clamp(5rem, 11vh, 7.5rem) + env(safe-area-inset-bottom));
 }
 
 .main-full {
@@ -250,6 +280,12 @@ ul {
   }
 }
 
+@media (pointer: coarse) {
+  .post-row {
+    min-height: 2.75rem;
+  }
+}
+
 @media (max-width: 36rem) {
   .post-row {
     grid-template-columns: 16px minmax(0, 1fr) auto;
@@ -267,7 +303,8 @@ ul {
     navigation: none;
   }
 
-  .roof-buddy {
+  .roof-buddy,
+  .speech-bubble {
     animation: none !important;
     animation-delay: 0s !important;
   }
