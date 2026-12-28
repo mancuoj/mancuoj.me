@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "deploy": "cf deploy ./dist",
     "preview": "node scripts/preview.mjs",
     "check": "astro check",
     "test": "vitest run",
@@ -26,10 +27,10 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/compiler-rs": "^0.5.3",
+    "cf": "^1.4.0",
     "oxfmt": "^0.84.0",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2",
-    "wrangler": "4.177.0"
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.29.0"
 }
