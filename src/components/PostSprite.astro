@@ -6,9 +6,19 @@ interface Props {
 
 const { number, class: className } = Astro.props
 
-type SpriteKind = 'snow' | 'tea' | 'gamepad' | 'term' | 'note' | 'crab' | 'trophy' | 'lambda'
+type SpriteKind =
+  | 'calendar'
+  | 'snow'
+  | 'tea'
+  | 'gamepad'
+  | 'term'
+  | 'note'
+  | 'crab'
+  | 'trophy'
+  | 'lambda'
 
 const spriteByNumber: Record<number, SpriteKind> = {
+  26: 'calendar',
   18: 'snow',
   10: 'tea',
   7: 'gamepad',
@@ -39,6 +49,14 @@ const sprite: SpriteKind = spriteByNumber[number] ?? fallbackOrder[number % fall
   shape-rendering="crispEdges"
   aria-hidden="true"
 >
+  {sprite === 'calendar' && (
+    <g fill="var(--fg)">
+      <path d="M1 4h1v6h8V4h1v7H1z" />
+      <rect x="1" y="2" width="10" height="2" fill="var(--accent)" />
+      <path d="M3 1h1v2H3zM8 1h1v2H8z" />
+      <path d="M4 5h3v3h1v1H4V8h1V6H4z" fill="var(--accent-text)" />
+    </g>
+  )}
   {sprite === 'snow' && (
     <g fill="var(--blue)">
       <rect x="5" y="1" width="2" height="10" />
