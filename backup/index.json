@@ -1,5 +1,21 @@
 [
   {
+    "number": 26,
+    "title": "一月记",
+    "date": "2027-01-01",
+    "updated": "2027-01-01",
+    "created_at": "2026-12-31T17:24:04Z",
+    "updated_at": "2026-12-31T17:24:04Z",
+    "labels": [
+      {
+        "name": "日志",
+        "color": "C27A45"
+      }
+    ],
+    "pinned": false,
+    "source": "https://github.com/mancuoj/mancuoj.me/issues/26"
+  },
+  {
     "number": 18,
     "title": "十二月记",
     "date": "2026-12-01",
